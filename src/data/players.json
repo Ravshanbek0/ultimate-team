@@ -30,10 +30,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 55,
-    "attack": 5,
-    "defense": 35,
-    "gk": 55
+    "rating": 57,
+    "attack": 7,
+    "defense": 37,
+    "gk": 57
   },
   {
     "id": "david-zima-26",
@@ -86,9 +86,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 61,
-    "attack": 36,
-    "defense": 69
+    "rating": 62,
+    "attack": 37,
+    "defense": 70
   },
   {
     "id": "ladislav-krejci-26",
@@ -97,9 +97,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 69,
-    "attack": 44,
-    "defense": 77
+    "rating": 70,
+    "attack": 45,
+    "defense": 78
   },
   {
     "id": "david-jurasek-26",
@@ -108,9 +108,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 63,
-    "attack": 48,
-    "defense": 65
+    "rating": 64,
+    "attack": 49,
+    "defense": 66
   },
   {
     "id": "jaroslav-zeleny-26",
@@ -152,9 +152,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 63,
-    "attack": 48,
-    "defense": 68
+    "rating": 64,
+    "attack": 49,
+    "defense": 69
   },
   {
     "id": "lukas-provod-26",
@@ -174,9 +174,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 65,
-    "attack": 65,
-    "defense": 45
+    "rating": 66,
+    "attack": 66,
+    "defense": 46
   },
   {
     "id": "tomas-soucek-26",
@@ -207,9 +207,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 55,
-    "attack": 47,
-    "defense": 47
+    "rating": 57,
+    "attack": 49,
+    "defense": 49
   },
   {
     "id": "adam-hlozek-26",
@@ -218,9 +218,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 67,
-    "attack": 72,
-    "defense": 37
+    "rating": 68,
+    "attack": 73,
+    "defense": 38
   },
   {
     "id": "patrik-schick-26",
@@ -284,9 +284,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 61,
-    "attack": 66,
-    "defense": 31
+    "rating": 62,
+    "attack": 67,
+    "defense": 32
   },
   {
     "id": "raul-rangel-26",
@@ -295,10 +295,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 67,
-    "attack": 17,
-    "defense": 47,
-    "gk": 67
+    "rating": 68,
+    "attack": 18,
+    "defense": 48,
+    "gk": 68
   },
   {
     "id": "carlos-acevedo-26",
@@ -386,9 +386,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 60,
-    "attack": 35,
-    "defense": 68
+    "rating": 62,
+    "attack": 37,
+    "defense": 70
   },
   {
     "id": "jesus-gallardo-26",
@@ -452,9 +452,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 71,
-    "attack": 63,
-    "defense": 63
+    "rating": 73,
+    "attack": 65,
+    "defense": 65
   },
   {
     "id": "gilberto-mora-26",
@@ -463,9 +463,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 55,
-    "attack": 40,
-    "defense": 60
+    "rating": 58,
+    "attack": 43,
+    "defense": 63
   },
   {
     "id": "luis-chavez-26",
@@ -485,9 +485,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 69,
-    "attack": 69,
-    "defense": 49
+    "rating": 70,
+    "attack": 70,
+    "defense": 50
   },
   {
     "id": "raul-jimenez-26",
@@ -518,9 +518,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 78,
-    "attack": 80,
-    "defense": 53
+    "rating": 79,
+    "attack": 81,
+    "defense": 54
   },
   {
     "id": "armando-gonzalez-26",
@@ -551,9 +551,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 73,
-    "attack": 75,
-    "defense": 48
+    "rating": 74,
+    "attack": 76,
+    "defense": 49
   },
   {
     "id": "guillermo-martinez-26",
@@ -631,9 +631,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 58,
-    "attack": 33,
-    "defense": 66
+    "rating": 60,
+    "attack": 35,
+    "defense": 68
   },
   {
     "id": "aubrey-modiba-26",
@@ -653,9 +653,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 55,
-    "attack": 40,
-    "defense": 57
+    "rating": 58,
+    "attack": 43,
+    "defense": 60
   },
   {
     "id": "samukele-kabini-26",
@@ -664,9 +664,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 60,
-    "attack": 35,
-    "defense": 68
+    "rating": 62,
+    "attack": 37,
+    "defense": 70
   },
   {
     "id": "nkosinathi-sibisi-26",
@@ -697,9 +697,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 57,
-    "attack": 42,
-    "defense": 59
+    "rating": 59,
+    "attack": 44,
+    "defense": 61
   },
   {
     "id": "olwethu-makhanya-26",
@@ -708,9 +708,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 59,
-    "attack": 34,
-    "defense": 67
+    "rating": 61,
+    "attack": 36,
+    "defense": 69
   },
   {
     "id": "bradley-cross-26",
@@ -763,9 +763,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 64,
-    "attack": 64,
-    "defense": 44
+    "rating": 65,
+    "attack": 65,
+    "defense": 45
   },
   {
     "id": "jayden-adams-26",
@@ -796,9 +796,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 64,
-    "attack": 66,
-    "defense": 39
+    "rating": 65,
+    "attack": 67,
+    "defense": 40
   },
   {
     "id": "lyle-foster-26",
@@ -807,9 +807,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 68,
-    "attack": 70,
-    "defense": 43
+    "rating": 69,
+    "attack": 71,
+    "defense": 44
   },
   {
     "id": "relebohile-mofokeng-26",
@@ -829,9 +829,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 62,
-    "attack": 64,
-    "defense": 37
+    "rating": 63,
+    "attack": 65,
+    "defense": 38
   },
   {
     "id": "iqraam-rayners-26",
@@ -851,9 +851,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 67,
-    "attack": 72,
-    "defense": 37
+    "rating": 68,
+    "attack": 73,
+    "defense": 38
   },
   {
     "id": "kamogelo-sebelebele-26",
@@ -909,9 +909,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 58,
-    "attack": 33,
-    "defense": 66
+    "rating": 60,
+    "attack": 35,
+    "defense": 68
   },
   {
     "id": "kim-min-jae-26",
@@ -942,9 +942,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 62,
-    "attack": 47,
-    "defense": 64
+    "rating": 64,
+    "attack": 49,
+    "defense": 66
   },
   {
     "id": "cho-wi-je-26",
@@ -997,9 +997,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 60,
-    "attack": 35,
-    "defense": 68
+    "rating": 62,
+    "attack": 37,
+    "defense": 70
   },
   {
     "id": "lee-gi-hyuk-26",
@@ -1063,9 +1063,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 64,
-    "attack": 49,
-    "defense": 69
+    "rating": 65,
+    "attack": 50,
+    "defense": 70
   },
   {
     "id": "lee-kang-in-26",
@@ -1074,9 +1074,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 78,
-    "attack": 70,
-    "defense": 70
+    "rating": 79,
+    "attack": 71,
+    "defense": 71
   },
   {
     "id": "yang-hyun-jun-26",
@@ -1107,9 +1107,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 60,
-    "attack": 45,
-    "defense": 65
+    "rating": 61,
+    "attack": 46,
+    "defense": 66
   },
   {
     "id": "lee-dong-gyeong-26",
@@ -1174,10 +1174,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 54,
-    "attack": 4,
-    "defense": 34,
-    "gk": 54
+    "rating": 56,
+    "attack": 6,
+    "defense": 36,
+    "gk": 56
   },
   {
     "id": "martin-zlomislic-26",
@@ -1220,9 +1220,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 61,
-    "attack": 46,
-    "defense": 63
+    "rating": 63,
+    "attack": 48,
+    "defense": 65
   },
   {
     "id": "sead-kolasinac-26",
@@ -1242,9 +1242,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 72,
-    "attack": 47,
-    "defense": 80
+    "rating": 74,
+    "attack": 49,
+    "defense": 82
   },
   {
     "id": "nikola-katic-26",
@@ -1275,9 +1275,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 59,
-    "attack": 44,
-    "defense": 61
+    "rating": 61,
+    "attack": 46,
+    "defense": 63
   },
   {
     "id": "benjamin-tahirovic-26",
@@ -1363,9 +1363,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 61,
-    "attack": 61,
-    "defense": 41
+    "rating": 62,
+    "attack": 62,
+    "defense": 42
   },
   {
     "id": "samed-bazdar-26",
@@ -1407,9 +1407,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 59,
-    "attack": 64,
-    "defense": 29
+    "rating": 61,
+    "attack": 66,
+    "defense": 31
   },
   {
     "id": "esmir-bajraktarevic-26",
@@ -1475,10 +1475,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 54,
-    "attack": 4,
-    "defense": 34,
-    "gk": 54
+    "rating": 56,
+    "attack": 6,
+    "defense": 36,
+    "gk": 56
   },
   {
     "id": "alistair-johnston-26",
@@ -1509,9 +1509,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 57,
-    "attack": 42,
-    "defense": 59
+    "rating": 59,
+    "attack": 44,
+    "defense": 61
   },
   {
     "id": "joel-waterman-26",
@@ -1553,9 +1553,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 82,
-    "attack": 67,
-    "defense": 84
+    "rating": 83,
+    "attack": 68,
+    "defense": 85
   },
   {
     "id": "richie-laryea-26",
@@ -1575,9 +1575,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 59,
-    "attack": 34,
-    "defense": 67
+    "rating": 61,
+    "attack": 36,
+    "defense": 69
   },
   {
     "id": "mathieu-choiniere-26",
@@ -1608,9 +1608,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 66,
-    "attack": 58,
-    "defense": 58
+    "rating": 68,
+    "attack": 60,
+    "defense": 60
   },
   {
     "id": "liam-millar-26",
@@ -1652,9 +1652,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 69,
-    "attack": 61,
-    "defense": 61
+    "rating": 70,
+    "attack": 62,
+    "defense": 62
   },
   {
     "id": "cyle-larin-26",
@@ -1674,9 +1674,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 88,
-    "attack": 90,
-    "defense": 63
+    "rating": 89,
+    "attack": 91,
+    "defense": 64
   },
   {
     "id": "tani-oluwaseyi-26",
@@ -1696,9 +1696,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 75,
-    "attack": 80,
-    "defense": 45
+    "rating": 76,
+    "attack": 81,
+    "defense": 46
   },
   {
     "id": "ali-ahmed-26",
@@ -1718,9 +1718,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 67,
-    "attack": 69,
-    "defense": 42
+    "rating": 68,
+    "attack": 70,
+    "defense": 43
   },
   {
     "id": "jayden-nelson-26",
@@ -1729,9 +1729,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 62,
-    "attack": 67,
-    "defense": 32
+    "rating": 63,
+    "attack": 68,
+    "defense": 33
   },
   {
     "id": "mahmud-abunada-26",
@@ -1740,10 +1740,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 62,
-    "attack": 12,
-    "defense": 42,
-    "gk": 62
+    "rating": 63,
+    "attack": 13,
+    "defense": 43,
+    "gk": 63
   },
   {
     "id": "salah-zakaria-26",
@@ -1809,9 +1809,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 64,
-    "attack": 49,
-    "defense": 66
+    "rating": 65,
+    "attack": 50,
+    "defense": 67
   },
   {
     "id": "ayoub-al-oui-26",
@@ -1820,9 +1820,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 56,
-    "attack": 31,
-    "defense": 64
+    "rating": 58,
+    "attack": 33,
+    "defense": 66
   },
   {
     "id": "homam-ahmed-26",
@@ -1831,9 +1831,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 70,
-    "attack": 45,
-    "defense": 78
+    "rating": 71,
+    "attack": 46,
+    "defense": 79
   },
   {
     "id": "boualem-khoukhi-26",
@@ -1864,9 +1864,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 60,
-    "attack": 35,
-    "defense": 68
+    "rating": 62,
+    "attack": 37,
+    "defense": 70
   },
   {
     "id": "abdulaziz-hatem-26",
@@ -1985,9 +1985,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 64,
-    "attack": 66,
-    "defense": 39
+    "rating": 65,
+    "attack": 67,
+    "defense": 40
   },
   {
     "id": "almoez-ali-26",
@@ -2007,9 +2007,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 59,
-    "attack": 61,
-    "defense": 34
+    "rating": 60,
+    "attack": 62,
+    "defense": 35
   },
   {
     "id": "mohamed-manai-26",
@@ -2018,9 +2018,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 60,
-    "attack": 62,
-    "defense": 35
+    "rating": 61,
+    "attack": 63,
+    "defense": 36
   },
   {
     "id": "gregor-kobel-26",
@@ -2053,10 +2053,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 56,
-    "attack": 6,
-    "defense": 36,
-    "gk": 56
+    "rating": 58,
+    "attack": 8,
+    "defense": 38,
+    "gk": 58
   },
   {
     "id": "miro-muheim-26",
@@ -2131,9 +2131,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 66,
-    "attack": 51,
-    "defense": 68
+    "rating": 67,
+    "attack": 52,
+    "defense": 69
   },
   {
     "id": "luca-jaquez-26",
@@ -2142,9 +2142,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 65,
-    "attack": 50,
-    "defense": 67
+    "rating": 67,
+    "attack": 52,
+    "defense": 69
   },
   {
     "id": "denis-zakaria-26",
@@ -2175,9 +2175,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 60,
-    "attack": 52,
-    "defense": 52
+    "rating": 62,
+    "attack": 54,
+    "defense": 54
   },
   {
     "id": "granit-xhaka-26",
@@ -2230,9 +2230,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 63,
-    "attack": 63,
-    "defense": 43
+    "rating": 64,
+    "attack": 64,
+    "defense": 44
   },
   {
     "id": "breel-embolo-26",
@@ -2285,9 +2285,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 62,
-    "attack": 64,
-    "defense": 37
+    "rating": 63,
+    "attack": 65,
+    "defense": 38
   },
   {
     "id": "zeki-amdouni-26",
@@ -2552,9 +2552,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 69,
-    "attack": 71,
-    "defense": 44
+    "rating": 71,
+    "attack": 73,
+    "defense": 46
   },
   {
     "id": "luiz-henrique-26",
@@ -2585,9 +2585,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 69,
-    "attack": 71,
-    "defense": 44
+    "rating": 70,
+    "attack": 72,
+    "defense": 45
   },
   {
     "id": "rayan-26",
@@ -2596,9 +2596,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 65,
-    "attack": 67,
-    "defense": 40
+    "rating": 66,
+    "attack": 68,
+    "defense": 41
   },
   {
     "id": "johny-placide-26",
@@ -2619,10 +2619,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 62,
-    "attack": 12,
-    "defense": 42,
-    "gk": 62
+    "rating": 64,
+    "attack": 14,
+    "defense": 44,
+    "gk": 64
   },
   {
     "id": "josue-duverger-26",
@@ -2654,9 +2654,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 54,
-    "attack": 29,
-    "defense": 62
+    "rating": 56,
+    "attack": 31,
+    "defense": 64
   },
   {
     "id": "ricardo-ade-26",
@@ -2742,9 +2742,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 66,
-    "attack": 58,
-    "defense": 58
+    "rating": 67,
+    "attack": 59,
+    "defense": 59
   },
   {
     "id": "jean-ricner-bellegarde-26",
@@ -2764,9 +2764,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 65,
-    "attack": 57,
-    "defense": 57
+    "rating": 66,
+    "attack": 58,
+    "defense": 58
   },
   {
     "id": "dominique-simon-26",
@@ -2786,9 +2786,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 61,
-    "attack": 53,
-    "defense": 53
+    "rating": 62,
+    "attack": 54,
+    "defense": 54
   },
   {
     "id": "derrick-etienne-jr-26",
@@ -2830,9 +2830,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 62,
-    "attack": 67,
-    "defense": 32
+    "rating": 63,
+    "attack": 68,
+    "defense": 33
   },
   {
     "id": "lenny-joseph-26",
@@ -2863,9 +2863,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 63,
-    "attack": 68,
-    "defense": 33
+    "rating": 64,
+    "attack": 69,
+    "defense": 34
   },
   {
     "id": "frantzdy-pierrot-26",
@@ -2932,9 +2932,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 85,
-    "attack": 70,
-    "defense": 87
+    "rating": 86,
+    "attack": 71,
+    "defense": 88
   },
   {
     "id": "noussair-mazraoui-26",
@@ -2965,9 +2965,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 60,
-    "attack": 45,
-    "defense": 62
+    "rating": 61,
+    "attack": 46,
+    "defense": 63
   },
   {
     "id": "issa-diop-26",
@@ -2987,9 +2987,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 65,
-    "attack": 40,
-    "defense": 73
+    "rating": 66,
+    "attack": 41,
+    "defense": 74
   },
   {
     "id": "youssef-belammari-26",
@@ -3009,9 +3009,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 61,
-    "attack": 46,
-    "defense": 63
+    "rating": 62,
+    "attack": 47,
+    "defense": 64
   },
   {
     "id": "anass-salah-eddine-26",
@@ -3020,9 +3020,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 66,
-    "attack": 41,
-    "defense": 74
+    "rating": 67,
+    "attack": 42,
+    "defense": 75
   },
   {
     "id": "sofyan-amrabat-26",
@@ -3042,9 +3042,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 62,
-    "attack": 47,
-    "defense": 67
+    "rating": 64,
+    "attack": 49,
+    "defense": 69
   },
   {
     "id": "chemsdine-talbi-26",
@@ -3053,9 +3053,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 58,
-    "attack": 50,
-    "defense": 50
+    "rating": 59,
+    "attack": 51,
+    "defense": 51
   },
   {
     "id": "azzedine-ounahi-26",
@@ -3075,9 +3075,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 73,
-    "attack": 65,
-    "defense": 65
+    "rating": 74,
+    "attack": 66,
+    "defense": 66
   },
   {
     "id": "samir-el-mourabet-26",
@@ -3086,9 +3086,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 59,
-    "attack": 44,
-    "defense": 64
+    "rating": 60,
+    "attack": 45,
+    "defense": 65
   },
   {
     "id": "gessime-yassine-26",
@@ -3097,9 +3097,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 59,
-    "attack": 51,
-    "defense": 51
+    "rating": 60,
+    "attack": 52,
+    "defense": 52
   },
   {
     "id": "bilal-el-khannouss-26",
@@ -3108,9 +3108,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 72,
-    "attack": 72,
-    "defense": 52
+    "rating": 74,
+    "attack": 74,
+    "defense": 54
   },
   {
     "id": "neil-el-aynaoui-26",
@@ -3221,9 +3221,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 70,
-    "attack": 45,
-    "defense": 78
+    "rating": 71,
+    "attack": 46,
+    "defense": 79
   },
   {
     "id": "andy-robertson-26",
@@ -3298,9 +3298,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 70,
-    "attack": 55,
-    "defense": 72
+    "rating": 71,
+    "attack": 56,
+    "defense": 73
   },
   {
     "id": "anthony-ralston-26",
@@ -3353,9 +3353,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 68,
-    "attack": 60,
-    "defense": 60
+    "rating": 70,
+    "attack": 62,
+    "defense": 62
   },
   {
     "id": "ryan-christie-26",
@@ -3430,9 +3430,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 68,
-    "attack": 73,
-    "defense": 38
+    "rating": 70,
+    "attack": 75,
+    "defense": 40
   },
   {
     "id": "george-hirst-26",
@@ -3463,9 +3463,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 61,
-    "attack": 66,
-    "defense": 31
+    "rating": 62,
+    "attack": 67,
+    "defense": 32
   },
   {
     "id": "mathew-ryan-26",
@@ -3498,10 +3498,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 57,
-    "attack": 7,
-    "defense": 37,
-    "gk": 57
+    "rating": 59,
+    "attack": 9,
+    "defense": 39,
+    "gk": 59
   },
   {
     "id": "milos-degenek-26",
@@ -3521,9 +3521,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 60,
-    "attack": 35,
-    "defense": 68
+    "rating": 62,
+    "attack": 37,
+    "defense": 70
   },
   {
     "id": "jacob-italiano-26",
@@ -3532,9 +3532,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 62,
-    "attack": 47,
-    "defense": 64
+    "rating": 63,
+    "attack": 48,
+    "defense": 65
   },
   {
     "id": "jordan-bos-26",
@@ -3543,9 +3543,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 69,
-    "attack": 54,
-    "defense": 71
+    "rating": 70,
+    "attack": 55,
+    "defense": 72
   },
   {
     "id": "jason-geria-26",
@@ -3609,9 +3609,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 58,
-    "attack": 33,
-    "defense": 66
+    "rating": 61,
+    "attack": 36,
+    "defense": 69
   },
   {
     "id": "connor-metcalfe-26",
@@ -3620,9 +3620,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 64,
-    "attack": 56,
-    "defense": 56
+    "rating": 65,
+    "attack": 57,
+    "defense": 57
   },
   {
     "id": "aiden-o-neill-26",
@@ -3664,9 +3664,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 57,
-    "attack": 49,
-    "defense": 49
+    "rating": 59,
+    "attack": 51,
+    "defense": 51
   },
   {
     "id": "mathew-leckie-26",
@@ -3719,9 +3719,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 64,
-    "attack": 66,
-    "defense": 39
+    "rating": 65,
+    "attack": 67,
+    "defense": 40
   },
   {
     "id": "cristian-volpato-26",
@@ -3741,9 +3741,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 61,
-    "attack": 66,
-    "defense": 31
+    "rating": 62,
+    "attack": 67,
+    "defense": 32
   },
   {
     "id": "tete-yengi-26",
@@ -3775,10 +3775,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 62,
-    "attack": 12,
-    "defense": 42,
-    "gk": 62
+    "rating": 63,
+    "attack": 13,
+    "defense": 43,
+    "gk": 63
   },
   {
     "id": "gaston-olveira-26",
@@ -3876,9 +3876,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 58,
-    "attack": 43,
-    "defense": 60
+    "rating": 60,
+    "attack": 45,
+    "defense": 62
   },
   {
     "id": "ramon-sosa-26",
@@ -3887,9 +3887,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 71,
-    "attack": 63,
-    "defense": 63
+    "rating": 72,
+    "attack": 64,
+    "defense": 64
   },
   {
     "id": "diego-gomez-26",
@@ -3898,9 +3898,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 71,
-    "attack": 56,
-    "defense": 76
+    "rating": 72,
+    "attack": 57,
+    "defense": 77
   },
   {
     "id": "miguel-almiron-26",
@@ -3964,9 +3964,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 65,
-    "attack": 65,
-    "defense": 45
+    "rating": 66,
+    "attack": 66,
+    "defense": 46
   },
   {
     "id": "gustavo-caballero-26",
@@ -4019,9 +4019,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 64,
-    "attack": 69,
-    "defense": 34
+    "rating": 65,
+    "attack": 70,
+    "defense": 35
   },
   {
     "id": "gabriel-avalos-26",
@@ -4121,9 +4121,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 68,
-    "attack": 53,
-    "defense": 70
+    "rating": 69,
+    "attack": 54,
+    "defense": 71
   },
   {
     "id": "abdulkerim-bardakc-26",
@@ -4165,9 +4165,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 73,
-    "attack": 58,
-    "defense": 75
+    "rating": 74,
+    "attack": 59,
+    "defense": 76
   },
   {
     "id": "samet-akaydin-26",
@@ -4198,9 +4198,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 73,
-    "attack": 58,
-    "defense": 78
+    "rating": 74,
+    "attack": 59,
+    "defense": 79
   },
   {
     "id": "hakan-calhanoglu-26",
@@ -4253,9 +4253,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 77,
-    "attack": 79,
-    "defense": 52
+    "rating": 78,
+    "attack": 80,
+    "defense": 53
   },
   {
     "id": "deniz-gul-26",
@@ -4264,9 +4264,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 73,
-    "attack": 75,
-    "defense": 48
+    "rating": 74,
+    "attack": 76,
+    "defense": 49
   },
   {
     "id": "kenan-y-ld-z-26",
@@ -4275,9 +4275,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 76,
-    "attack": 81,
-    "defense": 46
+    "rating": 78,
+    "attack": 83,
+    "defense": 48
   },
   {
     "id": "irfan-can-kahveci-26",
@@ -4330,9 +4330,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 67,
-    "attack": 69,
-    "defense": 42
+    "rating": 68,
+    "attack": 70,
+    "defense": 43
   },
   {
     "id": "matt-turner-26",
@@ -4365,10 +4365,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 54,
-    "attack": 4,
-    "defense": 34,
-    "gk": 54
+    "rating": 56,
+    "attack": 6,
+    "defense": 36,
+    "gk": 56
   },
   {
     "id": "sergino-dest-26",
@@ -4377,9 +4377,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 72,
-    "attack": 47,
-    "defense": 80
+    "rating": 73,
+    "attack": 48,
+    "defense": 81
   },
   {
     "id": "chris-richards-26",
@@ -4443,9 +4443,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 64,
-    "attack": 49,
-    "defense": 66
+    "rating": 67,
+    "attack": 52,
+    "defense": 69
   },
   {
     "id": "max-arfsten-26",
@@ -4454,9 +4454,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 63,
-    "attack": 48,
-    "defense": 65
+    "rating": 64,
+    "attack": 49,
+    "defense": 66
   },
   {
     "id": "mark-mckenzie-26",
@@ -4465,9 +4465,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 63,
-    "attack": 38,
-    "defense": 71
+    "rating": 64,
+    "attack": 39,
+    "defense": 72
   },
   {
     "id": "joe-scally-26",
@@ -4476,9 +4476,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 61,
-    "attack": 36,
-    "defense": 69
+    "rating": 62,
+    "attack": 37,
+    "defense": 70
   },
   {
     "id": "tyler-adams-26",
@@ -4487,9 +4487,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 73,
-    "attack": 65,
-    "defense": 65
+    "rating": 74,
+    "attack": 66,
+    "defense": 66
   },
   {
     "id": "giovanni-reyna-26",
@@ -4498,9 +4498,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 66,
-    "attack": 51,
-    "defense": 71
+    "rating": 67,
+    "attack": 52,
+    "defense": 72
   },
   {
     "id": "weston-mckennie-26",
@@ -4509,9 +4509,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 82,
-    "attack": 74,
-    "defense": 74
+    "rating": 83,
+    "attack": 75,
+    "defense": 75
   },
   {
     "id": "sebastian-berhalter-26",
@@ -4553,9 +4553,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 77,
-    "attack": 82,
-    "defense": 47
+    "rating": 78,
+    "attack": 83,
+    "defense": 48
   },
   {
     "id": "christian-pulisic-26",
@@ -4575,9 +4575,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 71,
-    "attack": 73,
-    "defense": 46
+    "rating": 72,
+    "attack": 74,
+    "defense": 47
   },
   {
     "id": "haji-wright-26",
@@ -4608,9 +4608,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 75,
-    "attack": 77,
-    "defense": 50
+    "rating": 76,
+    "attack": 78,
+    "defense": 51
   },
   {
     "id": "alejandro-zendejas-26",
@@ -4642,10 +4642,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 57,
-    "attack": 7,
-    "defense": 37,
-    "gk": 57
+    "rating": 58,
+    "attack": 8,
+    "defense": 38,
+    "gk": 58
   },
   {
     "id": "trevor-doornbusch-26",
@@ -4699,9 +4699,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 63,
-    "attack": 48,
-    "defense": 65
+    "rating": 64,
+    "attack": 49,
+    "defense": 66
   },
   {
     "id": "armando-obispo-26",
@@ -4743,9 +4743,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 60,
-    "attack": 45,
-    "defense": 62
+    "rating": 61,
+    "attack": 46,
+    "defense": 63
   },
   {
     "id": "godfried-roemeratoe-26",
@@ -4754,9 +4754,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 62,
-    "attack": 54,
-    "defense": 54
+    "rating": 63,
+    "attack": 55,
+    "defense": 55
   },
   {
     "id": "juninho-bacuna-26",
@@ -4776,9 +4776,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 64,
-    "attack": 56,
-    "defense": 56
+    "rating": 66,
+    "attack": 58,
+    "defense": 58
   },
   {
     "id": "leandro-bacuna-26",
@@ -4798,9 +4798,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 60,
-    "attack": 52,
-    "defense": 52
+    "rating": 61,
+    "attack": 53,
+    "defense": 53
   },
   {
     "id": "tahith-chong-26",
@@ -4820,9 +4820,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 63,
-    "attack": 55,
-    "defense": 55
+    "rating": 64,
+    "attack": 56,
+    "defense": 56
   },
   {
     "id": "jurgen-locadia-26",
@@ -4842,9 +4842,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 65,
-    "attack": 67,
-    "defense": 40
+    "rating": 66,
+    "attack": 68,
+    "defense": 41
   },
   {
     "id": "sontje-hansen-26",
@@ -4931,10 +4931,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 59,
-    "attack": 9,
-    "defense": 39,
-    "gk": 59
+    "rating": 60,
+    "attack": 10,
+    "defense": 40,
+    "gk": 60
   },
   {
     "id": "gonzalo-valle-26",
@@ -4966,9 +4966,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 78,
-    "attack": 53,
-    "defense": 86
+    "rating": 80,
+    "attack": 55,
+    "defense": 88
   },
   {
     "id": "joel-ordonez-26",
@@ -4977,9 +4977,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 68,
-    "attack": 53,
-    "defense": 70
+    "rating": 70,
+    "attack": 55,
+    "defense": 72
   },
   {
     "id": "willian-pacho-26",
@@ -4988,9 +4988,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 74,
-    "attack": 59,
-    "defense": 76
+    "rating": 75,
+    "attack": 60,
+    "defense": 77
   },
   {
     "id": "pervis-estupinan-26",
@@ -5032,9 +5032,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 55,
-    "attack": 40,
-    "defense": 57
+    "rating": 57,
+    "attack": 42,
+    "defense": 59
   },
   {
     "id": "jordy-alcivar-26",
@@ -5043,9 +5043,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 60,
-    "attack": 52,
-    "defense": 52
+    "rating": 61,
+    "attack": 53,
+    "defense": 53
   },
   {
     "id": "anthony-valencia-26",
@@ -5054,9 +5054,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 61,
-    "attack": 46,
-    "defense": 66
+    "rating": 62,
+    "attack": 47,
+    "defense": 67
   },
   {
     "id": "kendry-paez-26",
@@ -5065,9 +5065,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 66,
-    "attack": 58,
-    "defense": 58
+    "rating": 70,
+    "attack": 62,
+    "defense": 62
   },
   {
     "id": "alan-minda-26",
@@ -5076,9 +5076,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 70,
-    "attack": 70,
-    "defense": 50
+    "rating": 71,
+    "attack": 71,
+    "defense": 51
   },
   {
     "id": "pedro-vite-26",
@@ -5087,9 +5087,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 62,
-    "attack": 54,
-    "defense": 54
+    "rating": 63,
+    "attack": 55,
+    "defense": 55
   },
   {
     "id": "denil-castillo-26",
@@ -5098,9 +5098,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 60,
-    "attack": 45,
-    "defense": 65
+    "rating": 61,
+    "attack": 46,
+    "defense": 66
   },
   {
     "id": "alan-franco-26",
@@ -5120,9 +5120,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 78,
-    "attack": 78,
-    "defense": 58
+    "rating": 79,
+    "attack": 79,
+    "defense": 59
   },
   {
     "id": "john-yeboah-26",
@@ -5131,9 +5131,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 63,
-    "attack": 68,
-    "defense": 33
+    "rating": 64,
+    "attack": 69,
+    "defense": 34
   },
   {
     "id": "kevin-rodriguez-26",
@@ -5175,9 +5175,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 75,
-    "attack": 77,
-    "defense": 50
+    "rating": 76,
+    "attack": 78,
+    "defense": 51
   },
   {
     "id": "nilson-angulo-26",
@@ -5186,9 +5186,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 65,
-    "attack": 67,
-    "defense": 40
+    "rating": 66,
+    "attack": 68,
+    "defense": 41
   },
   {
     "id": "jeremy-arevalo-26",
@@ -5288,9 +5288,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 73,
-    "attack": 48,
-    "defense": 81
+    "rating": 74,
+    "attack": 49,
+    "defense": 82
   },
   {
     "id": "nathaniel-brown-26",
@@ -5299,9 +5299,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 62,
-    "attack": 37,
-    "defense": 70
+    "rating": 64,
+    "attack": 39,
+    "defense": 72
   },
   {
     "id": "david-raum-26",
@@ -5321,9 +5321,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 70,
-    "attack": 55,
-    "defense": 72
+    "rating": 71,
+    "attack": 56,
+    "defense": 73
   },
   {
     "id": "aleksandar-pavlovic-26",
@@ -5332,9 +5332,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 72,
-    "attack": 64,
-    "defense": 64
+    "rating": 73,
+    "attack": 65,
+    "defense": 65
   },
   {
     "id": "leon-goretzka-26",
@@ -5365,9 +5365,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 79,
-    "attack": 79,
-    "defense": 59
+    "rating": 80,
+    "attack": 80,
+    "defense": 60
   },
   {
     "id": "pascal-gro-26",
@@ -5398,9 +5398,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 76,
-    "attack": 68,
-    "defense": 68
+    "rating": 78,
+    "attack": 70,
+    "defense": 70
   },
   {
     "id": "leroy-sane-26",
@@ -5442,9 +5442,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 66,
-    "attack": 58,
-    "defense": 58
+    "rating": 68,
+    "attack": 60,
+    "defense": 60
   },
   {
     "id": "kai-havertz-26",
@@ -5453,9 +5453,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 82,
-    "attack": 87,
-    "defense": 52
+    "rating": 83,
+    "attack": 88,
+    "defense": 53
   },
   {
     "id": "nick-woltemade-26",
@@ -5497,10 +5497,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 65,
-    "attack": 15,
-    "defense": 45,
-    "gk": 65
+    "rating": 66,
+    "attack": 16,
+    "defense": 46,
+    "gk": 66
   },
   {
     "id": "mohamed-kone-26",
@@ -5509,10 +5509,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 59,
-    "attack": 9,
-    "defense": 39,
-    "gk": 59
+    "rating": 61,
+    "attack": 11,
+    "defense": 41,
+    "gk": 61
   },
   {
     "id": "alban-lafont-26",
@@ -5533,9 +5533,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 71,
-    "attack": 46,
-    "defense": 79
+    "rating": 73,
+    "attack": 48,
+    "defense": 81
   },
   {
     "id": "ghislain-konan-26",
@@ -5566,9 +5566,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 71,
-    "attack": 56,
-    "defense": 73
+    "rating": 72,
+    "attack": 57,
+    "defense": 74
   },
   {
     "id": "christopher-operi-26",
@@ -5588,9 +5588,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 63,
-    "attack": 38,
-    "defense": 71
+    "rating": 65,
+    "attack": 40,
+    "defense": 73
   },
   {
     "id": "emmanuel-agbadou-26",
@@ -5676,9 +5676,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 65,
-    "attack": 50,
-    "defense": 70
+    "rating": 67,
+    "attack": 52,
+    "defense": 72
   },
   {
     "id": "ange-yoan-bonny-26",
@@ -5698,9 +5698,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 72,
-    "attack": 74,
-    "defense": 47
+    "rating": 73,
+    "attack": 75,
+    "defense": 48
   },
   {
     "id": "yan-diomande-26",
@@ -5709,9 +5709,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 68,
-    "attack": 70,
-    "defense": 43
+    "rating": 70,
+    "attack": 72,
+    "defense": 45
   },
   {
     "id": "elye-wahi-26",
@@ -5731,9 +5731,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 68,
-    "attack": 70,
-    "defense": 43
+    "rating": 69,
+    "attack": 71,
+    "defense": 44
   },
   {
     "id": "amad-diallo-26",
@@ -5742,9 +5742,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 77,
-    "attack": 79,
-    "defense": 52
+    "rating": 78,
+    "attack": 80,
+    "defense": 53
   },
   {
     "id": "nicolas-pepe-26",
@@ -5775,9 +5775,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 61,
-    "attack": 63,
-    "defense": 36
+    "rating": 62,
+    "attack": 64,
+    "defense": 37
   },
   {
     "id": "zion-suzuki-26",
@@ -5786,10 +5786,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 60,
-    "attack": 10,
-    "defense": 40,
-    "gk": 60
+    "rating": 63,
+    "attack": 13,
+    "defense": 43,
+    "gk": 63
   },
   {
     "id": "keisuke-osako-26",
@@ -5798,10 +5798,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 62,
-    "attack": 12,
-    "defense": 42,
-    "gk": 62
+    "rating": 63,
+    "attack": 13,
+    "defense": 43,
+    "gk": 63
   },
   {
     "id": "tomoki-hayakawa-26",
@@ -5810,10 +5810,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 63,
-    "attack": 13,
-    "defense": 43,
-    "gk": 63
+    "rating": 64,
+    "attack": 14,
+    "defense": 44,
+    "gk": 64
   },
   {
     "id": "yukinari-sugawara-26",
@@ -5910,9 +5910,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 58,
-    "attack": 33,
-    "defense": 66
+    "rating": 60,
+    "attack": 35,
+    "defense": 68
   },
   {
     "id": "ao-tanaka-26",
@@ -5932,9 +5932,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 73,
-    "attack": 58,
-    "defense": 78
+    "rating": 74,
+    "attack": 59,
+    "defense": 79
   },
   {
     "id": "ritsu-doan-26",
@@ -5965,9 +5965,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 63,
-    "attack": 55,
-    "defense": 55
+    "rating": 64,
+    "attack": 56,
+    "defense": 56
   },
   {
     "id": "junya-ito-26",
@@ -6031,9 +6031,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 63,
-    "attack": 65,
-    "defense": 38
+    "rating": 64,
+    "attack": 66,
+    "defense": 39
   },
   {
     "id": "ayase-ueda-26",
@@ -6042,9 +6042,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 76,
-    "attack": 78,
-    "defense": 51
+    "rating": 77,
+    "attack": 79,
+    "defense": 52
   },
   {
     "id": "koki-ogawa-26",
@@ -6075,10 +6075,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 67,
-    "attack": 17,
-    "defense": 47,
-    "gk": 67
+    "rating": 70,
+    "attack": 20,
+    "defense": 50,
+    "gk": 70
   },
   {
     "id": "robin-roefs-26",
@@ -6087,10 +6087,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 56,
-    "attack": 6,
-    "defense": 36,
-    "gk": 56
+    "rating": 58,
+    "attack": 8,
+    "defense": 38,
+    "gk": 58
   },
   {
     "id": "mark-flekken-26",
@@ -6155,9 +6155,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 71,
-    "attack": 46,
-    "defense": 79
+    "rating": 72,
+    "attack": 47,
+    "defense": 80
   },
   {
     "id": "micky-van-de-ven-26",
@@ -6188,9 +6188,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 70,
-    "attack": 55,
-    "defense": 72
+    "rating": 72,
+    "attack": 57,
+    "defense": 74
   },
   {
     "id": "marten-de-roon-26",
@@ -6221,9 +6221,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 74,
-    "attack": 66,
-    "defense": 66
+    "rating": 75,
+    "attack": 67,
+    "defense": 67
   },
   {
     "id": "tijjani-reijnders-26",
@@ -6376,10 +6376,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 61,
-    "attack": 11,
-    "defense": 41,
-    "gk": 61
+    "rating": 62,
+    "attack": 12,
+    "defense": 42,
+    "gk": 62
   },
   {
     "id": "kristoffer-nordfeldt-26",
@@ -6400,9 +6400,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 61,
-    "attack": 36,
-    "defense": 69
+    "rating": 62,
+    "attack": 37,
+    "defense": 70
   },
   {
     "id": "victor-lindelof-26",
@@ -6455,9 +6455,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 70,
-    "attack": 45,
-    "defense": 78
+    "rating": 71,
+    "attack": 46,
+    "defense": 79
   },
   {
     "id": "hjalmar-ekdal-26",
@@ -6510,9 +6510,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 60,
-    "attack": 45,
-    "defense": 62
+    "rating": 61,
+    "attack": 46,
+    "defense": 63
   },
   {
     "id": "lucas-bergvall-26",
@@ -6521,9 +6521,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 67,
-    "attack": 59,
-    "defense": 59
+    "rating": 70,
+    "attack": 62,
+    "defense": 62
   },
   {
     "id": "benjamin-nygren-26",
@@ -6532,9 +6532,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 71,
-    "attack": 56,
-    "defense": 76
+    "rating": 72,
+    "attack": 57,
+    "defense": 77
   },
   {
     "id": "ken-sema-26",
@@ -6565,9 +6565,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 70,
-    "attack": 62,
-    "defense": 62
+    "rating": 72,
+    "attack": 64,
+    "defense": 64
   },
   {
     "id": "mattias-svanberg-26",
@@ -6598,9 +6598,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 83,
-    "attack": 88,
-    "defense": 53
+    "rating": 84,
+    "attack": 89,
+    "defense": 54
   },
   {
     "id": "anthony-elanga-26",
@@ -6653,10 +6653,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 57,
-    "attack": 7,
-    "defense": 37,
-    "gk": 57
+    "rating": 58,
+    "attack": 8,
+    "defense": 38,
+    "gk": 58
   },
   {
     "id": "aymen-dahmen-26",
@@ -6711,9 +6711,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 59,
-    "attack": 44,
-    "defense": 61
+    "rating": 60,
+    "attack": 45,
+    "defense": 62
   },
   {
     "id": "adem-arous-26",
@@ -6722,9 +6722,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 54,
-    "attack": 39,
-    "defense": 56
+    "rating": 56,
+    "attack": 41,
+    "defense": 58
   },
   {
     "id": "dylan-bronn-26",
@@ -6777,9 +6777,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 58,
-    "attack": 33,
-    "defense": 66
+    "rating": 60,
+    "attack": 35,
+    "defense": 68
   },
   {
     "id": "raed-chikhaoui-26",
@@ -6788,9 +6788,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 55,
-    "attack": 30,
-    "defense": 63
+    "rating": 57,
+    "attack": 32,
+    "defense": 65
   },
   {
     "id": "hannibal-mejbri-26",
@@ -6799,9 +6799,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 67,
-    "attack": 59,
-    "defense": 59
+    "rating": 68,
+    "attack": 60,
+    "defense": 60
   },
   {
     "id": "ismael-gharbi-26",
@@ -6810,9 +6810,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 64,
-    "attack": 49,
-    "defense": 69
+    "rating": 65,
+    "attack": 50,
+    "defense": 70
   },
   {
     "id": "rani-khedira-26",
@@ -6832,9 +6832,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 68,
-    "attack": 68,
-    "defense": 48
+    "rating": 69,
+    "attack": 69,
+    "defense": 49
   },
   {
     "id": "mohamed-belhadj-mahmoud-26",
@@ -6865,9 +6865,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 65,
-    "attack": 57,
-    "defense": 57
+    "rating": 66,
+    "attack": 58,
+    "defense": 58
   },
   {
     "id": "sebastian-tounekti-26",
@@ -6876,9 +6876,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 70,
-    "attack": 70,
-    "defense": 50
+    "rating": 71,
+    "attack": 71,
+    "defense": 51
   },
   {
     "id": "elias-achouri-26",
@@ -6887,9 +6887,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 66,
-    "attack": 71,
-    "defense": 36
+    "rating": 67,
+    "attack": 72,
+    "defense": 37
   },
   {
     "id": "elias-saad-26",
@@ -6920,9 +6920,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 58,
-    "attack": 63,
-    "defense": 28
+    "rating": 60,
+    "attack": 65,
+    "defense": 30
   },
   {
     "id": "firas-chaouat-26",
@@ -6954,10 +6954,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 66,
-    "attack": 16,
-    "defense": 46,
-    "gk": 66
+    "rating": 68,
+    "attack": 18,
+    "defense": 48,
+    "gk": 68
   },
   {
     "id": "mike-penders-26",
@@ -6966,10 +6966,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 57,
-    "attack": 7,
-    "defense": 37,
-    "gk": 57
+    "rating": 59,
+    "attack": 9,
+    "defense": 39,
+    "gk": 59
   },
   {
     "id": "zeno-debast-26",
@@ -6978,9 +6978,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 70,
-    "attack": 45,
-    "defense": 78
+    "rating": 73,
+    "attack": 48,
+    "defense": 81
   },
   {
     "id": "arthur-theate-26",
@@ -7033,9 +7033,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 72,
-    "attack": 47,
-    "defense": 80
+    "rating": 74,
+    "attack": 49,
+    "defense": 82
   },
   {
     "id": "joaquin-seys-26",
@@ -7044,9 +7044,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 62,
-    "attack": 47,
-    "defense": 64
+    "rating": 64,
+    "attack": 49,
+    "defense": 66
   },
   {
     "id": "timothy-castagne-26",
@@ -7066,9 +7066,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 64,
-    "attack": 39,
-    "defense": 72
+    "rating": 65,
+    "attack": 40,
+    "defense": 73
   },
   {
     "id": "axel-witsel-26",
@@ -7110,9 +7110,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 61,
-    "attack": 61,
-    "defense": 41
+    "rating": 62,
+    "attack": 62,
+    "defense": 42
   },
   {
     "id": "hans-vanaken-26",
@@ -7143,9 +7143,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 67,
-    "attack": 59,
-    "defense": 59
+    "rating": 68,
+    "attack": 60,
+    "defense": 60
   },
   {
     "id": "amadou-onana-26",
@@ -7154,9 +7154,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 71,
-    "attack": 71,
-    "defense": 51
+    "rating": 72,
+    "attack": 72,
+    "defense": 52
   },
   {
     "id": "romelu-lukaku-26",
@@ -7187,9 +7187,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 78,
-    "attack": 80,
-    "defense": 53
+    "rating": 79,
+    "attack": 81,
+    "defense": 54
   },
   {
     "id": "dodi-lukebakio-26",
@@ -7209,9 +7209,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 73,
-    "attack": 75,
-    "defense": 48
+    "rating": 74,
+    "attack": 76,
+    "defense": 49
   },
   {
     "id": "matias-fernandez-pardo-26",
@@ -7356,9 +7356,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 61,
-    "attack": 46,
-    "defense": 63
+    "rating": 62,
+    "attack": 47,
+    "defense": 64
   },
   {
     "id": "emam-ashour-26",
@@ -7455,9 +7455,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 59,
-    "attack": 61,
-    "defense": 34
+    "rating": 61,
+    "attack": 63,
+    "defense": 36
   },
   {
     "id": "mohamed-salah-26",
@@ -7477,9 +7477,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 62,
-    "attack": 67,
-    "defense": 32
+    "rating": 63,
+    "attack": 68,
+    "defense": 33
   },
   {
     "id": "ibrahim-adel-26",
@@ -7488,9 +7488,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 62,
-    "attack": 64,
-    "defense": 37
+    "rating": 63,
+    "attack": 65,
+    "defense": 38
   },
   {
     "id": "omar-marmoush-26",
@@ -7612,9 +7612,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 59,
-    "attack": 34,
-    "defense": 67
+    "rating": 60,
+    "attack": 35,
+    "defense": 68
   },
   {
     "id": "ali-nemati-26",
@@ -7645,9 +7645,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 56,
-    "attack": 31,
-    "defense": 64
+    "rating": 58,
+    "attack": 33,
+    "defense": 66
   },
   {
     "id": "saeid-ezatolahi-26",
@@ -7733,9 +7733,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 56,
-    "attack": 56,
-    "defense": 36
+    "rating": 57,
+    "attack": 57,
+    "defense": 37
   },
   {
     "id": "mehdi-taremi-26",
@@ -7822,10 +7822,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 57,
-    "attack": 7,
-    "defense": 37,
-    "gk": 57
+    "rating": 59,
+    "attack": 9,
+    "defense": 39,
+    "gk": 59
   },
   {
     "id": "michael-woud-26",
@@ -7868,9 +7868,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 58,
-    "attack": 43,
-    "defense": 60
+    "rating": 61,
+    "attack": 46,
+    "defense": 63
   },
   {
     "id": "michael-boxall-26",
@@ -7890,9 +7890,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 67,
-    "attack": 42,
-    "defense": 75
+    "rating": 68,
+    "attack": 43,
+    "defense": 76
   },
   {
     "id": "nando-pijnaker-26",
@@ -7912,9 +7912,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 58,
-    "attack": 43,
-    "defense": 60
+    "rating": 60,
+    "attack": 45,
+    "defense": 62
   },
   {
     "id": "callan-elliot-26",
@@ -7956,9 +7956,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 64,
-    "attack": 49,
-    "defense": 69
+    "rating": 65,
+    "attack": 50,
+    "defense": 70
   },
   {
     "id": "sarpreet-singh-26",
@@ -7978,9 +7978,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 65,
-    "attack": 65,
-    "defense": 45
+    "rating": 66,
+    "attack": 66,
+    "defense": 46
   },
   {
     "id": "alex-rufer-26",
@@ -8000,9 +8000,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 63,
-    "attack": 48,
-    "defense": 68
+    "rating": 64,
+    "attack": 49,
+    "defense": 69
   },
   {
     "id": "callum-mccowatt-26",
@@ -8011,9 +8011,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 63,
-    "attack": 55,
-    "defense": 55
+    "rating": 64,
+    "attack": 56,
+    "defense": 56
   },
   {
     "id": "ryan-thomas-26",
@@ -8033,9 +8033,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 63,
-    "attack": 55,
-    "defense": 55
+    "rating": 64,
+    "attack": 56,
+    "defense": 56
   },
   {
     "id": "logan-rogerson-26",
@@ -8123,10 +8123,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 58,
-    "attack": 8,
-    "defense": 38,
-    "gk": 58
+    "rating": 59,
+    "attack": 9,
+    "defense": 39,
+    "gk": 59
   },
   {
     "id": "stopira-26",
@@ -8179,9 +8179,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 72,
-    "attack": 47,
-    "defense": 80
+    "rating": 73,
+    "attack": 48,
+    "defense": 81
   },
   {
     "id": "steven-moreira-26",
@@ -8201,9 +8201,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 69,
-    "attack": 54,
-    "defense": 71
+    "rating": 70,
+    "attack": 55,
+    "defense": 72
   },
   {
     "id": "kelvin-pires-26",
@@ -8388,10 +8388,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 68,
-    "attack": 18,
-    "defense": 48,
-    "gk": 68
+    "rating": 69,
+    "attack": 19,
+    "defense": 49,
+    "gk": 69
   },
   {
     "id": "mohammed-al-owais-26",
@@ -8523,9 +8523,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 60,
-    "attack": 35,
-    "defense": 68
+    "rating": 62,
+    "attack": 37,
+    "defense": 70
   },
   {
     "id": "nasser-al-dawsari-26",
@@ -8534,9 +8534,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 71,
-    "attack": 63,
-    "defense": 63
+    "rating": 72,
+    "attack": 64,
+    "defense": 64
   },
   {
     "id": "musab-al-juwayr-26",
@@ -8545,9 +8545,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 65,
-    "attack": 50,
-    "defense": 70
+    "rating": 67,
+    "attack": 52,
+    "defense": 72
   },
   {
     "id": "abdullah-al-khaibari-26",
@@ -8611,9 +8611,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 79,
-    "attack": 81,
-    "defense": 54
+    "rating": 80,
+    "attack": 82,
+    "defense": 55
   },
   {
     "id": "salem-al-dawsari-26",
@@ -8655,9 +8655,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 74,
-    "attack": 76,
-    "defense": 49
+    "rating": 75,
+    "attack": 77,
+    "defense": 50
   },
   {
     "id": "sultan-mandash-26",
@@ -8689,10 +8689,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 72,
-    "attack": 22,
-    "defense": 52,
-    "gk": 72
+    "rating": 73,
+    "attack": 23,
+    "defense": 53,
+    "gk": 73
   },
   {
     "id": "unai-simon-26",
@@ -8713,9 +8713,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 68,
-    "attack": 53,
-    "defense": 70
+    "rating": 70,
+    "attack": 55,
+    "defense": 72
   },
   {
     "id": "alex-grimaldo-26",
@@ -8779,9 +8779,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 67,
-    "attack": 52,
-    "defense": 69
+    "rating": 70,
+    "attack": 55,
+    "defense": 72
   },
   {
     "id": "marc-cucurella-26",
@@ -8823,9 +8823,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 75,
-    "attack": 67,
-    "defense": 67
+    "rating": 77,
+    "attack": 69,
+    "defense": 69
   },
   {
     "id": "alex-baena-26",
@@ -8834,9 +8834,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 72,
-    "attack": 72,
-    "defense": 52
+    "rating": 73,
+    "attack": 73,
+    "defense": 53
   },
   {
     "id": "rodri-26",
@@ -8856,9 +8856,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 75,
-    "attack": 60,
-    "defense": 80
+    "rating": 76,
+    "attack": 61,
+    "defense": 81
   },
   {
     "id": "pedri-26",
@@ -8867,9 +8867,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 77,
-    "attack": 69,
-    "defense": 69
+    "rating": 78,
+    "attack": 70,
+    "defense": 70
   },
   {
     "id": "ferran-torres-26",
@@ -8900,9 +8900,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 69,
-    "attack": 71,
-    "defense": 44
+    "rating": 70,
+    "attack": 72,
+    "defense": 45
   },
   {
     "id": "nico-williams-26",
@@ -8911,9 +8911,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 71,
-    "attack": 76,
-    "defense": 41
+    "rating": 72,
+    "attack": 77,
+    "defense": 42
   },
   {
     "id": "lamine-yamal-26",
@@ -8922,9 +8922,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 74,
-    "attack": 76,
-    "defense": 49
+    "rating": 78,
+    "attack": 80,
+    "defense": 53
   },
   {
     "id": "mikel-oyarzabal-26",
@@ -8944,9 +8944,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 61,
-    "attack": 66,
-    "defense": 31
+    "rating": 62,
+    "attack": 67,
+    "defense": 32
   },
   {
     "id": "borja-iglesias-26",
@@ -9013,9 +9013,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 71,
-    "attack": 46,
-    "defense": 79
+    "rating": 72,
+    "attack": 47,
+    "defense": 80
   },
   {
     "id": "ronald-araujo-26",
@@ -9079,9 +9079,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 76,
-    "attack": 68,
-    "defense": 68
+    "rating": 77,
+    "attack": 69,
+    "defense": 69
   },
   {
     "id": "rodrigo-bentancur-26",
@@ -9211,9 +9211,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 74,
-    "attack": 76,
-    "defense": 49
+    "rating": 75,
+    "attack": 77,
+    "defense": 50
   },
   {
     "id": "brian-rodriguez-26",
@@ -9222,9 +9222,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 71,
-    "attack": 73,
-    "defense": 46
+    "rating": 72,
+    "attack": 74,
+    "defense": 47
   },
   {
     "id": "rodrigo-aguirre-26",
@@ -9279,10 +9279,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 54,
-    "attack": 4,
-    "defense": 34,
-    "gk": 54
+    "rating": 56,
+    "attack": 6,
+    "defense": 36,
+    "gk": 56
   },
   {
     "id": "malo-gusto-26",
@@ -9291,9 +9291,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 71,
-    "attack": 46,
-    "defense": 79
+    "rating": 72,
+    "attack": 47,
+    "defense": 80
   },
   {
     "id": "lucas-digne-26",
@@ -9335,9 +9335,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 77,
-    "attack": 52,
-    "defense": 85
+    "rating": 78,
+    "attack": 53,
+    "defense": 86
   },
   {
     "id": "william-saliba-26",
@@ -9390,9 +9390,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 68,
-    "attack": 60,
-    "defense": 60
+    "rating": 69,
+    "attack": 61,
+    "defense": 61
   },
   {
     "id": "aurelien-tchouameni-26",
@@ -9434,9 +9434,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 72,
-    "attack": 64,
-    "defense": 64
+    "rating": 74,
+    "attack": 66,
+    "defense": 66
   },
   {
     "id": "rayan-cherki-26",
@@ -9445,9 +9445,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 71,
-    "attack": 56,
-    "defense": 76
+    "rating": 72,
+    "attack": 57,
+    "defense": 77
   },
   {
     "id": "maghnes-akliouche-26",
@@ -9500,9 +9500,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 73,
-    "attack": 78,
-    "defense": 43
+    "rating": 74,
+    "attack": 79,
+    "defense": 44
   },
   {
     "id": "bradley-barcola-26",
@@ -9511,9 +9511,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 74,
-    "attack": 76,
-    "defense": 49
+    "rating": 75,
+    "attack": 77,
+    "defense": 50
   },
   {
     "id": "desire-doue-26",
@@ -9522,9 +9522,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 74,
-    "attack": 76,
-    "defense": 49
+    "rating": 75,
+    "attack": 77,
+    "defense": 50
   },
   {
     "id": "jean-philippe-mateta-26",
@@ -9591,9 +9591,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 63,
-    "attack": 38,
-    "defense": 71
+    "rating": 64,
+    "attack": 39,
+    "defense": 72
   },
   {
     "id": "zaid-tahseen-26",
@@ -9602,9 +9602,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 64,
-    "attack": 49,
-    "defense": 66
+    "rating": 65,
+    "attack": 50,
+    "defense": 67
   },
   {
     "id": "akam-hashim-26",
@@ -9679,9 +9679,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 63,
-    "attack": 55,
-    "defense": 55
+    "rating": 65,
+    "attack": 57,
+    "defense": 57
   },
   {
     "id": "ibrahim-bayesh-26",
@@ -9690,9 +9690,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 71,
-    "attack": 56,
-    "defense": 76
+    "rating": 72,
+    "attack": 57,
+    "defense": 77
   },
   {
     "id": "zidane-iqbal-26",
@@ -9701,9 +9701,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 62,
-    "attack": 54,
-    "defense": 54
+    "rating": 63,
+    "attack": 55,
+    "defense": 55
   },
   {
     "id": "amir-al-ammari-26",
@@ -9756,9 +9756,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 62,
-    "attack": 67,
-    "defense": 32
+    "rating": 63,
+    "attack": 68,
+    "defense": 33
   },
   {
     "id": "mohanad-ali-26",
@@ -9767,9 +9767,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 77,
-    "attack": 79,
-    "defense": 52
+    "rating": 78,
+    "attack": 80,
+    "defense": 53
   },
   {
     "id": "ahmed-qasem-26",
@@ -9800,9 +9800,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 65,
-    "attack": 67,
-    "defense": 40
+    "rating": 66,
+    "attack": 68,
+    "defense": 41
   },
   {
     "id": "aymen-hussein-26",
@@ -9822,9 +9822,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 61,
-    "attack": 66,
-    "defense": 31
+    "rating": 62,
+    "attack": 67,
+    "defense": 32
   },
   {
     "id": "rjan-nyland-26",
@@ -9845,10 +9845,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 54,
-    "attack": 4,
-    "defense": 34,
-    "gk": 54
+    "rating": 56,
+    "attack": 6,
+    "defense": 36,
+    "gk": 56
   },
   {
     "id": "egil-selvik-26",
@@ -9891,9 +9891,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 64,
-    "attack": 49,
-    "defense": 66
+    "rating": 65,
+    "attack": 50,
+    "defense": 67
   },
   {
     "id": "fredrik-andre-bj-rkan-26",
@@ -9946,9 +9946,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 61,
-    "attack": 46,
-    "defense": 63
+    "rating": 62,
+    "attack": 47,
+    "defense": 64
   },
   {
     "id": "julian-ryerson-26",
@@ -10045,9 +10045,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 69,
-    "attack": 69,
-    "defense": 49
+    "rating": 71,
+    "attack": 71,
+    "defense": 51
   },
   {
     "id": "andreas-schjelderup-26",
@@ -10056,9 +10056,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 74,
-    "attack": 66,
-    "defense": 66
+    "rating": 75,
+    "attack": 67,
+    "defense": 67
   },
   {
     "id": "oscar-bobb-26",
@@ -10067,9 +10067,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 69,
-    "attack": 54,
-    "defense": 74
+    "rating": 70,
+    "attack": 55,
+    "defense": 75
   },
   {
     "id": "jens-petter-hauge-26",
@@ -10100,9 +10100,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 85,
-    "attack": 90,
-    "defense": 55
+    "rating": 86,
+    "attack": 91,
+    "defense": 56
   },
   {
     "id": "j-rgen-strand-larsen-26",
@@ -10158,9 +10158,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 70,
-    "attack": 45,
-    "defense": 78
+    "rating": 72,
+    "attack": 47,
+    "defense": 80
   },
   {
     "id": "kalidou-koulibaly-26",
@@ -10191,9 +10191,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 72,
-    "attack": 57,
-    "defense": 74
+    "rating": 73,
+    "attack": 58,
+    "defense": 75
   },
   {
     "id": "krepin-diatta-26",
@@ -10224,9 +10224,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 67,
-    "attack": 52,
-    "defense": 69
+    "rating": 68,
+    "attack": 53,
+    "defense": 70
   },
   {
     "id": "el-hadji-malick-diouf-26",
@@ -10235,9 +10235,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 63,
-    "attack": 48,
-    "defense": 65
+    "rating": 66,
+    "attack": 51,
+    "defense": 68
   },
   {
     "id": "idrissa-gueye-26",
@@ -10268,9 +10268,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 72,
-    "attack": 64,
-    "defense": 64
+    "rating": 74,
+    "attack": 66,
+    "defense": 66
   },
   {
     "id": "pape-matar-sarr-26",
@@ -10279,9 +10279,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 76,
-    "attack": 76,
-    "defense": 56
+    "rating": 78,
+    "attack": 78,
+    "defense": 58
   },
   {
     "id": "habib-diarra-26",
@@ -10290,9 +10290,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 63,
-    "attack": 55,
-    "defense": 55
+    "rating": 64,
+    "attack": 56,
+    "defense": 56
   },
   {
     "id": "bara-sapoko-ndiaye-26",
@@ -10301,9 +10301,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 68,
-    "attack": 53,
-    "defense": 73
+    "rating": 70,
+    "attack": 55,
+    "defense": 75
   },
   {
     "id": "pape-gueye-26",
@@ -10312,9 +10312,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 72,
-    "attack": 64,
-    "defense": 64
+    "rating": 73,
+    "attack": 65,
+    "defense": 65
   },
   {
     "id": "assane-diao-26",
@@ -10323,9 +10323,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 62,
-    "attack": 67,
-    "defense": 32
+    "rating": 63,
+    "attack": 68,
+    "defense": 33
   },
   {
     "id": "bamba-dieng-26",
@@ -10378,9 +10378,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 71,
-    "attack": 73,
-    "defense": 46
+    "rating": 72,
+    "attack": 74,
+    "defense": 47
   },
   {
     "id": "ismaila-sarr-26",
@@ -10400,9 +10400,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 68,
-    "attack": 70,
-    "defense": 43
+    "rating": 71,
+    "attack": 73,
+    "defense": 46
   },
   {
     "id": "melvin-mastil-26",
@@ -10411,10 +10411,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 59,
-    "attack": 9,
-    "defense": 39,
-    "gk": 59
+    "rating": 60,
+    "attack": 10,
+    "defense": 40,
+    "gk": 60
   },
   {
     "id": "oussama-benbot-26",
@@ -10491,9 +10491,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 62,
-    "attack": 37,
-    "defense": 70
+    "rating": 63,
+    "attack": 38,
+    "defense": 71
   },
   {
     "id": "rayan-ait-nouri-26",
@@ -10513,9 +10513,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 61,
-    "attack": 46,
-    "defense": 63
+    "rating": 62,
+    "attack": 47,
+    "defense": 64
   },
   {
     "id": "ramy-bensebaini-26",
@@ -10568,9 +10568,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 73,
-    "attack": 65,
-    "defense": 65
+    "rating": 74,
+    "attack": 66,
+    "defense": 66
   },
   {
     "id": "hicham-boudaoui-26",
@@ -10601,9 +10601,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 66,
-    "attack": 51,
-    "defense": 71
+    "rating": 69,
+    "attack": 54,
+    "defense": 74
   },
   {
     "id": "yacine-titraoui-26",
@@ -10612,9 +10612,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 62,
-    "attack": 54,
-    "defense": 54
+    "rating": 63,
+    "attack": 55,
+    "defense": 55
   },
   {
     "id": "riyad-mahrez-26",
@@ -10634,9 +10634,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 72,
-    "attack": 74,
-    "defense": 47
+    "rating": 73,
+    "attack": 75,
+    "defense": 48
   },
   {
     "id": "anis-hadj-moussa-26",
@@ -10667,9 +10667,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 71,
-    "attack": 73,
-    "defense": 46
+    "rating": 72,
+    "attack": 74,
+    "defense": 47
   },
   {
     "id": "adil-boulbina-26",
@@ -10846,9 +10846,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 59,
-    "attack": 51,
-    "defense": 51
+    "rating": 60,
+    "attack": 52,
+    "defense": 52
   },
   {
     "id": "giovani-lo-celso-26",
@@ -10868,9 +10868,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 71,
-    "attack": 63,
-    "defense": 63
+    "rating": 72,
+    "attack": 64,
+    "defense": 64
   },
   {
     "id": "nicolas-gonzalez-26",
@@ -10890,9 +10890,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 76,
-    "attack": 68,
-    "defense": 68
+    "rating": 77,
+    "attack": 69,
+    "defense": 69
   },
   {
     "id": "enzo-fernandez-26",
@@ -10956,9 +10956,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 61,
-    "attack": 63,
-    "defense": 36
+    "rating": 62,
+    "attack": 64,
+    "defense": 37
   },
   {
     "id": "jose-manuel-lopez-26",
@@ -11001,10 +11001,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 58,
-    "attack": 8,
-    "defense": 38,
-    "gk": 58
+    "rating": 59,
+    "attack": 9,
+    "defense": 39,
+    "gk": 59
   },
   {
     "id": "patrick-pentz-26",
@@ -11102,9 +11102,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 63,
-    "attack": 48,
-    "defense": 65
+    "rating": 64,
+    "attack": 49,
+    "defense": 66
   },
   {
     "id": "xaver-schlager-26",
@@ -11124,9 +11124,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 75,
-    "attack": 60,
-    "defense": 80
+    "rating": 76,
+    "attack": 61,
+    "defense": 81
   },
   {
     "id": "marcel-sabitzer-26",
@@ -11157,9 +11157,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 69,
-    "attack": 61,
-    "defense": 61
+    "rating": 70,
+    "attack": 62,
+    "defense": 62
   },
   {
     "id": "romano-schmid-26",
@@ -11168,9 +11168,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 65,
-    "attack": 50,
-    "defense": 70
+    "rating": 66,
+    "attack": 51,
+    "defense": 71
   },
   {
     "id": "dejan-ljubicic-26",
@@ -11201,9 +11201,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 63,
-    "attack": 55,
-    "defense": 55
+    "rating": 64,
+    "attack": 56,
+    "defense": 56
   },
   {
     "id": "paul-wanner-26",
@@ -11212,9 +11212,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 63,
-    "attack": 48,
-    "defense": 68
+    "rating": 65,
+    "attack": 50,
+    "defense": 70
   },
   {
     "id": "alessandro-schopf-26",
@@ -11302,10 +11302,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 59,
-    "attack": 9,
-    "defense": 39,
-    "gk": 59
+    "rating": 60,
+    "attack": 10,
+    "defense": 40,
+    "gk": 60
   },
   {
     "id": "mohammad-abu-hashish-26",
@@ -11413,9 +11413,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 63,
-    "attack": 55,
-    "defense": 55
+    "rating": 64,
+    "attack": 56,
+    "defense": 56
   },
   {
     "id": "noor-al-rawabdeh-26",
@@ -11446,9 +11446,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 68,
-    "attack": 68,
-    "defense": 48
+    "rating": 69,
+    "attack": 69,
+    "defense": 49
   },
   {
     "id": "mohammad-abu-ghoush-26",
@@ -11457,9 +11457,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 57,
-    "attack": 49,
-    "defense": 49
+    "rating": 59,
+    "attack": 51,
+    "defense": 51
   },
   {
     "id": "mohannad-abu-taha-26",
@@ -11534,9 +11534,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 63,
-    "attack": 68,
-    "defense": 33
+    "rating": 64,
+    "attack": 69,
+    "defense": 34
   },
   {
     "id": "mahmoud-al-mardi-26",
@@ -11556,9 +11556,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 60,
-    "attack": 62,
-    "defense": 35
+    "rating": 61,
+    "attack": 63,
+    "defense": 36
   },
   {
     "id": "david-ospina-26",
@@ -11647,9 +11647,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 59,
-    "attack": 34,
-    "defense": 67
+    "rating": 61,
+    "attack": 36,
+    "defense": 69
   },
   {
     "id": "johan-mojica-26",
@@ -11823,9 +11823,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 61,
-    "attack": 66,
-    "defense": 31
+    "rating": 62,
+    "attack": 67,
+    "defense": 32
   },
   {
     "id": "luis-suarez-26",
@@ -11868,10 +11868,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 58,
-    "attack": 8,
-    "defense": 38,
-    "gk": 58
+    "rating": 59,
+    "attack": 9,
+    "defense": 39,
+    "gk": 59
   },
   {
     "id": "matthieu-epolo-26",
@@ -11880,10 +11880,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 58,
-    "attack": 8,
-    "defense": 38,
-    "gk": 58
+    "rating": 60,
+    "attack": 10,
+    "defense": 40,
+    "gk": 60
   },
   {
     "id": "aaron-wan-bissaka-26",
@@ -11980,9 +11980,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 68,
-    "attack": 60,
-    "defense": 60
+    "rating": 69,
+    "attack": 61,
+    "defense": 61
   },
   {
     "id": "nathanael-mbuku-26",
@@ -12024,9 +12024,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 61,
-    "attack": 53,
-    "defense": 53
+    "rating": 63,
+    "attack": 55,
+    "defense": 55
   },
   {
     "id": "aaron-tshibola-26",
@@ -12145,10 +12145,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 76,
-    "attack": 26,
-    "defense": 56,
-    "gk": 76
+    "rating": 77,
+    "attack": 27,
+    "defense": 57,
+    "gk": 77
   },
   {
     "id": "jose-sa-26",
@@ -12203,9 +12203,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 72,
-    "attack": 57,
-    "defense": 74
+    "rating": 73,
+    "attack": 58,
+    "defense": 75
   },
   {
     "id": "diogo-dalot-26",
@@ -12214,9 +12214,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 76,
-    "attack": 61,
-    "defense": 78
+    "rating": 77,
+    "attack": 62,
+    "defense": 79
   },
   {
     "id": "renato-veiga-26",
@@ -12225,9 +12225,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 64,
-    "attack": 39,
-    "defense": 72
+    "rating": 66,
+    "attack": 41,
+    "defense": 74
   },
   {
     "id": "goncalo-inacio-26",
@@ -12236,9 +12236,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 75,
-    "attack": 50,
-    "defense": 83
+    "rating": 76,
+    "attack": 51,
+    "defense": 84
   },
   {
     "id": "joao-cancelo-26",
@@ -12269,9 +12269,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 74,
-    "attack": 59,
-    "defense": 76
+    "rating": 76,
+    "attack": 61,
+    "defense": 78
   },
   {
     "id": "matheus-nunes-26",
@@ -12313,9 +12313,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 72,
-    "attack": 72,
-    "defense": 52
+    "rating": 74,
+    "attack": 74,
+    "defense": 54
   },
   {
     "id": "ruben-neves-26",
@@ -12357,9 +12357,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 76,
-    "attack": 78,
-    "defense": 51
+    "rating": 77,
+    "attack": 79,
+    "defense": 52
   },
   {
     "id": "joao-felix-26",
@@ -12368,9 +12368,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 77,
-    "attack": 79,
-    "defense": 52
+    "rating": 78,
+    "attack": 80,
+    "defense": 53
   },
   {
     "id": "francisco-trincao-26",
@@ -12390,9 +12390,9 @@
     "positions": [
       "LW"
     ],
-    "rating": 78,
-    "attack": 80,
-    "defense": 53
+    "rating": 79,
+    "attack": 81,
+    "defense": 54
   },
   {
     "id": "pedro-neto-26",
@@ -12446,10 +12446,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 59,
-    "attack": 9,
-    "defense": 39,
-    "gk": 59
+    "rating": 61,
+    "attack": 11,
+    "defense": 41,
+    "gk": 61
   },
   {
     "id": "botirali-ergashev-26",
@@ -12470,9 +12470,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 71,
-    "attack": 46,
-    "defense": 79
+    "rating": 74,
+    "attack": 49,
+    "defense": 82
   },
   {
     "id": "khojiakbar-alijonov-26",
@@ -12547,9 +12547,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 54,
-    "attack": 39,
-    "defense": 56
+    "rating": 56,
+    "attack": 41,
+    "defense": 58
   },
   {
     "id": "avazbek-ulmasaliev-26",
@@ -12569,9 +12569,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 57,
-    "attack": 32,
-    "defense": 65
+    "rating": 58,
+    "attack": 33,
+    "defense": 66
   },
   {
     "id": "akmal-mozgovoy-26",
@@ -12635,9 +12635,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 68,
-    "attack": 53,
-    "defense": 73
+    "rating": 69,
+    "attack": 54,
+    "defense": 74
   },
   {
     "id": "dostonbek-khamdamov-26",
@@ -12668,9 +12668,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 63,
-    "attack": 55,
-    "defense": 55
+    "rating": 64,
+    "attack": 56,
+    "defense": 56
   },
   {
     "id": "sherzod-esanov-26",
@@ -12747,10 +12747,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 61,
-    "attack": 11,
-    "defense": 41,
-    "gk": 61
+    "rating": 62,
+    "attack": 12,
+    "defense": 42,
+    "gk": 62
   },
   {
     "id": "josip-stanisic-26",
@@ -12781,9 +12781,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 77,
-    "attack": 62,
-    "defense": 79
+    "rating": 78,
+    "attack": 63,
+    "defense": 80
   },
   {
     "id": "duje-caleta-car-26",
@@ -12825,9 +12825,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 58,
-    "attack": 43,
-    "defense": 60
+    "rating": 60,
+    "attack": 45,
+    "defense": 62
   },
   {
     "id": "martin-erlic-26",
@@ -12902,9 +12902,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 61,
-    "attack": 46,
-    "defense": 66
+    "rating": 62,
+    "attack": 47,
+    "defense": 67
   },
   {
     "id": "petar-sucic-26",
@@ -12913,9 +12913,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 73,
-    "attack": 65,
-    "defense": 65
+    "rating": 74,
+    "attack": 66,
+    "defense": 66
   },
   {
     "id": "toni-fruk-26",
@@ -12935,9 +12935,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 70,
-    "attack": 62,
-    "defense": 62
+    "rating": 71,
+    "attack": 63,
+    "defense": 63
   },
   {
     "id": "andrej-kramaric-26",
@@ -12979,9 +12979,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 61,
-    "attack": 66,
-    "defense": 31
+    "rating": 62,
+    "attack": 67,
+    "defense": 32
   },
   {
     "id": "marco-pasalic-26",
@@ -13036,10 +13036,10 @@
     "positions": [
       "GK"
     ],
-    "rating": 66,
-    "attack": 16,
-    "defense": 46,
-    "gk": 66
+    "rating": 68,
+    "attack": 18,
+    "defense": 48,
+    "gk": 68
   },
   {
     "id": "ezri-konsa-26",
@@ -13059,9 +13059,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 68,
-    "attack": 43,
-    "defense": 76
+    "rating": 70,
+    "attack": 45,
+    "defense": 78
   },
   {
     "id": "john-stones-26",
@@ -13136,9 +13136,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 67,
-    "attack": 42,
-    "defense": 75
+    "rating": 69,
+    "attack": 44,
+    "defense": 77
   },
   {
     "id": "declan-rice-26",
@@ -13169,9 +13169,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 75,
-    "attack": 67,
-    "defense": 67
+    "rating": 78,
+    "attack": 70,
+    "defense": 70
   },
   {
     "id": "jordan-henderson-26",
@@ -13191,9 +13191,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 71,
-    "attack": 63,
-    "defense": 63
+    "rating": 73,
+    "attack": 65,
+    "defense": 65
   },
   {
     "id": "morgan-rogers-26",
@@ -13213,9 +13213,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 74,
-    "attack": 66,
-    "defense": 66
+    "rating": 75,
+    "attack": 67,
+    "defense": 67
   },
   {
     "id": "bukayo-saka-26",
@@ -13224,9 +13224,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 83,
-    "attack": 85,
-    "defense": 58
+    "rating": 84,
+    "attack": 86,
+    "defense": 59
   },
   {
     "id": "harry-kane-26",
@@ -13348,9 +13348,9 @@
     "positions": [
       "CB"
     ],
-    "rating": 59,
-    "attack": 34,
-    "defense": 67
+    "rating": 61,
+    "attack": 36,
+    "defense": 69
   },
   {
     "id": "abdul-mumin-26",
@@ -13403,9 +13403,9 @@
     "positions": [
       "RB"
     ],
-    "rating": 62,
-    "attack": 47,
-    "defense": 64
+    "rating": 64,
+    "attack": 49,
+    "defense": 66
   },
   {
     "id": "derrick-luckassen-26",
@@ -13436,9 +13436,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 60,
-    "attack": 52,
-    "defense": 52
+    "rating": 62,
+    "attack": 54,
+    "defense": 54
   },
   {
     "id": "thomas-partey-26",
@@ -13469,9 +13469,9 @@
     "positions": [
       "CAM"
     ],
-    "rating": 74,
-    "attack": 74,
-    "defense": 54
+    "rating": 75,
+    "attack": 75,
+    "defense": 55
   },
   {
     "id": "elisha-owusu-26",
@@ -13502,9 +13502,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 66,
-    "attack": 71,
-    "defense": 36
+    "rating": 67,
+    "attack": 72,
+    "defense": 37
   },
   {
     "id": "jordan-ayew-26",
@@ -13535,9 +13535,9 @@
     "positions": [
       "ST"
     ],
-    "rating": 63,
-    "attack": 68,
-    "defense": 33
+    "rating": 64,
+    "attack": 69,
+    "defense": 34
   },
   {
     "id": "inaki-williams-26",
@@ -13557,9 +13557,9 @@
     "positions": [
       "RW"
     ],
-    "rating": 69,
-    "attack": 71,
-    "defense": 44
+    "rating": 70,
+    "attack": 72,
+    "defense": 45
   },
   {
     "id": "ernest-nuamah-26",
@@ -13659,9 +13659,9 @@
     "positions": [
       "LB"
     ],
-    "rating": 62,
-    "attack": 47,
-    "defense": 64
+    "rating": 63,
+    "attack": 48,
+    "defense": 65
   },
   {
     "id": "jiovany-ramos-26",
@@ -13758,9 +13758,9 @@
     "positions": [
       "CDM"
     ],
-    "rating": 69,
-    "attack": 54,
-    "defense": 74
+    "rating": 70,
+    "attack": 55,
+    "defense": 75
   },
   {
     "id": "adalberto-carrasquilla-26",
@@ -13769,9 +13769,9 @@
     "positions": [
       "CM"
     ],
-    "rating": 71,
-    "attack": 63,
-    "defense": 63
+    "rating": 72,
+    "attack": 64,
+    "defense": 64
   },
   {
     "id": "ismael-diaz-26",
@@ -13868,8 +13868,8 @@
     "positions": [
       "ST"
     ],
-    "rating": 63,
-    "attack": 68,
-    "defense": 33
+    "rating": 64,
+    "attack": 69,
+    "defense": 34
   }
 ]
