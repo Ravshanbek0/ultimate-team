@@ -1,6 +1,6 @@
 import type { Position } from "./types";
 
-export type FormationName = "4-3-3" | "4-4-2" | "4-2-3-1" | "3-5-2";
+export type FormationName = "4-3-3" | "4-4-2" | "4-2-3-1" | "3-5-2" | "4-1-4-1" | "5-3-2";
 
 export interface FormationSlot {
   id: string;
@@ -57,6 +57,32 @@ export const FORMATIONS: Record<FormationName, FormationSlot[]> = {
     { id: "CDM", position: "CDM" },
     { id: "CM2", position: "CM" },
     { id: "LWB", position: "LB" },
+    { id: "ST1", position: "ST" },
+    { id: "ST2", position: "ST" },
+  ],
+  "4-1-4-1": [
+    { id: "GK", position: "GK" },
+    { id: "RB", position: "RB" },
+    { id: "CB1", position: "CB" },
+    { id: "CB2", position: "CB" },
+    { id: "LB", position: "LB" },
+    { id: "CDM", position: "CDM" },
+    { id: "RM", position: "RW" },
+    { id: "CM1", position: "CM" },
+    { id: "CM2", position: "CM" },
+    { id: "LM", position: "LW" },
+    { id: "ST", position: "ST" },
+  ],
+  "5-3-2": [
+    { id: "GK", position: "GK" },
+    { id: "RWB", position: "RB" },
+    { id: "CB1", position: "CB" },
+    { id: "CB2", position: "CB" },
+    { id: "CB3", position: "CB" },
+    { id: "LWB", position: "LB" },
+    { id: "CDM", position: "CDM" },
+    { id: "CM1", position: "CM" },
+    { id: "CM2", position: "CM" },
     { id: "ST1", position: "ST" },
     { id: "ST2", position: "ST" },
   ],

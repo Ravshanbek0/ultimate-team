@@ -1,8 +1,15 @@
-import type { OpponentTeam } from "./types";
-import { type RNG, shuffleInPlace } from "./rng";
+import type { Player, Squad } from "./types";
+import { type RNG } from "./rng";
 import { simulateMatch, simulateKnockout } from "./match";
-import { type XIEntry, type TeamStrength, pickScorer } from "./strength";
-import { WORLDCUP_GROUPS, WORLDCUP_ADVANCING_THIRDS } from "./config";
+import {
+  type XIEntry,
+  type TeamStrength,
+  computeTeamStrength,
+  effectiveRating,
+  pickScorer,
+} from "./strength";
+import { FORMATIONS, DEFAULT_FORMATION } from "./formations";
+import { WORLDCUP_ADVANCING_THIRDS } from "./config";
 
 export const USER_TEAM_ID = "USER";
 
@@ -12,7 +19,7 @@ export interface CompetitionTeam {
   attack: number;
   defense: number;
   gk: number;
-  pot: 1 | 2 | 3 | 4;
+  groupId: string;
   isUser: boolean;
 }
 
@@ -29,30 +36,73 @@ export interface GroupStanding {
   goalsAgainst: number;
 }
 
+export interface WorldCupGroupsConfig {
+  year: number;
+  groups: { id: string; teamIds: string[] }[];
+}
+
 /**
- * Builds the 48-team field: every opponent except `replacedTeamId`, plus the user's XI
- * standing in that team's pot slot. Defaults to a random pot-4 team when none is given.
+ * Greedy best-XI pick for an NPC squad: for each slot of the default formation,
+ * in order, takes whichever remaining player has the highest effective rating there.
+ * Not optimal, but a reasonable, deterministic stand-in for "how this team actually lines up".
+ */
+export function pickBestXI(players: Player[]): XIEntry[] {
+  const formation = FORMATIONS[DEFAULT_FORMATION];
+  const remaining = [...players];
+  const xi: XIEntry[] = [];
+
+  for (const slot of formation) {
+    if (remaining.length === 0) break;
+    let bestIndex = 0;
+    let bestScore = -Infinity;
+    remaining.forEach((player, index) => {
+      const score = effectiveRating(player, slot.position);
+      if (score > bestScore) {
+        bestScore = score;
+        bestIndex = index;
+      }
+    });
+    xi.push({ slot, player: remaining[bestIndex] });
+    remaining.splice(bestIndex, 1);
+  }
+
+  return xi;
+}
+
+/** Derives a flat attack/defense/gk rating for an NPC team straight from its real squad. */
+export function computeNpcStrength(players: Player[]): TeamStrength {
+  return computeTeamStrength(pickBestXI(players));
+}
+
+/**
+ * Builds the 48-team field: every real squad except `replacedSquadId` (strength derived from
+ * its own roster), plus the user's XI standing in that squad's group slot.
  */
 export function buildCompetitionTeams(
-  opponents: OpponentTeam[],
+  squads: Squad[],
+  playersBySquad: Map<string, Player[]>,
+  groupOf: Map<string, string>,
   userStrength: TeamStrength,
   userTeamName: string,
-  replacedTeamId: string,
+  replacedSquadId: string,
 ): CompetitionTeam[] {
-  const replaced = opponents.find((o) => o.id === replacedTeamId);
-  if (!replaced) throw new Error(`Unknown replacedTeamId: ${replacedTeamId}`);
+  const replaced = squads.find((s) => s.id === replacedSquadId);
+  if (!replaced) throw new Error(`Unknown replacedSquadId: ${replacedSquadId}`);
 
-  const teams: CompetitionTeam[] = opponents
-    .filter((o) => o.id !== replacedTeamId)
-    .map((o) => ({
-      id: o.id,
-      name: o.name,
-      attack: o.attack,
-      defense: o.defense,
-      gk: o.defense,
-      pot: o.pot ?? 4,
-      isUser: false,
-    }));
+  const teams: CompetitionTeam[] = squads
+    .filter((s) => s.id !== replacedSquadId)
+    .map((s) => {
+      const strength = computeNpcStrength(playersBySquad.get(s.id) ?? []);
+      return {
+        id: s.id,
+        name: s.name,
+        attack: strength.attack,
+        defense: strength.defense,
+        gk: strength.gk,
+        groupId: groupOf.get(s.id) ?? "?",
+        isUser: false,
+      };
+    });
 
   teams.push({
     id: USER_TEAM_ID,
@@ -60,38 +110,30 @@ export function buildCompetitionTeams(
     attack: userStrength.attack,
     defense: userStrength.defense,
     gk: userStrength.gk,
-    pot: replaced.pot ?? 4,
+    groupId: groupOf.get(replacedSquadId) ?? "?",
     isUser: true,
   });
 
   return teams;
 }
 
-export function pickDefaultReplacedTeamId(rng: RNG, opponents: OpponentTeam[]): string {
-  const pot4 = opponents.filter((o) => (o.pot ?? 4) === 4);
-  const pool = pot4.length > 0 ? pot4 : opponents;
-  const index = Math.floor(rng() * pool.length);
-  return pool[index].id;
+/** Picks a fully random squad for the user's XI to replace (365scores-style: any of the 48). */
+export function pickRandomReplacedSquadId(rng: RNG, squads: Squad[]): string {
+  const index = Math.floor(rng() * squads.length);
+  return squads[index].id;
 }
 
-/** One fixed pot-based draw into 12 groups of 4. Re-used across every Monte Carlo run. */
-export function drawGroups(rng: RNG, teams: CompetitionTeam[]): Group[] {
-  const pots: Record<1 | 2 | 3 | 4, CompetitionTeam[]> = { 1: [], 2: [], 3: [], 4: [] };
-  for (const team of teams) pots[team.pot].push(team);
-  for (const pot of [1, 2, 3, 4] as const) shuffleInPlace(rng, pots[pot]);
-
-  const groups: Group[] = Array.from({ length: WORLDCUP_GROUPS }, (_, i) => ({
-    id: String.fromCharCode(65 + i),
-    teams: [],
-  }));
-
-  for (const pot of [1, 2, 3, 4] as const) {
-    pots[pot].forEach((team, idx) => {
-      groups[idx % WORLDCUP_GROUPS].teams.push(team);
-    });
+/** Groups teams by their real, fixed 2026 World Cup group assignment. */
+export function buildFixedGroups(teams: CompetitionTeam[]): Group[] {
+  const byGroup = new Map<string, CompetitionTeam[]>();
+  for (const team of teams) {
+    const list = byGroup.get(team.groupId) ?? [];
+    list.push(team);
+    byGroup.set(team.groupId, list);
   }
-
-  return groups;
+  return Array.from(byGroup.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([id, groupTeams]) => ({ id, teams: groupTeams }));
 }
 
 function compareStandings(a: GroupStanding, b: GroupStanding): number {

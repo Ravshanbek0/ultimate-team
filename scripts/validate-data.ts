@@ -30,30 +30,39 @@ for (const squad of squads) {
   if (squad.playerIds.length < 18 || squad.playerIds.length > 26) {
     fail(`Squad ${squad.id} has ${squad.playerIds.length} players, expected 18-26`);
   }
+  // Real official World Cup squads (23-26 players) don't evenly split GK/DEF/MID/FWD the way
+  // a hand-authored squad would, so these floors are looser than a textbook 4-4-2 split.
   if (lineCounts.GK < 2) fail(`Squad ${squad.id} has only ${lineCounts.GK} GKs, needs >= 2`);
   if (lineCounts.DEF < 6) fail(`Squad ${squad.id} has only ${lineCounts.DEF} defenders, needs >= 6`);
-  if (lineCounts.MID < 6) fail(`Squad ${squad.id} has only ${lineCounts.MID} midfielders, needs >= 6`);
+  if (lineCounts.MID < 4) fail(`Squad ${squad.id} has only ${lineCounts.MID} midfielders, needs >= 4`);
   if (lineCounts.FWD < 3) fail(`Squad ${squad.id} has only ${lineCounts.FWD} forwards, needs >= 3`);
 }
 
-if (worldcup.length !== 48) fail(`worldcup.json has ${worldcup.length} teams, expected 48`);
+if (squads.length !== 48) fail(`squads.json has ${squads.length} squads, expected 48`);
+if (worldcup.groups.length !== 12) fail(`worldcup.json has ${worldcup.groups.length} groups, expected 12`);
 
-const potCounts = new Map<number, number>();
-for (const team of worldcup) {
-  const pot = team.pot ?? 4;
-  potCounts.set(pot, (potCounts.get(pot) ?? 0) + 1);
+const squadIds = new Set(squads.map((s) => s.id));
+const seenTeamIds = new Set<string>();
+for (const group of worldcup.groups) {
+  if (group.teamIds.length !== 4) {
+    fail(`World Cup group ${group.id} has ${group.teamIds.length} teams, expected 4`);
+  }
+  for (const teamId of group.teamIds) {
+    if (!squadIds.has(teamId)) {
+      fail(`World Cup group ${group.id} references unknown squad id "${teamId}"`);
+      continue;
+    }
+    if (seenTeamIds.has(teamId)) fail(`Squad ${teamId} appears in more than one World Cup group`);
+    seenTeamIds.add(teamId);
+  }
 }
-for (const pot of [1, 2, 3, 4]) {
-  const count = potCounts.get(pot) ?? 0;
-  if (count !== 12) fail(`World Cup pot ${pot} has ${count} teams, expected 12`);
+for (const squad of squads) {
+  if (!seenTeamIds.has(squad.id)) fail(`Squad ${squad.id} is not assigned to any World Cup group`);
 }
-
-const worldcupIds = new Set(worldcup.map((t) => t.id));
-if (worldcupIds.size !== worldcup.length) fail("Duplicate team id in worldcup.json");
 
 if (errors > 0) {
   console.error(`\n${errors} data validation error(s) found.`);
   process.exit(1);
 } else {
-  console.log(`OK: ${players.length} players, ${squads.length} squads, ${worldcup.length} World Cup teams.`);
+  console.log(`OK: ${players.length} players, ${squads.length} squads, ${worldcup.groups.length} World Cup groups.`);
 }

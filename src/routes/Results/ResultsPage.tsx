@@ -4,13 +4,9 @@ import { useT } from "../../i18n";
 import { Button } from "../../components/Button/Button";
 import { getPlayer, isDraftComplete, useDraftStore } from "../../stores/draftStore";
 import type { XIEntry } from "../../engine/strength";
-import type { OpponentTeam } from "../../engine/types";
 import type { WorldCupMonteCarloResult } from "../../engine/montecarlo";
 import type { SimWorkerMessage, SimWorkerRequest } from "../../workers/sim.worker";
-import opponentsData from "../../data/competitions/worldcup.json";
 import styles from "./ResultsPage.module.css";
-
-const OPPONENTS = opponentsData as OpponentTeam[];
 
 interface Progress {
   done: number;
@@ -70,7 +66,6 @@ export function ResultsPage() {
     const request: SimWorkerRequest = {
       seed: createSeed(),
       xi,
-      opponents: OPPONENTS,
       userTeamName: t("results.yourTeamName"),
     };
     worker.postMessage(request);

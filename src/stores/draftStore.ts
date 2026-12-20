@@ -17,24 +17,22 @@ export function getSquadPlayers(squad: Squad): Player[] {
   return squad.playerIds.map((id) => PLAYERS_BY_ID.get(id)).filter((p): p is Player => p !== undefined);
 }
 
-export interface FreeRespins {
-  team: number;
-  era: number;
+export interface CurrentSpin {
+  squad: Squad;
+  slot: FormationSlot;
 }
 
 interface DraftState {
   formation: FormationName;
   slots: FormationSlot[];
   assignments: Record<string, string | null>;
-  currentSquad: Squad | null;
-  selectedPlayerId: string | null;
-  freeRespinsLeft: FreeRespins;
+  currentSpin: CurrentSpin | null;
+  freeRespinsLeft: number;
 
   setFormation: (formation: FormationName) => void;
   spin: () => void;
-  respin: (kind: "team" | "era") => void;
-  selectPlayer: (playerId: string | null) => void;
-  assignToSlot: (slotId: string) => void;
+  respin: () => void;
+  pickPlayer: (playerId: string) => void;
   clearSlot: (slotId: string) => void;
   resetDraft: () => void;
 }
@@ -43,19 +41,23 @@ function emptyAssignments(slots: FormationSlot[]): Record<string, string | null>
   return Object.fromEntries(slots.map((s) => [s.id, null]));
 }
 
-function randomSquad(exceptId?: string): Squad {
-  const pool = exceptId ? SQUADS.filter((s) => s.id !== exceptId) : SQUADS;
-  const choices = pool.length > 0 ? pool : SQUADS;
-  return choices[Math.floor(Math.random() * choices.length)];
+function randomSquad(): Squad {
+  return SQUADS[Math.floor(Math.random() * SQUADS.length)];
+}
+
+function randomSpin(slots: FormationSlot[], assignments: Record<string, string | null>): CurrentSpin | null {
+  const emptySlots = slots.filter((s) => !assignments[s.id]);
+  if (emptySlots.length === 0) return null;
+  const slot = emptySlots[Math.floor(Math.random() * emptySlots.length)];
+  return { squad: randomSquad(), slot };
 }
 
 export const useDraftStore = create<DraftState>((set, get) => ({
   formation: DEFAULT_FORMATION,
   slots: FORMATIONS[DEFAULT_FORMATION],
   assignments: emptyAssignments(FORMATIONS[DEFAULT_FORMATION]),
-  currentSquad: null,
-  selectedPlayerId: null,
-  freeRespinsLeft: { team: 1, era: 1 },
+  currentSpin: null,
+  freeRespinsLeft: 1,
 
   setFormation: (formation) => {
     const slots = FORMATIONS[formation];
@@ -63,35 +65,31 @@ export const useDraftStore = create<DraftState>((set, get) => ({
       formation,
       slots,
       assignments: emptyAssignments(slots),
-      currentSquad: null,
-      selectedPlayerId: null,
-      freeRespinsLeft: { team: 1, era: 1 },
+      currentSpin: null,
+      freeRespinsLeft: 1,
     });
   },
 
   spin: () => {
-    set({ currentSquad: randomSquad(), selectedPlayerId: null });
+    const { slots, assignments } = get();
+    set({ currentSpin: randomSpin(slots, assignments) });
   },
 
-  respin: (kind) => {
-    const { freeRespinsLeft, currentSquad } = get();
-    if (freeRespinsLeft[kind] <= 0) return;
+  respin: () => {
+    const { freeRespinsLeft, currentSpin, slots, assignments } = get();
+    if (freeRespinsLeft <= 0 || !currentSpin) return;
     set({
-      currentSquad: randomSquad(currentSquad?.id),
-      selectedPlayerId: null,
-      freeRespinsLeft: { ...freeRespinsLeft, [kind]: freeRespinsLeft[kind] - 1 },
+      currentSpin: randomSpin(slots, assignments),
+      freeRespinsLeft: freeRespinsLeft - 1,
     });
   },
 
-  selectPlayer: (playerId) => set({ selectedPlayerId: playerId }),
-
-  assignToSlot: (slotId) => {
-    const { selectedPlayerId, assignments } = get();
-    if (!selectedPlayerId) return;
+  pickPlayer: (playerId) => {
+    const { currentSpin, assignments } = get();
+    if (!currentSpin) return;
     set({
-      assignments: { ...assignments, [slotId]: selectedPlayerId },
-      currentSquad: null,
-      selectedPlayerId: null,
+      assignments: { ...assignments, [currentSpin.slot.id]: playerId },
+      currentSpin: null,
     });
   },
 
@@ -105,9 +103,8 @@ export const useDraftStore = create<DraftState>((set, get) => ({
     set({
       slots,
       assignments: emptyAssignments(slots),
-      currentSquad: null,
-      selectedPlayerId: null,
-      freeRespinsLeft: { team: 1, era: 1 },
+      currentSpin: null,
+      freeRespinsLeft: 1,
     });
   },
 }));

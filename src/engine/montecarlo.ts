@@ -1,12 +1,12 @@
-import type { OpponentTeam } from "./types";
+import type { Player, Squad } from "./types";
 import { createRng } from "./rng";
 import type { XIEntry, TeamStrength } from "./strength";
 import { computeTeamStrength } from "./strength";
 import {
   type Group,
   buildCompetitionTeams,
-  drawGroups,
-  pickDefaultReplacedTeamId,
+  buildFixedGroups,
+  pickRandomReplacedSquadId,
   simulateWorldCupOnce,
 } from "./worldcup";
 import { MONTE_CARLO_RUNS } from "./config";
@@ -14,7 +14,9 @@ import { MONTE_CARLO_RUNS } from "./config";
 export interface WorldCupMonteCarloInput {
   seed: string;
   xi: XIEntry[];
-  opponents: OpponentTeam[];
+  squads: Squad[];
+  players: Player[];
+  groups: { id: string; teamIds: string[] }[];
   userTeamName: string;
   replacedTeamId?: string;
   runs?: number;
@@ -50,10 +52,22 @@ export function runWorldCupMonteCarlo(input: WorldCupMonteCarloInput): WorldCupM
   const runs = input.runs ?? MONTE_CARLO_RUNS;
   const rng = createRng(input.seed);
 
+  const playersById = new Map(input.players.map((p) => [p.id, p]));
+  const playersBySquad = new Map(
+    input.squads.map((squad) => [
+      squad.id,
+      squad.playerIds.map((id) => playersById.get(id)).filter((p): p is Player => p !== undefined),
+    ]),
+  );
+  const groupOf = new Map<string, string>();
+  for (const group of input.groups) {
+    for (const teamId of group.teamIds) groupOf.set(teamId, group.id);
+  }
+
   const userStrength: TeamStrength = computeTeamStrength(input.xi);
-  const replacedTeamId = input.replacedTeamId ?? pickDefaultReplacedTeamId(rng, input.opponents);
-  const teams = buildCompetitionTeams(input.opponents, userStrength, input.userTeamName, replacedTeamId);
-  const groups = drawGroups(rng, teams);
+  const replacedTeamId = input.replacedTeamId ?? pickRandomReplacedSquadId(rng, input.squads);
+  const teams = buildCompetitionTeams(input.squads, playersBySquad, groupOf, userStrength, input.userTeamName, replacedTeamId);
+  const groups = buildFixedGroups(teams);
 
   let r32 = 0;
   let r16 = 0;

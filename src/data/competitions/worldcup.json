@@ -1,53 +1,113 @@
-[
-  { "id": "USA", "name": "USA", "attack": 74, "defense": 72, "pot": 1 },
-  { "id": "MEX", "name": "Mexico", "attack": 75, "defense": 71, "pot": 1 },
-  { "id": "CAN", "name": "Canada", "attack": 72, "defense": 70, "pot": 1 },
-  { "id": "ARG_WC", "name": "Argentina", "attack": 90, "defense": 85, "pot": 1 },
-  { "id": "FRA_WC", "name": "France", "attack": 89, "defense": 86, "pot": 1 },
-  { "id": "BRA_WC", "name": "Brazil", "attack": 88, "defense": 84, "pot": 1 },
-  { "id": "ENG", "name": "England", "attack": 86, "defense": 83, "pot": 1 },
-  { "id": "BEL", "name": "Belgium", "attack": 83, "defense": 80, "pot": 1 },
-  { "id": "ESP", "name": "Spain", "attack": 87, "defense": 82, "pot": 1 },
-  { "id": "POR", "name": "Portugal", "attack": 85, "defense": 80, "pot": 1 },
-  { "id": "NED", "name": "Netherlands", "attack": 84, "defense": 81, "pot": 1 },
-  { "id": "GER_WC", "name": "Germany", "attack": 85, "defense": 83, "pot": 1 },
-
-  { "id": "CRO", "name": "Croatia", "attack": 80, "defense": 78, "pot": 2 },
-  { "id": "ITA", "name": "Italy", "attack": 79, "defense": 81, "pot": 2 },
-  { "id": "URU", "name": "Uruguay", "attack": 78, "defense": 79, "pot": 2 },
-  { "id": "COL", "name": "Colombia", "attack": 79, "defense": 74, "pot": 2 },
-  { "id": "SUI", "name": "Switzerland", "attack": 75, "defense": 77, "pot": 2 },
-  { "id": "JPN", "name": "Japan", "attack": 76, "defense": 74, "pot": 2 },
-  { "id": "MAR", "name": "Morocco", "attack": 77, "defense": 78, "pot": 2 },
-  { "id": "SEN", "name": "Senegal", "attack": 76, "defense": 75, "pot": 2 },
-  { "id": "DEN", "name": "Denmark", "attack": 76, "defense": 76, "pot": 2 },
-  { "id": "AUT", "name": "Austria", "attack": 75, "defense": 74, "pot": 2 },
-  { "id": "UKR", "name": "Ukraine", "attack": 74, "defense": 73, "pot": 2 },
-  { "id": "IRN", "name": "Iran", "attack": 72, "defense": 74, "pot": 2 },
-
-  { "id": "KOR", "name": "South Korea", "attack": 74, "defense": 70, "pot": 3 },
-  { "id": "AUS", "name": "Australia", "attack": 68, "defense": 70, "pot": 3 },
-  { "id": "ECU", "name": "Ecuador", "attack": 70, "defense": 72, "pot": 3 },
-  { "id": "KSA", "name": "Saudi Arabia", "attack": 68, "defense": 66, "pot": 3 },
-  { "id": "QAT", "name": "Qatar", "attack": 65, "defense": 64, "pot": 3 },
-  { "id": "POL", "name": "Poland", "attack": 73, "defense": 70, "pot": 3 },
-  { "id": "SRB", "name": "Serbia", "attack": 75, "defense": 71, "pot": 3 },
-  { "id": "TUN", "name": "Tunisia", "attack": 69, "defense": 70, "pot": 3 },
-  { "id": "EGY", "name": "Egypt", "attack": 70, "defense": 69, "pot": 3 },
-  { "id": "PAN", "name": "Panama", "attack": 65, "defense": 66, "pot": 3 },
-  { "id": "CRC", "name": "Costa Rica", "attack": 66, "defense": 68, "pot": 3 },
-  { "id": "PER", "name": "Peru", "attack": 68, "defense": 65, "pot": 3 },
-
-  { "id": "GHA", "name": "Ghana", "attack": 67, "defense": 65, "pot": 4 },
-  { "id": "JOR", "name": "Jordan", "attack": 60, "defense": 62, "pot": 4 },
-  { "id": "UZB", "name": "Uzbekistan", "attack": 62, "defense": 64, "pot": 4 },
-  { "id": "NZL", "name": "New Zealand", "attack": 58, "defense": 60, "pot": 4 },
-  { "id": "JAM", "name": "Jamaica", "attack": 61, "defense": 58, "pot": 4 },
-  { "id": "IRQ", "name": "Iraq", "attack": 60, "defense": 61, "pot": 4 },
-  { "id": "VEN", "name": "Venezuela", "attack": 63, "defense": 60, "pot": 4 },
-  { "id": "BOL", "name": "Bolivia", "attack": 58, "defense": 55, "pot": 4 },
-  { "id": "CPV", "name": "Cape Verde", "attack": 60, "defense": 61, "pot": 4 },
-  { "id": "CUW", "name": "Curaçao", "attack": 55, "defense": 56, "pot": 4 },
-  { "id": "HAI", "name": "Haiti", "attack": 59, "defense": 57, "pot": 4 },
-  { "id": "PAR", "name": "Paraguay", "attack": 64, "defense": 63, "pot": 4 }
-]
+{
+  "year": 2026,
+  "groups": [
+    {
+      "id": "A",
+      "teamIds": [
+        "CZE-2026",
+        "MEX-2026",
+        "RSA-2026",
+        "KOR-2026"
+      ]
+    },
+    {
+      "id": "B",
+      "teamIds": [
+        "BIH-2026",
+        "CAN-2026",
+        "QAT-2026",
+        "SUI-2026"
+      ]
+    },
+    {
+      "id": "C",
+      "teamIds": [
+        "BRA-2026",
+        "HAI-2026",
+        "MAR-2026",
+        "SCO-2026"
+      ]
+    },
+    {
+      "id": "D",
+      "teamIds": [
+        "AUS-2026",
+        "PAR-2026",
+        "TUR-2026",
+        "USA-2026"
+      ]
+    },
+    {
+      "id": "E",
+      "teamIds": [
+        "CUW-2026",
+        "ECU-2026",
+        "GER-2026",
+        "CIV-2026"
+      ]
+    },
+    {
+      "id": "F",
+      "teamIds": [
+        "JPN-2026",
+        "NED-2026",
+        "SWE-2026",
+        "TUN-2026"
+      ]
+    },
+    {
+      "id": "G",
+      "teamIds": [
+        "BEL-2026",
+        "EGY-2026",
+        "IRN-2026",
+        "NZL-2026"
+      ]
+    },
+    {
+      "id": "H",
+      "teamIds": [
+        "CPV-2026",
+        "KSA-2026",
+        "ESP-2026",
+        "URU-2026"
+      ]
+    },
+    {
+      "id": "I",
+      "teamIds": [
+        "FRA-2026",
+        "IRQ-2026",
+        "NOR-2026",
+        "SEN-2026"
+      ]
+    },
+    {
+      "id": "J",
+      "teamIds": [
+        "ALG-2026",
+        "ARG-2026",
+        "AUT-2026",
+        "JOR-2026"
+      ]
+    },
+    {
+      "id": "K",
+      "teamIds": [
+        "COL-2026",
+        "COD-2026",
+        "POR-2026",
+        "UZB-2026"
+      ]
+    },
+    {
+      "id": "L",
+      "teamIds": [
+        "CRO-2026",
+        "ENG-2026",
+        "GHA-2026",
+        "PAN-2026"
+      ]
+    }
+  ]
+}

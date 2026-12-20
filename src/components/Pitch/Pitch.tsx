@@ -9,11 +9,11 @@ interface PitchProps {
   slots: FormationSlot[];
   assignments: Record<string, string | null>;
   getPlayer: (playerId: string) => Player | undefined;
-  highlightEligible?: boolean;
+  highlightSlotId?: string | null;
   onSlotClick?: (slotId: string) => void;
 }
 
-export function Pitch({ formation, slots, assignments, getPlayer, highlightEligible = false, onSlotClick }: PitchProps) {
+export function Pitch({ formation, slots, assignments, getPlayer, highlightSlotId = null, onSlotClick }: PitchProps) {
   const t = useT();
   const coordinates = SLOT_COORDINATES[formation];
 
@@ -30,7 +30,7 @@ export function Pitch({ formation, slots, assignments, getPlayer, highlightEligi
         const player = playerId ? getPlayer(playerId) : undefined;
         const coord = coordinates[slot.id] ?? { x: 50, y: 50 };
         const filled = Boolean(player);
-        const eligible = highlightEligible && !filled;
+        const eligible = highlightSlotId === slot.id && !filled;
 
         return (
           <button

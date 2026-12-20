@@ -1,12 +1,18 @@
 /// <reference lib="webworker" />
 import { runWorldCupMonteCarlo, type WorldCupMonteCarloResult } from "../engine/montecarlo";
 import type { XIEntry } from "../engine/strength";
-import type { OpponentTeam } from "../engine/types";
+import type { Player, Squad } from "../engine/types";
+import playersData from "../data/players.json";
+import squadsData from "../data/squads.json";
+import worldcupData from "../data/competitions/worldcup.json";
+
+const PLAYERS = playersData as Player[];
+const SQUADS = squadsData as Squad[];
+const GROUPS = worldcupData.groups as { id: string; teamIds: string[] }[];
 
 export interface SimWorkerRequest {
   seed: string;
   xi: XIEntry[];
-  opponents: OpponentTeam[];
   userTeamName: string;
   replacedTeamId?: string;
   runs?: number;
@@ -17,12 +23,14 @@ export type SimWorkerMessage =
   | { type: "result"; result: WorldCupMonteCarloResult };
 
 self.onmessage = (event: MessageEvent<SimWorkerRequest>) => {
-  const { seed, xi, opponents, userTeamName, replacedTeamId, runs } = event.data;
+  const { seed, xi, userTeamName, replacedTeamId, runs } = event.data;
 
   const result = runWorldCupMonteCarlo({
     seed,
     xi,
-    opponents,
+    squads: SQUADS,
+    players: PLAYERS,
+    groups: GROUPS,
     userTeamName,
     replacedTeamId,
     runs,

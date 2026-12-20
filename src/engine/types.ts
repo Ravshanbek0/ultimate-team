@@ -20,13 +20,6 @@ export interface Squad {
   code: string;
   name: string;
   year: number;
+  coach?: string;
   playerIds: string[];
-}
-
-export interface OpponentTeam {
-  id: string;
-  name: string;
-  attack: number;
-  defense: number;
-  pot?: 1 | 2 | 3 | 4;
 }

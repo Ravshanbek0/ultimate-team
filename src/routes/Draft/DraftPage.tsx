@@ -15,40 +15,28 @@ export function DraftPage() {
   const formation = useDraftStore((s) => s.formation);
   const slots = useDraftStore((s) => s.slots);
   const assignments = useDraftStore((s) => s.assignments);
-  const currentSquad = useDraftStore((s) => s.currentSquad);
-  const selectedPlayerId = useDraftStore((s) => s.selectedPlayerId);
+  const currentSpin = useDraftStore((s) => s.currentSpin);
   const freeRespinsLeft = useDraftStore((s) => s.freeRespinsLeft);
   const spin = useDraftStore((s) => s.spin);
   const respin = useDraftStore((s) => s.respin);
-  const selectPlayer = useDraftStore((s) => s.selectPlayer);
-  const assignToSlot = useDraftStore((s) => s.assignToSlot);
+  const pickPlayer = useDraftStore((s) => s.pickPlayer);
   const clearSlot = useDraftStore((s) => s.clearSlot);
 
   const filledCount = Object.values(assignments).filter((v) => v !== null).length;
   const complete = isDraftComplete(assignments);
 
   const squadPlayers = useMemo(() => {
-    if (!currentSquad) return [];
-    return [...getSquadPlayers(currentSquad)].sort((a, b) => b.rating - a.rating);
-  }, [currentSquad]);
+    if (!currentSpin) return [];
+    return [...getSquadPlayers(currentSpin.squad)].sort((a, b) => b.rating - a.rating);
+  }, [currentSpin]);
 
   const usedPlayerIds = useMemo(
     () => new Set(Object.values(assignments).filter((v): v is string => v !== null)),
     [assignments],
   );
 
-  const handleSelectPlayer = (playerId: string) => {
-    selectPlayer(selectedPlayerId === playerId ? null : playerId);
-  };
-
   const handleSlotClick = (slotId: string) => {
-    if (assignments[slotId]) {
-      clearSlot(slotId);
-      return;
-    }
-    if (selectedPlayerId) {
-      assignToSlot(slotId);
-    }
+    if (assignments[slotId]) clearSlot(slotId);
   };
 
   return (
@@ -65,7 +53,7 @@ export function DraftPage() {
         slots={slots}
         assignments={assignments}
         getPlayer={getPlayer}
-        highlightEligible={Boolean(selectedPlayerId)}
+        highlightSlotId={currentSpin?.slot.id ?? null}
         onSlotClick={handleSlotClick}
       />
 
@@ -83,53 +71,42 @@ export function DraftPage() {
             <SlotReel
               variant="gold"
               label={t("draft.spinTeam")}
-              value={currentSquad ? currentSquad.name : "?"}
-              spinToken={currentSquad ? `${currentSquad.id}-team` : "none"}
+              value={currentSpin ? currentSpin.squad.name : "?"}
+              spinToken={currentSpin ? `${currentSpin.squad.id}-${currentSpin.slot.id}-team` : "none"}
             />
             <SlotReel
               variant="blue"
-              label={t("draft.spinEra")}
-              value={currentSquad ? String(currentSquad.year) : "?"}
-              spinToken={currentSquad ? `${currentSquad.id}-era` : "none"}
+              label={t("draft.spinPosition")}
+              value={currentSpin ? t(`draft.position.${currentSpin.slot.position}`) : "?"}
+              spinToken={currentSpin ? `${currentSpin.squad.id}-${currentSpin.slot.id}-pos` : "none"}
             />
           </div>
 
-          {!currentSquad ? (
+          {!currentSpin ? (
             <Button variant="primary" className={styles.spinButton} onClick={spin}>
               {t("draft.spin")}
             </Button>
           ) : (
             <div className={styles.respinRow}>
-              <Button
-                variant="ghost"
-                onClick={() => respin("team")}
-                disabled={freeRespinsLeft.team <= 0}
-              >
-                {t("draft.respinTeam", { count: freeRespinsLeft.team })}
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() => respin("era")}
-                disabled={freeRespinsLeft.era <= 0}
-              >
-                {t("draft.respinEra", { count: freeRespinsLeft.era })}
+              <Button variant="ghost" onClick={respin} disabled={freeRespinsLeft <= 0}>
+                {t("draft.respin", { count: freeRespinsLeft })}
               </Button>
             </div>
           )}
 
-          {currentSquad && (
+          {currentSpin && (
             <div className={styles.sheet}>
               <h2 className={styles.sheetTitle}>
-                {t("draft.squadLabel", { team: currentSquad.name, year: currentSquad.year })}
+                {t("draft.squadLabel", { team: currentSpin.squad.name })}
               </h2>
               <ul className={styles.playerList}>
                 {squadPlayers.map((player) => (
                   <li key={player.id}>
                     <PlayerCard
                       player={player}
-                      selected={selectedPlayerId === player.id}
+                      targetPosition={currentSpin.slot.position}
                       disabled={usedPlayerIds.has(player.id)}
-                      onSelect={handleSelectPlayer}
+                      onSelect={pickPlayer}
                     />
                   </li>
                 ))}
