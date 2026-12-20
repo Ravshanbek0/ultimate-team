@@ -1,0 +1,94 @@
+.home {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+  text-align: center;
+  gap: var(--space-3);
+}
+
+.langRow {
+  align-self: flex-end;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.langButton {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  color: var(--color-text-dim);
+  border: 1px solid var(--color-border);
+}
+
+.langActive {
+  color: var(--color-bg);
+  background: var(--color-gold);
+  border-color: var(--color-gold);
+}
+
+.title {
+  margin-top: var(--space-5);
+  font-size: 1.9rem;
+}
+
+.tagline {
+  color: var(--color-text-dim);
+  max-width: 320px;
+}
+
+.badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-blue-strong);
+  font-size: 0.75rem;
+}
+
+.formationSection {
+  margin-top: var(--space-5);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.formationLabel {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+.formationGrid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.formationChip {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+.formationChipActive {
+  border-color: var(--color-gold);
+  color: var(--color-gold-strong);
+}
+
+.startButton {
+  margin-top: var(--space-6);
+  width: 100%;
+  max-width: 320px;
+}

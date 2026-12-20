@@ -1,0 +1,125 @@
+.pitch {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: linear-gradient(180deg, var(--color-pitch) 0%, var(--color-pitch-dark) 100%);
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--color-pitch-line);
+  overflow: hidden;
+}
+
+.markings {
+  position: absolute;
+  inset: 0;
+}
+
+.centerLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: var(--color-pitch-line);
+  opacity: 0.6;
+}
+
+.centerCircle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28%;
+  aspect-ratio: 1;
+  border: 2px solid var(--color-pitch-line);
+  border-radius: 50%;
+  opacity: 0.6;
+  transform: translate(-50%, -50%);
+}
+
+.penaltyBox {
+  position: absolute;
+  left: 25%;
+  width: 50%;
+  height: 14%;
+  border: 2px solid var(--color-pitch-line);
+  opacity: 0.6;
+}
+
+.penaltyBoxTop {
+  top: 0;
+  border-top: none;
+}
+
+.penaltyBoxBottom {
+  bottom: 0;
+  border-bottom: none;
+}
+
+.slot {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 15%;
+  min-width: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+}
+
+.shirtEmpty,
+.shirtFilled {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+.shirtEmpty {
+  background: rgba(255, 255, 255, 0.15);
+  border: 2px dashed rgba(255, 255, 255, 0.4);
+}
+
+.shirtFilled {
+  background: var(--color-gold-strong);
+  color: #1a1304;
+  border: 2px solid #fff3d0;
+}
+
+.slotName {
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  max-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.eligible .shirtEmpty {
+  background: rgba(230, 184, 74, 0.35);
+  border-color: var(--color-gold);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(230, 184, 74, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(230, 184, 74, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eligible .shirtEmpty {
+    animation: none;
+  }
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "id": "BRA-1970",
+    "kind": "national",
+    "code": "BRA",
+    "name": "Brazil",
+    "year": 1970,
+    "playerIds": [
+      "felix-1970", "leao-1970", "carlos-alberto-1970", "brito-1970", "piazza-1970",
+      "joel-camargo-1970", "everaldo-1970", "marco-antonio-1970", "clodoaldo-1970",
+      "gerson-1970", "rivellino-1970", "paulo-cesar-1970", "tostao-1970", "edu-1970",
+      "jairzinho-1970", "pele-1970", "dario-1970", "roberto-1970"
+    ]
+  },
+  {
+    "id": "ARG-1986",
+    "kind": "national",
+    "code": "ARG",
+    "name": "Argentina",
+    "year": 1986,
+    "playerIds": [
+      "pumpido-1986", "islas-1986", "cuciuffo-1986", "brown-1986", "ruggeri-1986",
+      "olarticoechea-1986", "clausen-1986", "garre-1986", "enrique-1986", "batista-1986",
+      "giusti-1986", "trobbiani-1986", "tapia-1986", "borghi-1986", "maradona-1986",
+      "burruchaga-1986", "valdano-1986", "pasculli-1986"
+    ]
+  },
+  {
+    "id": "FRA-1998",
+    "kind": "national",
+    "code": "FRA",
+    "name": "France",
+    "year": 1998,
+    "playerIds": [
+      "barthez-1998", "lama-1998", "thuram-1998", "desailly-1998", "blanc-1998",
+      "leboeuf-1998", "lizarazu-1998", "candela-1998", "karembeu-1998", "deschamps-1998",
+      "vieira-1998", "petit-1998", "boghossian-1998", "zidane-1998", "djorkaeff-1998",
+      "guivarch-1998", "trezeguet-1998", "henry-1998", "dugarry-1998"
+    ]
+  },
+  {
+    "id": "GER-2014",
+    "kind": "national",
+    "code": "GER",
+    "name": "Germany",
+    "year": 2014,
+    "playerIds": [
+      "neuer-2014", "weidenfeller-2014", "lahm-2014", "boateng-2014", "hummels-2014",
+      "mustafi-2014", "howedes-2014", "durm-2014", "grosskreutz-2014", "schweinsteiger-2014",
+      "khedira-2014", "kroos-2014", "ozil-2014", "draxler-2014", "kramer-2014",
+      "muller-2014", "klose-2014", "schurrle-2014", "gotze-2014", "podolski-2014"
+    ]
+  },
+  {
+    "id": "ARG-2022",
+    "kind": "national",
+    "code": "ARG",
+    "name": "Argentina",
+    "year": 2022,
+    "playerIds": [
+      "emi-martinez-2022", "armani-2022", "molina-2022", "romero-2022", "otamendi-2022",
+      "pezzella-2022", "tagliafico-2022", "acuna-2022", "foyth-2022", "de-paul-2022",
+      "enzo-fernandez-2022", "mac-allister-2022", "paredes-2022", "guido-rodriguez-2022",
+      "palacios-2022", "messi-2022", "di-maria-2022", "julian-alvarez-2022",
+      "lautaro-martinez-2022", "correa-2022"
+    ]
+  }
+]

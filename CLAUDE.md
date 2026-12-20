@@ -1,0 +1,262 @@
+CLAUDE.md — Ultimate XI Draft (working title)
+This file is the single source of truth for this project. Read it fully before every task. If a request conflicts with this file, stop and ask before proceeding.
+1. What we are building
+A mobile-first web game where football fans build a starting XI and see how that team would perform in four competitions: Premier League (APL), La Liga, UEFA Champions League and FIFA World Cup 2026. Results are probabilistic (Monte Carlo simulation): final position, chance to win, goals scored/conceded, top scorer.
+Three ways to play:
+
+1. Draft mode (solo) — a slot machine spins a random TEAM (national team or club) and an ERA (year). The user picks ONE player from that squad for an open position. Repeat until the XI is complete. 1 free re-spin of TEAM and 1 of ERA per game.
+2. Budget mode (solo) — the user gets a starting budget (default $500M) and buys players from a searchable market to fill the XI. Cannot exceed budget.
+3. Online 1v1 battle — two signed-in users enter a room (friend code or random matchmaking), build teams (snake draft or budget duel), then watch a simulated match live, minute by minute. Winner gains Elo rating; global leaderboard.
+
+Extras: daily challenge (same spins for everyone that day), shareable team link, downloadable result card image.
+The app has no custom backend. Everything runs in the browser. Firebase is used only for auth, realtime battle rooms, profiles and leaderboard.
+
+NOTE ON CURRENT BUILD STATUS: Step 1 of this project implements ONLY Draft mode (solo) and ONLY the FIFA World Cup 2026 competition. Budget mode, Battle mode, APL/La Liga/UCL, Firebase, daily challenge, sharing and result-card image are NOT implemented yet and are out of scope until a later step explicitly asks for them. Do not build them speculatively.
+
+2. Tech stack (do not change without asking)
+
+* React 18+ with Vite, TypeScript (strict mode)
+* Plain CSS: CSS Modules (`*.module.css`) + global CSS variables in `src/styles/theme.css`. No Tailwind, no CSS-in-JS, no UI component libraries.
+* React Router for routing
+* Zustand for client state (small stores, one per domain)
+* Firebase JS SDK (modular, latest version):
+   * Authentication (Anonymous + Google)
+   * Realtime Database — battle rooms, matchmaking queue, presence
+   * Firestore — user profiles, match history, leaderboard
+   * Hosting — deploy target
+* Vitest for unit tests, Firebase Emulator Suite for rules tests
+* Web Worker for Monte Carlo simulation (UI must never freeze)
+* No Cloud Functions in v1 (they require the paid Blaze plan). Design so they can be added later.
+
+3. Project structure
+
+```
+src/
+  main.tsx
+  App.tsx
+  routes/                 # one folder per page
+    Home/ Draft/ Budget/ Results/ Battle/ Lobby/ Leaderboard/ Profile/ Daily/
+  components/             # reusable UI: Pitch, PlayerCard, SlotReel, Button, Modal, Timer...
+  engine/                 # PURE TypeScript, no React, no Firebase, 100% unit tested
+    rng.ts                # seeded RNG
+    poisson.ts
+    strength.ts           # team attack/defense from XI
+    match.ts              # single match + minute-by-minute events
+    league.ts             # double round robin
+    ucl.ts                # 36-team league phase + knockouts
+    worldcup.ts           # 48-team WC 2026
+    montecarlo.ts         # runs N simulations, aggregates stats
+    pricing.ts            # rating -> price
+    elo.ts
+    config.ts             # ALL tunable constants live here
+  workers/
+    sim.worker.ts         # wraps engine/montecarlo
+  data/
+    players.json
+    squads.json
+    competitions/         # epl.json, laliga.json, ucl.json, worldcup.json (opponent teams)
+  firebase/
+    app.ts                # initializeApp from env
+    auth.ts
+    rooms.ts              # RTDB room logic
+    matchmaking.ts
+    profiles.ts           # Firestore
+    leaderboard.ts
+  stores/                 # zustand stores
+  i18n/                   # uz.json (default), en.json
+  styles/
+    theme.css
+    reset.css
+  utils/
+scripts/
+  validate-data.ts        # checks JSON integrity
+database.rules.json
+firestore.rules
+firebase.json
+.env.example
+```
+
+Rule: `src/engine` must never import React or Firebase. It must be deterministic given a seed.
+4. Data model
+Player (`players.json`)
+ts
+
+```ts
+type Position = "GK" | "RB" | "CB" | "LB" | "CDM" | "CM" | "CAM" | "RW" | "LW" | "ST";
+
+interface Player {
+  id: string;            // "messi-2022"  (name + squad year, unique)
+  name: string;          // "Lionel Messi"
+  nation: string;        // ISO-3 code, "ARG"
+  positions: Position[]; // first = primary
+  rating: number;        // overall 40-99
+  attack: number;        // 1-99
+  defense: number;       // 1-99
+  gk?: number;           // only for goalkeepers
+  priceM?: number;       // optional override; otherwise computed by pricing.ts
+}
+```
+
+Squad (`squads.json`)
+ts
+
+```ts
+interface Squad {
+  id: string;            // "POL-2002", "ARS-2004"
+  kind: "national" | "club";
+  code: string;          // "POL"
+  name: string;          // "Poland"
+  year: number;          // 2002
+  playerIds: string[];   // 18-26 players
+}
+```
+
+Competition opponent (`competitions/*.json`)
+ts
+
+```ts
+interface OpponentTeam {
+  id: string;
+  name: string;
+  attack: number;   // 1-99
+  defense: number;  // 1-99
+  pot?: 1 | 2 | 3 | 4; // UCL / World Cup draw pots
+}
+```
+
+Data rules (legal + quality)
+
+* Use real player names, but ratings must be our own estimates. Never copy EA FC / FIFA ratings or any other copyrighted rating database.
+* No club logos, crests, kit designs or player photos. Use neutral grey shirts with team colour accents, and 3-letter team codes.
+* Every `playerIds` entry must exist in `players.json` (validated by `scripts/validate-data.ts`).
+* Each squad must contain at least: 2 GK, 6 defenders, 6 midfielders, 3 forwards.
+
+5. Simulation engine spec
+All constants below live in `engine/config.ts` so they can be tuned.
+5.1 Seeded RNG
+
+* `hashSeed(str) -> uint32` (cyrb128 or xmur3) and `mulberry32(seed)` generator.
+* Same seed ⇒ identical results on every device. This is REQUIRED for battle mode and daily challenge.
+* Never use `Math.random()` inside `src/engine`.
+
+5.2 Team strength
+Effective player rating = base rating × position penalty:
+
+* Natural position (in `positions`): ×1.00
+* Same line (e.g. CB at RB, CM at CDM): ×0.95
+* Different outfield line (e.g. ST at CB): ×0.80
+* Outfield player in goal or GK outfield: ×0.40
+
+Team attack = weighted average of players' `attack`: ST 1.0, LW/RW 0.9, CAM 0.8, CM 0.5, CDM 0.3, LB/RB 0.25, CB 0.1, GK 0.
+Team defense = weighted average of players' `defense` (GK uses `gk`): GK 1.3, CB 1.0, LB/RB 0.8, CDM 0.7, CM 0.4, CAM 0.2, wingers 0.15, ST 0.1.
+5.3 Single match
+
+```
+lambdaA = BASE_GOALS * exp((attackA - defenseB) / SCALE) * (homeA ? HOME_ADV : 1)
+lambdaB = BASE_GOALS * exp((attackB - defenseA) / SCALE) * (homeB ? HOME_ADV : 1)
+clamp lambda to [0.15, 4.5]
+goals ~ Poisson(lambda)     (Knuth algorithm)
+```
+
+Defaults: `BASE_GOALS = 1.35`, `SCALE = 12`, `HOME_ADV = 1.10`.
+Knockout ties: if level after 90' (or on aggregate), extra time with lambda × 30/90, then penalties: win chance = 0.5 + (gkA - gkB) / 400.
+Minute-by-minute mode (for battle playback): split each goal to a random minute 1-90, assign scorer weighted by player `attack` × position attack weight, optional assist. Also generate 4-8 non-goal events (shots saved, yellow cards) for drama. Deterministic from seed.
+5.4 Competitions
+
+* APL / La Liga: 20 teams, double round robin (38 matchdays, home and away). The user's XI replaces one team (user chooses which; default: the weakest). Table tiebreak: points → goal difference → goals for.
+* UCL (current format): 36-team league phase. Each team plays 8 different opponents, 2 from each of 4 pots, 4 home and 4 away. Positions 1-8 go to the Round of 16, 9-24 play a two-legged knockout play-off, 25-36 are eliminated. Then two-legged R16, QF, SF, and a single-match final on neutral ground.
+* World Cup 2026: 48 teams, 12 groups of 4 (single round robin). Top 2 of each group plus the 8 best third-placed teams advance to a Round of 32. Then R16, QF, SF, third-place match and final, all single matches on neutral ground. The user's XI replaces one national team (user chooses; default: random from pot 4).
+
+5.5 Monte Carlo
+
+* Default N = 5000 runs, executed in `sim.worker.ts`, reporting progress every 10%.
+* Output per competition:
+   * League: average position, position histogram (1-20), title %, top-4 %, relegation %, average points, average goals for/against.
+   * Cups: probability of reaching each stage, win %, average goals for/against.
+   * Top scorer of the user's team (average goals per player).
+* Target: N=5000 for one league completes in under 2 s on a mid-range Android phone.
+
+5.6 Pricing
+`price(rating) = min(200, round(1.5 * 1.245^(rating - 70), 1))` in $M, floor $0.5M. `priceM` in data overrides the formula.
+5.7 Elo
+Standard Elo, K = 32, start 1000.
+6. Firebase design
+Auth
+Anonymous sign-in on first battle visit; offer "Link Google account" to keep progress.
+Realtime Database (battles)
+
+```
+queue/{uid}: { mode: "snake" | "budget", elo: number, ts: serverTimestamp }
+
+rooms/{roomId}: {
+  code: "K7P2Q",             // 5-char friend code
+  mode: "snake" | "budget",
+  status: "waiting" | "building" | "playing" | "finished" | "abandoned",
+  seed: number,
+  hostUid: string,
+  createdAt: serverTimestamp,
+  turnUid?: string,          // snake draft
+  turnEndsAt?: number,       // ms timestamp, 20 s per pick
+  pool?: string[],           // player ids available in snake draft
+  players: {
+    [uid]: {
+      name: string,
+      formation: string,
+      team: { [slot: string]: string },   // slot -> playerId
+      ready: boolean,
+      online: boolean,                    // presence via onDisconnect
+      resultHash?: string
+    }
+  },
+  picks: { [pushId]: { uid, playerId, slot, at } }
+}
+```
+
+* All turn changes use transactions.
+* Presence: `onDisconnect().update({ online: false })`. If a player is offline > 30 s during building/playing, the other player wins by forfeit.
+* Result integrity (v1, no server): both clients compute the match from `seed` + both teams, then write `resultHash`. If hashes differ → match void, no Elo change.
+
+Firestore
+
+```
+users/{uid}: { displayName, elo, wins, losses, draws, createdAt }
+matches/{matchId}: { roomId, uids[], score, winnerUid, eloDelta, finishedAt }
+```
+
+Leaderboard = query `users` ordered by `elo` desc, limit 100.
+Security rules (must be written and tested)
+
+* A user may only write to their own `players/{uid}` node and own `queue/{uid}`.
+* `picks` may only be written by the user whose turn it is, before `turnEndsAt`.
+* `users/{uid}` writable only by that uid; `elo` change per write limited to ±40 and only when a matching `matches` document exists with that uid.
+* Default deny everything else.
+* Rules are tested with the Emulator Suite in `tests/rules/`.
+
+Config
+Firebase keys come from `import.meta.env.VITE_FIREBASE_*`. Provide `.env.example`. Never commit `.env.local`. Never hardcode keys.
+7. UI / UX
+
+* Mobile-first (360-430 px wide is the main target), then tablet/desktop.
+* Dark stadium theme: deep navy background, green 3D-perspective pitch, gold (TEAM) and blue (ERA) slot reels with a vertical spinning animation, bold condensed headings.
+* Pitch shows formation slots (4-3-3 default; also 4-4-2, 4-2-3-1, 3-5-2). Empty slot = grey shirt + position label. Filled slot = shirt + surname + rating.
+* Bottom sheet lists the squad's players sorted by rating; tapping a player highlights the slots he can fill; tapping a slot places him.
+* Animations: CSS transitions/keyframes only; respect `prefers-reduced-motion`.
+* Touch targets ≥ 44 px. Accessible labels on all buttons. Colour contrast AA.
+* UI language: Uzbek (Latin) by default, English available. All strings via i18n files, no hardcoded UI text in components.
+
+8. Coding rules
+
+* TypeScript strict, no `any` (use `unknown` + narrowing).
+* Functional components + hooks only. Keep components < 200 lines; split otherwise.
+* Engine functions are pure and unit tested (Vitest). Aim for >90% coverage on `src/engine`.
+* Run `npm run lint`, `npm run typecheck`, `npm test` before declaring any task done.
+* Do not add new dependencies without stating why in your summary.
+* Commit after each completed phase with a clear message.
+
+9. Definition of done (every task)
+
+1. Builds with zero TypeScript errors.
+2. Tests pass.
+3. Works at 375 px width.
+4. No console errors.
+5. You report: what changed, how to test it manually, and any open issues.

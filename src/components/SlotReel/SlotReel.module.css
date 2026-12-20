@@ -1,0 +1,69 @@
+.reel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+.window {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  border: 2px solid var(--color-border);
+  overflow: hidden;
+  padding: var(--space-2);
+}
+
+.gold .window {
+  border-color: var(--color-gold);
+  box-shadow: 0 0 12px rgba(230, 184, 74, 0.25);
+}
+
+.blue .window {
+  border-color: var(--color-blue-accent);
+  box-shadow: 0 0 12px rgba(74, 167, 230, 0.25);
+}
+
+.value {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1rem;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  animation: reveal 0.35s ease-out;
+}
+
+@keyframes reveal {
+  from {
+    transform: translateY(-60%);
+    opacity: 0;
+    filter: blur(2px);
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .value {
+    animation: none;
+  }
+}

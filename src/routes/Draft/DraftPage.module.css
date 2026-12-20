@@ -1,0 +1,77 @@
+.draft {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3) var(--space-3) var(--space-6);
+  gap: var(--space-3);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.back {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  color: var(--color-text-dim);
+  font-weight: 600;
+}
+
+.progress {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-gold-strong);
+}
+
+.spinSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.reels {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.spinButton,
+.simulateButton {
+  width: 100%;
+}
+
+.respinRow {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.respinRow > * {
+  flex: 1;
+  font-size: 0.7rem;
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background: var(--color-bg-elevated);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  box-shadow: var(--shadow-card);
+}
+
+.sheetTitle {
+  font-size: 0.85rem;
+  color: var(--color-text-dim);
+}
+
+.playerList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 46vh;
+  overflow-y: auto;
+}
