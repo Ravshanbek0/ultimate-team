@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useI18n } from "../../i18n";
 import { Button } from "../../components/Button/Button";
 import { useDraftStore } from "../../stores/draftStore";
+import { useBudgetStore } from "../../stores/budgetStore";
 import { FORMATIONS, type FormationName } from "../../engine/formations";
 import styles from "./HomePage.module.css";
 
@@ -12,10 +13,16 @@ export function HomePage() {
   const navigate = useNavigate();
   const formation = useDraftStore((s) => s.formation);
   const setFormation = useDraftStore((s) => s.setFormation);
+  const setBudgetFormation = useBudgetStore((s) => s.setFormation);
 
-  const handleStart = () => {
+  const handleStartDraft = () => {
     setFormation(formation);
     navigate("/draft");
+  };
+
+  const handleStartBudget = () => {
+    setBudgetFormation(formation);
+    navigate("/budget");
   };
 
   return (
@@ -57,9 +64,14 @@ export function HomePage() {
         </div>
       </section>
 
-      <Button variant="primary" className={styles.startButton} onClick={handleStart}>
-        {t("home.playDraft")}
-      </Button>
+      <div className={styles.modeButtons}>
+        <Button variant="primary" className={styles.startButton} onClick={handleStartDraft}>
+          {t("home.playDraft")}
+        </Button>
+        <Button variant="secondary" className={styles.startButton} onClick={handleStartBudget}>
+          {t("home.playBudget")}
+        </Button>
+      </div>
     </main>
   );
 }

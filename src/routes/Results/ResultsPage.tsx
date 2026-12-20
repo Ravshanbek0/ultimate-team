@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useT } from "../../i18n";
 import { Button } from "../../components/Button/Button";
 import { getPlayer, isDraftComplete, useDraftStore } from "../../stores/draftStore";
+import { useBudgetStore } from "../../stores/budgetStore";
 import type { XIEntry } from "../../engine/strength";
 import type { WorldCupMonteCarloResult } from "../../engine/montecarlo";
 import type { SimWorkerMessage, SimWorkerRequest } from "../../workers/sim.worker";
 import styles from "./ResultsPage.module.css";
+
+type Mode = "draft" | "budget";
 
 interface Progress {
   done: number;
@@ -21,9 +24,16 @@ function createSeed(): string {
 export function ResultsPage() {
   const t = useT();
   const navigate = useNavigate();
+  const { mode: modeParam } = useParams<{ mode: string }>();
+  const mode: Mode = modeParam === "budget" ? "budget" : "draft";
 
-  const slots = useDraftStore((s) => s.slots);
-  const assignments = useDraftStore((s) => s.assignments);
+  const draftSlots = useDraftStore((s) => s.slots);
+  const draftAssignments = useDraftStore((s) => s.assignments);
+  const budgetSlots = useBudgetStore((s) => s.slots);
+  const budgetAssignments = useBudgetStore((s) => s.assignments);
+
+  const slots = mode === "budget" ? budgetSlots : draftSlots;
+  const assignments = mode === "budget" ? budgetAssignments : draftAssignments;
 
   const [progress, setProgress] = useState<Progress | null>(null);
   const [result, setResult] = useState<WorldCupMonteCarloResult | null>(null);
@@ -44,7 +54,7 @@ export function ResultsPage() {
 
   useEffect(() => {
     if (!complete) {
-      navigate("/draft", { replace: true });
+      navigate(`/${mode}`, { replace: true });
       return;
     }
 
@@ -84,7 +94,7 @@ export function ResultsPage() {
   return (
     <main className={styles.results}>
       <header className={styles.header}>
-        <button type="button" className={styles.back} onClick={() => navigate("/draft")}>
+        <button type="button" className={styles.back} onClick={() => navigate(`/${mode}`)}>
           {t("common.back")}
         </button>
         <h1 className={styles.title}>{t("results.title")}</h1>
@@ -146,7 +156,7 @@ export function ResultsPage() {
             <Button variant="secondary" onClick={() => setRunToken((n) => n + 1)}>
               {t("results.playAgain")}
             </Button>
-            <Button variant="ghost" onClick={() => navigate("/draft")}>
+            <Button variant="ghost" onClick={() => navigate(`/${mode}`)}>
               {t("results.backToDraft")}
             </Button>
           </div>

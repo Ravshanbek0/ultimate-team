@@ -11,6 +11,9 @@ export const EXTRA_TIME_FACTOR = 30 / 90;
 /** Monte Carlo defaults. */
 export const MONTE_CARLO_RUNS = 5000;
 
+/** Budget mode defaults. */
+export const BUDGET_DEFAULT_M = 500;
+
 /** World Cup 2026 format constants. */
 export const WORLDCUP_TEAMS = 48;
 export const WORLDCUP_GROUPS = 12;

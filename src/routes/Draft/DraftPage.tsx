@@ -66,7 +66,7 @@ export function DraftPage() {
         <Button
           variant="primary"
           className={styles.simulateButton}
-          onClick={() => navigate("/results")}
+          onClick={() => navigate("/results/draft")}
         >
           {t("draft.simulate")}
         </Button>

@@ -5,12 +5,20 @@ import styles from "./PlayerCard.module.css";
 interface PlayerCardProps {
   player: Player;
   targetPosition?: Position;
+  priceLabel?: string;
   selected?: boolean;
   disabled?: boolean;
   onSelect?: (playerId: string) => void;
 }
 
-export function PlayerCard({ player, targetPosition, selected = false, disabled = false, onSelect }: PlayerCardProps) {
+export function PlayerCard({
+  player,
+  targetPosition,
+  priceLabel,
+  selected = false,
+  disabled = false,
+  onSelect,
+}: PlayerCardProps) {
   const t = useT();
   const natural = targetPosition ? player.positions.includes(targetPosition) : true;
 
@@ -32,7 +40,10 @@ export function PlayerCard({ player, targetPosition, selected = false, disabled 
           {!natural && targetPosition ? ` · ${t("draft.position." + targetPosition)}?` : ""}
         </span>
       </span>
-      <span className={styles.rating}>{player.rating}</span>
+      <span className={styles.ratingGroup}>
+        <span className={styles.rating}>{player.rating}</span>
+        {priceLabel && <span className={styles.price}>{priceLabel}</span>}
+      </span>
     </button>
   );
 }

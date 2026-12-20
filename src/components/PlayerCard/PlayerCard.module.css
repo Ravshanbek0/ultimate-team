@@ -62,10 +62,23 @@
   text-overflow: ellipsis;
 }
 
-.rating {
+.ratingGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   flex-shrink: 0;
+}
+
+.rating {
   font-family: var(--font-heading);
   font-weight: 700;
   color: var(--color-gold-strong);
   font-size: 1.1rem;
+}
+
+.price {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--color-blue-strong);
+  white-space: nowrap;
 }

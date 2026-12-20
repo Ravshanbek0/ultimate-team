@@ -1,0 +1,139 @@
+.budget {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3) var(--space-3) var(--space-6);
+  gap: var(--space-3);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.back {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  color: var(--color-text-dim);
+  font-weight: 600;
+}
+
+.progress {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-gold-strong);
+}
+
+.budgetBar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.budgetBarTrack {
+  height: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.budgetBarFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-blue-accent), var(--color-blue-strong));
+  transition: width 0.2s ease;
+}
+
+.budgetBarLabel {
+  font-size: 0.78rem;
+  color: var(--color-text-dim);
+  text-align: right;
+}
+
+.simulateButton {
+  width: 100%;
+}
+
+.hint {
+  text-align: center;
+  color: var(--color-text-dim);
+  font-size: 0.85rem;
+  padding: var(--space-3) 0;
+}
+
+.market {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background: var(--color-bg-elevated);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  box-shadow: var(--shadow-card);
+}
+
+.marketTitle {
+  font-size: 0.85rem;
+  color: var(--color-text-dim);
+}
+
+.search {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.95rem;
+}
+
+.search::placeholder {
+  color: var(--color-text-muted);
+}
+
+.filters {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.select {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.82rem;
+}
+
+.sortRow {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.sortButton {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-dim);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.sortActive {
+  border-color: var(--color-gold);
+  color: var(--color-gold-strong);
+  background: var(--color-surface-hover);
+}
+
+.playerList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 46vh;
+  overflow-y: auto;
+}
