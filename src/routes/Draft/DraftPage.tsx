@@ -6,6 +6,7 @@ import { Pitch } from "../../components/Pitch/Pitch";
 import { SlotReel } from "../../components/SlotReel/SlotReel";
 import { PlayerCard } from "../../components/PlayerCard/PlayerCard";
 import { getPlayer, getSquadPlayers, isDraftComplete, useDraftStore } from "../../stores/draftStore";
+import { effectiveRating } from "../../engine/strength";
 import styles from "./DraftPage.module.css";
 
 export function DraftPage() {
@@ -27,7 +28,10 @@ export function DraftPage() {
 
   const squadPlayers = useMemo(() => {
     if (!currentSpin) return [];
-    return [...getSquadPlayers(currentSpin.squad)].sort((a, b) => b.rating - a.rating);
+    const targetPosition = currentSpin.slot.position;
+    return [...getSquadPlayers(currentSpin.squad)].sort(
+      (a, b) => effectiveRating(b, targetPosition) - effectiveRating(a, targetPosition),
+    );
   }, [currentSpin]);
 
   const usedPlayerIds = useMemo(
