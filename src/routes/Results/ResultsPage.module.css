@@ -57,6 +57,80 @@
   color: var(--color-text-dim);
 }
 
+.matchLog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.matchLogTitle {
+  font-size: 0.9rem;
+  color: var(--color-text-dim);
+}
+
+.matchLogList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.matchRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.matchRound {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  flex: 0 0 auto;
+  width: 5.5rem;
+}
+
+.matchOpponent {
+  flex: 1;
+  font-size: 0.85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.matchScore {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.matchScore_win {
+  color: var(--color-success);
+}
+
+.matchScore_loss {
+  color: var(--color-danger);
+}
+
+.matchScore_draw {
+  color: var(--color-text-dim);
+}
+
+.matchNote {
+  font-family: var(--font-body, inherit);
+  font-weight: 400;
+  font-size: 0.65rem;
+  color: var(--color-text-muted);
+}
+
+.matchLogEnd {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-gold-strong);
+  text-align: center;
+  padding-top: var(--space-1);
+}
+
 .stageGrid {
   display: flex;
   flex-direction: column;

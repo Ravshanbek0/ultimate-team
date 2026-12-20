@@ -165,6 +165,19 @@ export interface WorldCupRunResult {
   scorerGoals: Record<string, number>;
 }
 
+export type MatchRound = "group" | "r32" | "r16" | "qf" | "sf" | "final" | "thirdPlace";
+
+export interface UserMatchLog {
+  round: MatchRound;
+  opponentName: string;
+  goalsFor: number;
+  goalsAgainst: number;
+  wentToExtraTime: boolean;
+  wentToPenalties: boolean;
+  /** Only meaningful when `wentToPenalties`: did the user's team win the shootout? */
+  wonShootout: boolean;
+}
+
 function emptyResult(): WorldCupRunResult {
   return {
     reachedR32: false,
@@ -181,10 +194,24 @@ function emptyResult(): WorldCupRunResult {
 }
 
 /** Simulates one full World Cup from a fixed group draw. Random per call via `rng`. */
-export function simulateWorldCupOnce(rng: RNG, groups: Group[], userXi: XIEntry[]): WorldCupRunResult {
+export function simulateWorldCupOnce(
+  rng: RNG,
+  groups: Group[],
+  userXi: XIEntry[],
+  onUserMatch?: (log: UserMatchLog) => void,
+): WorldCupRunResult {
   const result = emptyResult();
 
-  const recordUserGoals = (team: CompetitionTeam, opponent: CompetitionTeam, goalsFor: number, goalsAgainst: number) => {
+  const recordUserGoals = (
+    team: CompetitionTeam,
+    opponent: CompetitionTeam,
+    goalsFor: number,
+    goalsAgainst: number,
+    round: MatchRound,
+    wentToExtraTime = false,
+    wentToPenalties = false,
+    wonShootout = false,
+  ) => {
     if (!team.isUser) return;
     result.goalsFor += goalsFor;
     result.goalsAgainst += goalsAgainst;
@@ -192,7 +219,7 @@ export function simulateWorldCupOnce(rng: RNG, groups: Group[], userXi: XIEntry[
       const scorerId = pickScorer(rng, userXi);
       result.scorerGoals[scorerId] = (result.scorerGoals[scorerId] ?? 0) + 1;
     }
-    void opponent;
+    onUserMatch?.({ round, opponentName: opponent.name, goalsFor, goalsAgainst, wentToExtraTime, wentToPenalties, wonShootout });
   };
 
   const standings: GroupStanding[][] = groups.map((group) => {
@@ -204,8 +231,8 @@ export function simulateWorldCupOnce(rng: RNG, groups: Group[], userXi: XIEntry[
         const a = group.teams[i];
         const b = group.teams[j];
         const { goalsA, goalsB } = simulateMatch(rng, a, b, false, false);
-        recordUserGoals(a, b, goalsA, goalsB);
-        recordUserGoals(b, a, goalsB, goalsA);
+        recordUserGoals(a, b, goalsA, goalsB, "group");
+        recordUserGoals(b, a, goalsB, goalsA, "group");
 
         const rowA = table.get(a.id)!;
         rowA.played += 1;
@@ -241,13 +268,34 @@ export function simulateWorldCupOnce(rng: RNG, groups: Group[], userXi: XIEntry[
     (s) => s.team,
   );
 
-  const playKnockoutRound = (teams: CompetitionTeam[]): { winners: CompetitionTeam[]; losers: CompetitionTeam[] } => {
+  const playKnockoutRound = (
+    teams: CompetitionTeam[],
+    round: MatchRound,
+  ): { winners: CompetitionTeam[]; losers: CompetitionTeam[] } => {
     const roundWinners: CompetitionTeam[] = [];
     const roundLosers: CompetitionTeam[] = [];
     for (const [a, b] of pairBracket(teams)) {
       const outcome = simulateKnockout(rng, a, b);
-      recordUserGoals(a, b, outcome.goalsA, outcome.goalsB);
-      recordUserGoals(b, a, outcome.goalsB, outcome.goalsA);
+      recordUserGoals(
+        a,
+        b,
+        outcome.goalsA,
+        outcome.goalsB,
+        round,
+        outcome.wentToExtraTime,
+        outcome.wentToPenalties,
+        outcome.winner === "A",
+      );
+      recordUserGoals(
+        b,
+        a,
+        outcome.goalsB,
+        outcome.goalsA,
+        round,
+        outcome.wentToExtraTime,
+        outcome.wentToPenalties,
+        outcome.winner === "B",
+      );
       const winner = outcome.winner === "A" ? a : b;
       const loser = outcome.winner === "A" ? b : a;
       roundWinners.push(winner);
@@ -256,28 +304,28 @@ export function simulateWorldCupOnce(rng: RNG, groups: Group[], userXi: XIEntry[
     return { winners: roundWinners, losers: roundLosers };
   };
 
-  const r32 = playKnockoutRound(seeded);
+  const r32 = playKnockoutRound(seeded, "r32");
   if (!r32.winners.some((t) => t.isUser)) return result;
   result.reachedR16 = true;
 
-  const r16 = playKnockoutRound(r32.winners);
+  const r16 = playKnockoutRound(r32.winners, "r16");
   if (!r16.winners.some((t) => t.isUser)) return result;
   result.reachedQF = true;
 
-  const qf = playKnockoutRound(r16.winners);
+  const qf = playKnockoutRound(r16.winners, "qf");
   if (!qf.winners.some((t) => t.isUser)) return result;
   result.reachedSF = true;
 
-  const sf = playKnockoutRound(qf.winners);
+  const sf = playKnockoutRound(qf.winners, "sf");
   if (sf.winners.some((t) => t.isUser)) {
     result.reachedFinal = true;
-    const final = playKnockoutRound(sf.winners);
+    const final = playKnockoutRound(sf.winners, "final");
     if (final.winners.some((t) => t.isUser)) result.champion = true;
     return result;
   }
 
   if (sf.losers.some((t) => t.isUser)) {
-    const thirdPlaceMatch = playKnockoutRound(sf.losers);
+    const thirdPlaceMatch = playKnockoutRound(sf.losers, "thirdPlace");
     if (thirdPlaceMatch.winners.some((t) => t.isUser)) result.thirdPlace = true;
   }
 

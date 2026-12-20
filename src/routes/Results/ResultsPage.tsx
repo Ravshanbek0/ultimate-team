@@ -6,10 +6,18 @@ import { getPlayer, isDraftComplete, useDraftStore } from "../../stores/draftSto
 import { useBudgetStore } from "../../stores/budgetStore";
 import type { XIEntry } from "../../engine/strength";
 import type { WorldCupMonteCarloResult } from "../../engine/montecarlo";
+import type { UserMatchLog } from "../../engine/worldcup";
 import type { SimWorkerMessage, SimWorkerRequest } from "../../workers/sim.worker";
 import styles from "./ResultsPage.module.css";
 
 type Mode = "draft" | "budget";
+
+function matchOutcome(match: UserMatchLog): "win" | "loss" | "draw" {
+  if (match.wentToPenalties) return match.wonShootout ? "win" : "loss";
+  if (match.goalsFor > match.goalsAgainst) return "win";
+  if (match.goalsFor < match.goalsAgainst) return "loss";
+  return "draw";
+}
 
 interface Progress {
   done: number;
@@ -116,6 +124,40 @@ export function ResultsPage() {
         </section>
       ) : (
         <>
+          <section className={styles.matchLog}>
+            <h2 className={styles.matchLogTitle}>{t("results.matchLog.title")}</h2>
+            <ul className={styles.matchLogList}>
+              {result.sampleMatches.map((match, index) => {
+                const outcome = matchOutcome(match);
+                const note = match.wentToPenalties
+                  ? t("results.matchLog.penalties")
+                  : match.wentToExtraTime
+                    ? t("results.matchLog.extraTime")
+                    : null;
+                return (
+                  <li key={index} className={styles.matchRow}>
+                    <span className={styles.matchRound}>{t(`results.matchLog.round.${match.round}`)}</span>
+                    <span className={styles.matchOpponent}>{match.opponentName}</span>
+                    <span className={`${styles.matchScore} ${styles[`matchScore_${outcome}`]}`}>
+                      {match.goalsFor}:{match.goalsAgainst}
+                      {note && <span className={styles.matchNote}> {note}</span>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            {result.sampleMatches.length > 0 && (
+              <p className={styles.matchLogEnd}>
+                {(() => {
+                  const last = result.sampleMatches[result.sampleMatches.length - 1];
+                  return last.round === "final" && matchOutcome(last) === "win"
+                    ? t("results.matchLog.championEnd")
+                    : t("results.matchLog.eliminatedAfter");
+                })()}
+              </p>
+            )}
+          </section>
+
           <section className={styles.stageGrid}>
             <StatRow label={t("results.champion")} value={percent(result.stageProbabilities.champion)} highlight />
             <StatRow label={t("results.final")} value={percent(result.stageProbabilities.final)} />

@@ -4,6 +4,7 @@ import type { XIEntry, TeamStrength } from "./strength";
 import { computeTeamStrength } from "./strength";
 import {
   type Group,
+  type UserMatchLog,
   buildCompetitionTeams,
   buildFixedGroups,
   pickRandomReplacedSquadId,
@@ -46,6 +47,8 @@ export interface WorldCupMonteCarloResult {
   avgGoalsFor: number;
   avgGoalsAgainst: number;
   topScorers: TopScorer[];
+  /** One concrete, played-out tournament (same fixed group draw), shown as a sample story. */
+  sampleMatches: UserMatchLog[];
 }
 
 export function runWorldCupMonteCarlo(input: WorldCupMonteCarloInput): WorldCupMonteCarloResult {
@@ -79,11 +82,12 @@ export function runWorldCupMonteCarlo(input: WorldCupMonteCarloInput): WorldCupM
   let goalsFor = 0;
   let goalsAgainst = 0;
   const scorerTotals = new Map<string, number>();
+  const sampleMatches: UserMatchLog[] = [];
 
   const progressStep = Math.max(1, Math.floor(runs / 10));
 
   for (let i = 0; i < runs; i++) {
-    const run = simulateWorldCupOnce(rng, groups, input.xi);
+    const run = simulateWorldCupOnce(rng, groups, input.xi, i === 0 ? (log) => sampleMatches.push(log) : undefined);
     if (run.reachedR32) r32++;
     if (run.reachedR16) r16++;
     if (run.reachedQF) qf++;
@@ -122,5 +126,6 @@ export function runWorldCupMonteCarlo(input: WorldCupMonteCarloInput): WorldCupM
     avgGoalsFor: goalsFor / runs,
     avgGoalsAgainst: goalsAgainst / runs,
     topScorers,
+    sampleMatches,
   };
 }
