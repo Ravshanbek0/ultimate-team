@@ -8,6 +8,9 @@
         "status": {
           ".write": "auth != null && newData.parent().child('players').child(auth.uid).exists()"
         },
+        "forfeitedBy": {
+          ".write": "auth != null && newData.parent().child('players').child(auth.uid).exists()"
+        },
         "players": {
           "$uid": {
             ".write": "auth != null && auth.uid === $uid"
@@ -15,7 +18,7 @@
         },
         "auctionEvents": {
           "$eventId": {
-            ".write": "auth != null && !data.exists() && newData.parent().parent().child('players').child(auth.uid).exists() && (newData.child('type').val() === 'tick' || newData.child('uid').val() === auth.uid)"
+            ".write": "auth != null && !data.exists() && newData.parent().parent().child('players').child(auth.uid).exists() && (newData.child('type').val() === 'tick' ? true : (newData.child('uid').val() === auth.uid && newData.child('side').val() === (newData.parent().parent().child('hostUid').val() === auth.uid ? 'A' : 'B')))"
           }
         }
       }

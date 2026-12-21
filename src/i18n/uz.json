@@ -100,6 +100,8 @@
   "battle.auctionComplete": "Auksion tugadi!",
   "battle.revealMatch": "O'yinni simulyatsiya qilish",
   "battle.hashMismatch": "O'yinchilar natijasi mos kelmadi — bu o'yin bekor qilindi.",
+  "battle.wonByForfeit": "Raqibingiz aloqani uzdi — siz texnik hisobda g'alaba qozondingiz!",
+  "battle.youForfeited": "Siz uzoq vaqt aloqadan chiqib ketdingiz — texnik hisobda mag'lub bo'ldingiz.",
   "battle.error.AUCTION_COMPLETE": "Auksion allaqachon tugagan.",
   "battle.error.NO_ACTIVE_LOT": "Hozir faol lot yo'q.",
   "battle.error.ALREADY_HIGHEST_BIDDER": "Siz allaqachon eng yuqori taklif beruvchisiz.",

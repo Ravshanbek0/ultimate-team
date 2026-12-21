@@ -33,6 +33,8 @@ export interface RoomPlayer {
   team: Record<string, string | null>;
   ready: boolean;
   online: boolean;
+  /** When `online` last flipped to false, via `onDisconnect`; a number once resolved. Null while online. */
+  offlineSince?: number | object | null;
   resultHash?: string;
 }
 
@@ -47,6 +49,8 @@ export interface Room {
   /** A number once the server resolves it; briefly a serverTimestamp() placeholder object right after creation. */
   createdAt: number | object;
   players: Record<string, RoomPlayer>;
+  /** Set alongside `status: "abandoned"`: the uid whose 30s+ disconnect ended the room (section 6). */
+  forfeitedBy?: string;
 }
 
 export interface RoomWithId extends Room {
@@ -135,10 +139,18 @@ export async function joinRoomByCode(
   if (!foundId || !foundRoom) return { error: "NOT_FOUND" };
 
   const room: Room = foundRoom;
-  if (room.status !== "waiting") return { error: "ALREADY_STARTED" };
   const existingPlayers = Object.keys(room.players ?? {});
+
+  // A returning participant (e.g. after a page refresh mid-auction) can always rejoin the room
+  // they already belong to, regardless of its current status -- this check must come before the
+  // "waiting" / "full" checks below, which exist only to gate a NEW player joining in.
+  if (existingPlayers.includes(uid)) {
+    setupPresence(foundId, uid);
+    return { roomId: foundId };
+  }
+
+  if (room.status !== "waiting") return { error: "ALREADY_STARTED" };
   if (existingPlayers.length >= 2) return { error: "FULL" };
-  if (existingPlayers.includes(uid)) return { roomId: foundId };
 
   const hostFormation = room.players[room.hostUid].formation;
   await update(ref(db, `rooms/${foundId}`), {
@@ -151,10 +163,11 @@ export async function joinRoomByCode(
 
 function setupPresence(roomId: string, uid: string): void {
   const db = getFirebaseDb();
-  const onlineRef = ref(db, `rooms/${roomId}/players/${uid}/online`);
-  // If a player is offline > 30s during building/playing, the UI treats the other as the winner by forfeit.
-  onDisconnect(onlineRef).set(false);
-  void set(onlineRef, true);
+  const playerRef = ref(db, `rooms/${roomId}/players/${uid}`);
+  // If a player is offline > 30s during building/playing, the other wins by forfeit (section 6);
+  // battleStore watches `online` + `offlineSince` together to time that 30s window.
+  onDisconnect(playerRef).update({ online: false, offlineSince: serverTimestamp() });
+  void update(playerRef, { online: true, offlineSince: null });
 }
 
 export function subscribeToRoom(roomId: string, callback: (room: RoomWithId | null) => void): Unsubscribe {
@@ -196,6 +209,12 @@ export async function writeFinalTeam(roomId: string, uid: string, team: Record<s
 export async function setRoomStatus(roomId: string, status: RoomStatus): Promise<void> {
   const db = getFirebaseDb();
   await update(ref(db, `rooms/${roomId}`), { status });
+}
+
+/** Called by the still-connected player once the other has been offline for the section-6 30s forfeit window. */
+export async function forfeitRoom(roomId: string, forfeitedByUid: string): Promise<void> {
+  const db = getFirebaseDb();
+  await update(ref(db, `rooms/${roomId}`), { status: "abandoned", forfeitedBy: forfeitedByUid });
 }
 
 /** Section 6's client-side result-integrity check: both clients write their own computed match-result hash. */

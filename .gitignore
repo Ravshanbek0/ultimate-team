@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Portable JDK, downloaded locally only to run the Firebase Local Emulator Suite for rules tests
+.tools/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

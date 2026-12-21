@@ -35,6 +35,7 @@ export function BattlePage() {
   const bid = useBattleStore((s) => s.bid);
   const pass = useBattleStore((s) => s.pass);
   const tickIfExpired = useBattleStore((s) => s.tickIfExpired);
+  const checkForfeit = useBattleStore((s) => s.checkForfeit);
   const revealMatch = useBattleStore((s) => s.revealMatch);
   const leaveRoom = useBattleStore((s) => s.leaveRoom);
 
@@ -47,10 +48,11 @@ export function BattlePage() {
   useEffect(() => {
     const interval = setInterval(() => {
       tickIfExpired();
+      checkForfeit();
       forceTick();
     }, 1000);
     return () => clearInterval(interval);
-  }, [tickIfExpired]);
+  }, [tickIfExpired, checkForfeit]);
 
   const otherSide: AuctionSide = mySide === "A" ? "B" : "A";
   const lot = auctionState?.currentLot ?? null;
@@ -92,17 +94,29 @@ export function BattlePage() {
     bid(selectedSlotId, bidAmount);
   };
 
+  const leaveToHome = () => {
+    leaveRoom();
+    navigate("/");
+  };
+
+  if (room.status === "abandoned") {
+    const iForfeited = room.forfeitedBy === myUid;
+    return (
+      <main className={styles.battle}>
+        <section className={styles.result}>
+          <h2 className={styles.resultTitle}>{t(iForfeited ? "battle.youForfeited" : "battle.wonByForfeit")}</h2>
+          <Button variant="primary" onClick={leaveToHome}>
+            {t("common.back")}
+          </Button>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className={styles.battle}>
       <header className={styles.header}>
-        <button
-          type="button"
-          className={styles.back}
-          onClick={() => {
-            leaveRoom();
-            navigate("/");
-          }}
-        >
+        <button type="button" className={styles.back} onClick={leaveToHome}>
           {t("battle.leave")}
         </button>
         <h1 className={styles.title}>{t("lobby.title")}</h1>

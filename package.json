@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
+    "test:rules": "firebase emulators:exec --only database \"vitest run --config tests/rules/vitest.config.ts\"",
     "validate-data": "tsx scripts/validate-data.ts",
     "verify-draft-tiers": "tsx scripts/verify-draft-tiers.ts",
     "preview": "vite preview"
@@ -21,10 +22,12 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "firebase-tools": "^16.0.1",
     "oxlint": "^1.97.0",
     "tsx": "^4.23.16",
     "typescript": "~7.0.2",

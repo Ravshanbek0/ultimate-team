@@ -19,6 +19,7 @@ import { mulberry32, hashSeed } from "../engine/rng";
 import { ensureSignedIn } from "../firebase/auth";
 import {
   createRoom,
+  forfeitRoom,
   joinRoomByCode,
   sideForUid,
   setRoomStatus,
@@ -36,8 +37,19 @@ import {
 const PLAYERS = playersData as Player[];
 const PLAYERS_BY_ID = new Map(PLAYERS.map((p) => [p.id, p]));
 
-/** Only a client's own locally-replayed state is authoritative for it; see engine/auction.ts's `replayAuctionEvents`. */
-function deriveAuctionState(room: Room, events: RoomAuctionEvent[]): AuctionState | null {
+/** Section 6: "If a player is offline > 30s during building/playing, the other player wins by forfeit." */
+const FORFEIT_TIMEOUT_MS = 30_000;
+
+/**
+ * Only a client's own locally-replayed state is authoritative for it; see engine/auction.ts's
+ * `replayAuctionEvents`. `side` is never trusted from the stored event -- it's re-derived here
+ * from `uid` + room membership on every replay, so a forged event (e.g. a dishonest "B" writing
+ * `{uid: theirOwnUid, side: "A"}` to bid away the host's budget or fill the host's slots) is
+ * corrected back to the writer's true side rather than applied as an attack on the other side.
+ * The database rules add the same check at write time (defense in depth); this is the check that
+ * actually matters, since every client, including the cheater's own, runs this same replay.
+ */
+export function deriveAuctionState(room: Room, events: RoomAuctionEvent[]): AuctionState | null {
   if (typeof room.createdAt !== "number") return null; // createdAt not yet resolved from serverTimestamp()
 
   const hostFormation = room.players[room.hostUid]?.formation;
@@ -46,9 +58,13 @@ function deriveAuctionState(room: Room, events: RoomAuctionEvent[]): AuctionStat
   const rng = mulberry32(room.seed);
   const initial = createAuction(rng, PLAYERS, PLAYERS_BY_ID, hostFormation, room.budgetM, room.createdAt);
 
-  const resolvedEvents: AuctionEvent[] = events
-    .filter((e): e is RoomAuctionEvent & { at: number } => typeof e.at === "number")
-    .map((e) => ({ uid: e.uid, side: e.side, type: e.type, slotId: e.slotId, amount: e.amount, at: e.at }));
+  const resolvedEvents: AuctionEvent[] = [];
+  for (const e of events) {
+    if (typeof e.at !== "number") continue; // serverTimestamp() placeholder not yet resolved
+    const side = sideForUid(room, e.uid);
+    if (!side) continue; // event from a uid that isn't (or isn't yet) a participant of this room
+    resolvedEvents.push({ uid: e.uid, side, type: e.type, slotId: e.slotId, amount: e.amount, at: e.at });
+  }
 
   return replayAuctionEvents(initial, PLAYERS_BY_ID, resolvedEvents);
 }
@@ -88,6 +104,7 @@ interface BattleState {
   bid: (slotId: string, amount: number) => void;
   pass: () => void;
   tickIfExpired: () => void;
+  checkForfeit: () => void;
   revealMatch: () => void;
 }
 
@@ -196,6 +213,21 @@ export const useBattleStore = create<BattleState>((set, get) => ({
     void submitAuctionEvent(roomId, { uid, side: mySide, type: "tick" });
   },
 
+  checkForfeit: () => {
+    const { room, uid, roomId } = get();
+    if (!room || !uid || !roomId) return;
+    if (room.status !== "building" && room.status !== "playing") return;
+
+    const opponentUid = Object.keys(room.players ?? {}).find((id) => id !== uid);
+    if (!opponentUid) return;
+    const opponent = room.players[opponentUid];
+    if (!opponent || opponent.online) return;
+    if (typeof opponent.offlineSince !== "number") return; // still an unresolved serverTimestamp() placeholder
+    if (Date.now() - opponent.offlineSince < FORFEIT_TIMEOUT_MS) return;
+
+    void forfeitRoom(roomId, opponentUid);
+  },
+
   revealMatch: () => {
     const { room, finalState, uid } = get();
     if (!room || !finalState || !uid) return;
@@ -236,7 +268,7 @@ function recomputeAndApply(
   const auctionState = deriveAuctionState(room, latestEvents);
   set({ room, mySide, auctionState });
 
-  if (auctionState && auctionState.status === "complete") {
+  if (auctionState && auctionState.status === "complete" && room.status !== "abandoned") {
     const finalState = autoFillRemaining(auctionState, PLAYERS);
     set({ finalState });
 
