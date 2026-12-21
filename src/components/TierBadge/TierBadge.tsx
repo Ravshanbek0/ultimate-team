@@ -4,9 +4,23 @@ import styles from "./TierBadge.module.css";
 
 interface TierBadgeProps {
   tier: Tier;
+  /**
+   * A value unique per spin (e.g. SlotReel's own `spinToken`), re-keying the badge so its
+   * one-shot ELITE glow burst replays even across two back-to-back ELITE spins. Pass this only
+   * for a spin/pack reveal, never for a plain list badge (which should never burst repeatedly).
+   */
+  spinToken?: string | number;
 }
 
-export function TierBadge({ tier }: TierBadgeProps) {
+export function TierBadge({ tier, spinToken }: TierBadgeProps) {
   const t = useT();
-  return <span className={`${styles.badge} ${styles[tier.toLowerCase()]}`}>{t(`draft.tier.${tier.toLowerCase()}`)}</span>;
+  const eliteBurst = spinToken !== undefined && tier === "ELITE";
+  return (
+    <span
+      key={spinToken}
+      className={`${styles.badge} ${styles[tier.toLowerCase()]} ${eliteBurst ? styles.eliteBurst : ""}`}
+    >
+      {t(`draft.tier.${tier.toLowerCase()}`)}
+    </span>
+  );
 }

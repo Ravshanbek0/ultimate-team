@@ -16,6 +16,32 @@
   border: 1px solid var(--color-elite);
 }
 
+/* A one-shot glow burst for an ELITE spin/pack reveal (see TierBadge.tsx's `spinToken` prop). */
+.eliteBurst {
+  animation: elite-burst 0.9s ease-out;
+}
+
+@keyframes elite-burst {
+  0% {
+    transform: scale(0.85);
+    box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.7), 0 0 0 0 rgba(230, 184, 74, 0.5);
+  }
+  40% {
+    transform: scale(1.12);
+    box-shadow: 0 0 16px 6px rgba(168, 85, 247, 0.55), 0 0 24px 10px rgba(230, 184, 74, 0.35);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(168, 85, 247, 0), 0 0 0 0 rgba(230, 184, 74, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eliteBurst {
+    animation: none;
+  }
+}
+
 .gold {
   background: rgba(230, 184, 74, 0.18);
   color: var(--color-gold-strong);

@@ -23,11 +23,12 @@ export function PlayerCard({
 }: PlayerCardProps) {
   const t = useT();
   const natural = targetPosition ? player.positions.includes(targetPosition) : true;
+  const tier = playerTier(player.rating);
 
   return (
     <button
       type="button"
-      className={`${styles.card} ${selected ? styles.selected : ""} ${disabled ? styles.disabled : ""}`}
+      className={`${styles.card} ${styles[`tier${tier.charAt(0)}${tier.slice(1).toLowerCase()}`]} ${selected ? styles.selected : ""} ${disabled ? styles.disabled : ""}`}
       onClick={() => onSelect?.(player.id)}
       disabled={disabled}
       aria-pressed={selected}
@@ -43,7 +44,7 @@ export function PlayerCard({
         </span>
       </span>
       <span className={styles.ratingGroup}>
-        <TierBadge tier={playerTier(player.rating)} />
+        <TierBadge tier={tier} />
         <span className={styles.rating}>{player.rating}</span>
         {priceLabel && <span className={styles.price}>{priceLabel}</span>}
       </span>

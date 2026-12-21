@@ -1,14 +1,19 @@
 :root {
   /* Stadium dark theme */
-  --color-bg: #0a1628;
-  --color-bg-elevated: #10213a;
-  --color-surface: #16294a;
-  --color-surface-hover: #1c325a;
+  --color-bg: #090e18;
+  --color-bg-elevated: #0f1c30;
+  --color-surface: #142540;
+  --color-surface-hover: #1b2f50;
   --color-border: #28406b;
 
   --color-pitch: #0f5c34;
   --color-pitch-line: rgba(255, 255, 255, 0.55);
   --color-pitch-dark: #0b4a2a;
+
+  /* Primary brand/action accent -- kept distinct from the tier colors below so a button or
+     focus ring is never mistaken for a GOLD-tier badge. */
+  --color-accent: #1db954;
+  --color-accent-strong: #2eda6c;
 
   --color-elite: #a855f7;
   --color-elite-strong: #d8b4fe;
@@ -64,4 +69,9 @@ h4 {
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 2px;
 }

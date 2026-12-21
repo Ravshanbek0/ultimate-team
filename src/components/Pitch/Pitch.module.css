@@ -92,6 +92,30 @@
   border: 2px solid #fff3d0;
 }
 
+.tierElite {
+  background: linear-gradient(135deg, var(--color-elite-strong), var(--color-gold-strong));
+  border-color: var(--color-elite-strong);
+  color: #1c0c2e;
+}
+
+.tierGold {
+  background: var(--color-gold-strong);
+  border-color: #fff3d0;
+  color: #1a1304;
+}
+
+.tierSilver {
+  background: var(--color-silver-strong);
+  border-color: #fff;
+  color: #1a2433;
+}
+
+.tierBronze {
+  background: var(--color-bronze-strong);
+  border-color: #ffd9b3;
+  color: #2a1305;
+}
+
 .slotName {
   font-size: 0.6rem;
   font-weight: 600;
@@ -104,18 +128,18 @@
 }
 
 .eligible .shirtEmpty {
-  background: rgba(230, 184, 74, 0.35);
-  border-color: var(--color-gold);
+  background: rgba(29, 185, 84, 0.35);
+  border-color: var(--color-accent);
   animation: pulse 1.4s ease-in-out infinite;
 }
 
 @keyframes pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(230, 184, 74, 0.5);
+    box-shadow: 0 0 0 0 rgba(29, 185, 84, 0.5);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(230, 184, 74, 0);
+    box-shadow: 0 0 0 6px rgba(29, 185, 84, 0);
   }
 }
 

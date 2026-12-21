@@ -91,7 +91,7 @@ export function DraftPage() {
 
           {currentSpin && (
             <div className={styles.spinTierRow}>
-              <TierBadge tier={currentSpin.tier} />
+              <TierBadge tier={currentSpin.tier} spinToken={`${currentSpin.squad.id}-${currentSpin.slot.id}-tier`} />
             </div>
           )}
 

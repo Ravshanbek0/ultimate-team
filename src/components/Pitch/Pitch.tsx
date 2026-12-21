@@ -1,5 +1,6 @@
 import type { FormationName, FormationSlot } from "../../engine/formations";
 import type { Player } from "../../engine/types";
+import { playerTier } from "../../engine/draftTiers";
 import { useT } from "../../i18n";
 import { SLOT_COORDINATES } from "./coordinates";
 import styles from "./Pitch.module.css";
@@ -11,6 +12,10 @@ interface PitchProps {
   getPlayer: (playerId: string) => Player | undefined;
   highlightSlotId?: string | null;
   onSlotClick?: (slotId: string) => void;
+}
+
+function capitalize(tier: string): string {
+  return tier.charAt(0) + tier.slice(1).toLowerCase();
 }
 
 export function Pitch({ formation, slots, assignments, getPlayer, highlightSlotId = null, onSlotClick }: PitchProps) {
@@ -43,7 +48,9 @@ export function Pitch({ formation, slots, assignments, getPlayer, highlightSlotI
           >
             {player ? (
               <>
-                <span className={styles.shirtFilled}>{player.rating}</span>
+                <span className={`${styles.shirtFilled} ${styles[`tier${capitalize(playerTier(player.rating))}`]}`}>
+                  {player.rating}
+                </span>
                 <span className={styles.slotName}>{player.name.split(" ").pop()}</span>
               </>
             ) : (

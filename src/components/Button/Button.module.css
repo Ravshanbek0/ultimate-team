@@ -24,12 +24,13 @@
 }
 
 .primary {
-  background: linear-gradient(180deg, var(--color-gold-strong), var(--color-gold));
-  color: #1a1304;
+  background: linear-gradient(180deg, var(--color-accent-strong), var(--color-accent));
+  color: #04170b;
 }
 
 .primary:not(:disabled):hover {
   filter: brightness(1.08);
+  transform: translateY(-1px);
 }
 
 .secondary {

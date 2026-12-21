@@ -143,7 +143,7 @@ export function BattlePage() {
         <section className={styles.lotCard}>
           <div className={styles.lotHeader}>
             <span className={styles.lotName}>{lotPlayer.name}</span>
-            <TierBadge tier={playerTier(lotPlayer.rating)} />
+            <TierBadge tier={playerTier(lotPlayer.rating)} spinToken={lot.playerId} />
           </div>
           <div className={styles.lotMeta}>
             <span>{t("battle.rating")}: {lotPlayer.rating}</span>
