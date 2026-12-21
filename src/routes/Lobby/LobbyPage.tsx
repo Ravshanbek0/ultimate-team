@@ -61,9 +61,11 @@ export function LobbyPage() {
     } catch {
       setFirebaseError(true);
     }
-    return () => {
-      leaveRoom();
-    };
+    // No leaveRoom() cleanup here: navigating from here to /battle (after a
+    // successful host/join) unmounts this page too, and leaving the room at
+    // that point would immediately kick both players back to the lobby. The
+    // room is left explicitly instead, from the back button below and from
+    // BattlePage's own "leave" button.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -125,7 +127,14 @@ export function LobbyPage() {
   return (
     <main className={styles.lobby}>
       <header className={styles.header}>
-        <button type="button" className={styles.back} onClick={() => navigate("/")}>
+        <button
+          type="button"
+          className={styles.back}
+          onClick={() => {
+            leaveRoom();
+            navigate("/");
+          }}
+        >
           {t("common.back")}
         </button>
         <h1 className={styles.title}>{t("lobby.title")}</h1>

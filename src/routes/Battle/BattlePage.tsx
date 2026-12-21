@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useT } from "../../i18n";
 import { Button } from "../../components/Button/Button";
@@ -40,9 +40,13 @@ export function BattlePage() {
   const leaveRoom = useBattleStore((s) => s.leaveRoom);
 
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
+  const leavingRef = useRef(false);
 
   useEffect(() => {
-    if (!room) navigate("/lobby");
+    // Skip this once the user has deliberately left (leaveToHome below): leaveRoom() nulls
+    // `room`, and without this guard that would race with the navigate("/") already under
+    // way and send the user back to /lobby instead of home.
+    if (!room && !leavingRef.current) navigate("/lobby");
   }, [room, navigate]);
 
   useEffect(() => {
@@ -95,6 +99,7 @@ export function BattlePage() {
   };
 
   const leaveToHome = () => {
+    leavingRef.current = true;
     leaveRoom();
     navigate("/");
   };
