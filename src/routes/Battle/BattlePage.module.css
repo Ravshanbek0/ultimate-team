@@ -1,0 +1,182 @@
+.battle {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  gap: var(--space-4);
+}
+
+.header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.back {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  color: var(--color-text-dim);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.title {
+  font-size: 1rem;
+}
+
+.status {
+  color: var(--color-text-dim);
+  text-align: center;
+}
+
+.error {
+  color: var(--color-danger);
+  text-align: center;
+}
+
+.scoreboard {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.sideName {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.sideBudget {
+  color: var(--color-gold-strong);
+  font-size: 0.85rem;
+}
+
+.vs {
+  color: var(--color-text-muted);
+  font-family: var(--font-heading);
+  padding: 0 var(--space-2);
+}
+
+.lotCard {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+}
+
+.lotHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.lotName {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+}
+
+.lotMeta {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-text-dim);
+  font-size: 0.85rem;
+}
+
+.lotBid {
+  color: var(--color-text);
+}
+
+.timer {
+  color: var(--color-blue-strong);
+  font-weight: 600;
+}
+
+.slotPicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.slotChip {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-dim);
+}
+
+.slotChipActive {
+  color: var(--color-bg);
+  background: var(--color-gold);
+  border-color: var(--color-gold);
+}
+
+.bidRow {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.bidInput {
+  flex: 1;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.result {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.resultTitle {
+  font-size: 1.1rem;
+}
+
+.pitchLabel {
+  align-self: flex-start;
+  font-size: 0.85rem;
+  color: var(--color-text-dim);
+}
+
+.finalScore {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.scoreLine {
+  font-family: var(--font-heading);
+  font-size: 2.5rem;
+  color: var(--color-gold-strong);
+}

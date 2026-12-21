@@ -250,6 +250,50 @@ function resolveLot(state: AuctionState, playersById: Map<string, Player>, now: 
 }
 
 /**
+ * One bid/pass/tick action in a room's append-only auction event log (Firebase-shaped: plain
+ * JSON, a real `uid` plus the `side` it resolves to, and a server-resolved `at` timestamp so
+ * replay is identical on every client). Produced by `src/firebase/rooms.ts`, consumed here --
+ * this module still never imports Firebase itself.
+ */
+export interface AuctionEvent {
+  uid: string;
+  side: AuctionSide;
+  type: "bid" | "pass" | "tick";
+  slotId?: string;
+  amount?: number;
+  at: number;
+}
+
+/**
+ * Replays an ordered event log over `initial` and returns the resulting state. Since there is no
+ * server authority (no Cloud Functions, per section 2), both clients independently replay the
+ * same event log through this pure reducer and are guaranteed to land on identical state -- the
+ * same client-side-integrity approach section 6 already uses for match results. An event that is
+ * no longer valid by the time it is replayed (e.g. two clients raced to bid and one lost) is
+ * silently ignored rather than thrown, since the log itself is append-only and can't be edited
+ * after the fact.
+ */
+export function replayAuctionEvents(
+  initial: AuctionState,
+  playersById: Map<string, Player>,
+  events: AuctionEvent[],
+): AuctionState {
+  let state = initial;
+  for (const event of events) {
+    if (event.type === "bid" && event.slotId !== undefined && event.amount !== undefined) {
+      const result = placeBid(state, playersById, event.side, event.slotId, event.amount, event.at);
+      if (result.ok) state = result.state;
+    } else if (event.type === "pass") {
+      const result = passLot(state, playersById, event.side, event.at);
+      if (result.ok) state = result.state;
+    } else if (event.type === "tick") {
+      state = tick(state, playersById, event.at);
+    }
+  }
+  return state;
+}
+
+/**
  * Greedily fills every side's remaining open slots with the cheapest eligible, unclaimed,
  * still-affordable player from `pool`, so both XIs end up complete for the match simulation.
  * Call once `state.status` is "complete". A slot is left `null` only if no eligible, affordable,

@@ -8,7 +8,9 @@ import {
   createAuction,
   passLot,
   placeBid,
+  replayAuctionEvents,
   tick,
+  type AuctionEvent,
   type AuctionSideState,
   type AuctionState,
 } from "./auction";
@@ -260,6 +262,61 @@ describe("lot skipping", () => {
     if (!afterB.ok) throw new Error("expected pass to succeed");
     expect(afterB.state.currentLot!.playerId).toBe("next-cb");
     expect(afterB.state.lotQueue).toEqual([]);
+  });
+});
+
+describe("replayAuctionEvents", () => {
+  it("reaches the same final state as applying the actions directly", () => {
+    const striker = makePlayer("striker", 80, ["ST"]);
+    const byId = new Map([["striker", striker]]);
+    const initial = makeState({
+      lotQueue: [],
+      currentLot: { playerId: "striker", basePrice: 10, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: [], deadlineMs: 20_000 },
+    });
+
+    const events: AuctionEvent[] = [
+      { uid: "uid-a", side: "A", type: "bid", slotId: "ST", amount: 10, at: 0 },
+      { uid: "uid-b", side: "B", type: "bid", slotId: "ST", amount: 11, at: 1000 },
+      { uid: "uid-a", side: "A", type: "pass", at: 2000 },
+    ];
+    const replayed = replayAuctionEvents(initial, byId, events);
+    expect(replayed.sides.B.assignments.ST).toBe("striker");
+    expect(replayed.sides.B.budgetRemaining).toBe(489);
+  });
+
+  it("silently ignores an event that is no longer valid when replayed (a lost race)", () => {
+    const striker = makePlayer("striker", 80, ["ST"]);
+    const byId = new Map([["striker", striker]]);
+    const initial = makeState({
+      lotQueue: [],
+      currentLot: { playerId: "striker", basePrice: 10, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: [], deadlineMs: 20_000 },
+    });
+
+    // Both sides raced to place the opening bid; "A"'s event sorts first in the log, so "B"'s
+    // identical bid is now below the minimum and must be a no-op, not a crash.
+    const events: AuctionEvent[] = [
+      { uid: "uid-a", side: "A", type: "bid", slotId: "ST", amount: 10, at: 0 },
+      { uid: "uid-b", side: "B", type: "bid", slotId: "ST", amount: 10, at: 0 },
+    ];
+    const replayed = replayAuctionEvents(initial, byId, events);
+    expect(replayed.currentLot!.highestBidder).toBe("A");
+    expect(replayed.currentLot!.highestBid).toBe(10);
+  });
+
+  it("resolves an expired lot via a replayed tick event", () => {
+    const striker = makePlayer("striker", 80, ["ST"]);
+    const byId = new Map([["striker", striker]]);
+    const initial = makeState({
+      lotQueue: [],
+      currentLot: { playerId: "striker", basePrice: 10, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: [], deadlineMs: 20_000 },
+    });
+    const events: AuctionEvent[] = [
+      { uid: "uid-a", side: "A", type: "bid", slotId: "ST", amount: 10, at: 0 },
+      { uid: "uid-a", side: "A", type: "tick", at: 20_000 },
+    ];
+    const replayed = replayAuctionEvents(initial, byId, events);
+    expect(replayed.sides.A.assignments.ST).toBe("striker");
+    expect(replayed.status).toBe("complete");
   });
 });
 

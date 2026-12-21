@@ -1,0 +1,93 @@
+.lobby {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+  gap: var(--space-4);
+}
+
+.header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.back {
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  padding: 0 var(--space-3);
+  color: var(--color-text-dim);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.title {
+  font-size: 1.1rem;
+  color: var(--color-text);
+}
+
+.status {
+  color: var(--color-text-dim);
+  text-align: center;
+}
+
+.error {
+  color: var(--color-danger);
+  text-align: center;
+}
+
+.menu {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.nameInput,
+.codeInput {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.codeInput {
+  flex: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  text-align: center;
+}
+
+.joinRow {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.waiting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.codeHint {
+  color: var(--color-text-dim);
+}
+
+.codeDisplay {
+  font-family: var(--font-heading);
+  font-size: 2.5rem;
+  letter-spacing: 0.2em;
+  color: var(--color-gold-strong);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-5);
+}

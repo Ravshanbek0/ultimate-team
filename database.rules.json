@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "rooms": {
+      ".read": "auth != null",
+      ".indexOn": ["code"],
+      "$roomId": {
+        ".write": "auth != null && !data.exists() && newData.child('hostUid').val() === auth.uid",
+        "status": {
+          ".write": "auth != null && newData.parent().child('players').child(auth.uid).exists()"
+        },
+        "players": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        },
+        "auctionEvents": {
+          "$eventId": {
+            ".write": "auth != null && !data.exists() && newData.parent().parent().child('players').child(auth.uid).exists() && (newData.child('type').val() === 'tick' || newData.child('uid').val() === auth.uid)"
+          }
+        }
+      }
+    }
+  }
+}

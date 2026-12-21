@@ -71,6 +71,9 @@ export function HomePage() {
         <Button variant="secondary" className={styles.startButton} onClick={handleStartBudget}>
           {t("home.playBudget")}
         </Button>
+        <Button variant="ghost" className={styles.startButton} onClick={() => navigate("/lobby")}>
+          {t("home.playBattle")}
+        </Button>
       </div>
     </main>
   );
