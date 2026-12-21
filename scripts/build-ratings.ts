@@ -35,7 +35,7 @@ const POSITION_OVERRIDES_PATH = join(ROOT, "data", "club", "positionOverrides.js
 
 const API_BASE = "https://v3.football.api-sports.io";
 const DAILY_REQUEST_LIMIT = Number(process.env.API_FOOTBALL_DAILY_LIMIT ?? 100);
-const REQUEST_DELAY_MS = 350;
+const REQUEST_DELAY_MS = 1500;
 
 /** League id -> [display name, OVR coefficient added to the base rating]. */
 const LEAGUES: ReadonlyArray<{ id: number; name: string; coefficient: number }> = [
@@ -83,6 +83,7 @@ interface ApiPlayerEntry {
 interface ApiPlayersResponse {
   response: ApiPlayerEntry[];
   paging: { current: number; total: number };
+  errors?: Record<string, string> | unknown[];
 }
 
 interface Overrides {
@@ -117,13 +118,6 @@ interface OutputPlayer {
   minutes: number;
   goals: number;
   assists: number;
-}
-
-function currentSeasonStartYear(now: Date): number {
-  // European club seasons start around July/August; before that, the "current" season is
-  // still last year's (e.g. in April 2027 we're in the 2026/27 season, season param 2026).
-  const month = now.getUTCMonth() + 1; // 1-12
-  return month >= 7 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
 }
 
 function readJson<T>(path: string, fallback: T): T {
@@ -173,17 +167,55 @@ async function fetchPage(
   if (log.count >= DAILY_REQUEST_LIMIT) return null;
 
   const url = `${API_BASE}/players?league=${leagueId}&season=${season}&page=${page}`;
-  const res = await fetch(url, { headers: { "x-apisports-key": apiKey } });
-  log.count++;
-  saveRequestLog(log);
-  await sleep(REQUEST_DELAY_MS);
+  const MAX_RATE_LIMIT_RETRIES = 5;
+  for (let attempt = 0; attempt <= MAX_RATE_LIMIT_RETRIES; attempt++) {
+    const res = await fetch(url, { headers: { "x-apisports-key": apiKey } });
+    log.count++;
+    saveRequestLog(log);
 
-  if (!res.ok) {
-    throw new Error(`API-Football request failed (${res.status} ${res.statusText}) for ${url}`);
+    if (res.status === 429) {
+      if (attempt === MAX_RATE_LIMIT_RETRIES) {
+        throw new Error(`API-Football kept returning 429 (rate limited) for ${url} after ${attempt} retries`);
+      }
+      // Per-minute rate limit (separate from the daily request cap above), hit despite
+      // REQUEST_DELAY_MS between calls -- back off well past a minute and try again, rather
+      // than crashing the whole run over a transient limit.
+      const retryAfterHeader = res.headers.get("Retry-After");
+      const retryAfterMs = retryAfterHeader ? Number(retryAfterHeader) * 1000 : NaN;
+      const backoffMs = !Number.isNaN(retryAfterMs) ? retryAfterMs : 20_000 * (attempt + 1);
+      console.log(`Rate limited (429) on attempt ${attempt + 1}; waiting ${Math.round(backoffMs / 1000)}s before retrying ${url}`);
+      await sleep(backoffMs);
+      continue;
+    }
+
+    if (!res.ok) {
+      await sleep(REQUEST_DELAY_MS);
+      throw new Error(`API-Football request failed (${res.status} ${res.statusText}) for ${url}`);
+    }
+    const body = (await res.json()) as ApiPlayersResponse;
+
+    // API-Football sometimes reports a rate limit inside a 200 response body instead of an
+    // HTTP 429 (observed live: `{"errors":{"rateLimit":"Too many requests. Your rate limit is
+    // 10 requests per minute."}}`). This is transient, not a real "no data" result, so it must
+    // never be cached as one -- doing so once made every later run believe this page was
+    // permanently rate-limited. Treat it exactly like a 429: back off and retry.
+    const bodyErrors = body.errors;
+    const bodyErrorText = Array.isArray(bodyErrors) ? JSON.stringify(bodyErrors) : JSON.stringify(bodyErrors ?? {});
+    if (bodyErrorText.toLowerCase().includes("rate limit") || bodyErrorText.toLowerCase().includes("too many requests")) {
+      if (attempt === MAX_RATE_LIMIT_RETRIES) {
+        throw new Error(`API-Football kept reporting a rate limit in the response body for ${url} after ${attempt} retries`);
+      }
+      const backoffMs = 20_000 * (attempt + 1);
+      console.log(`Rate limited (in body) on attempt ${attempt + 1}; waiting ${Math.round(backoffMs / 1000)}s before retrying ${url}`);
+      await sleep(backoffMs);
+      continue;
+    }
+
+    await sleep(REQUEST_DELAY_MS);
+    writeFileSync(cached, JSON.stringify(body));
+    return body;
   }
-  const body = (await res.json()) as ApiPlayersResponse;
-  writeFileSync(cached, JSON.stringify(body));
-  return body;
+  throw new Error(`Unreachable: retry loop exited without returning for ${url}`);
 }
 
 function weightedAvgRating(stats: ApiStatistic[]): { avgRating: number | null; minutes: number } {
@@ -248,47 +280,68 @@ async function main(): Promise<void> {
   mkdirSync(CACHE_DIR, { recursive: true });
   mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
 
-  const season = currentSeasonStartYear(new Date());
+  // Discovered at runtime, not assumed ahead of time: this API-Football free plan (a) only
+  // grants `/players` access for seasons 2022-2024, not the actual current season, and (b) caps
+  // the `page` parameter at 3 regardless of season, so a single season+league call tops out at
+  // 60 players. Fetching every allowed season and merging by API player id (the same merge this
+  // script already does for a mid-season transfer) is the only way to grow the pool beyond that
+  // 60-per-league ceiling on this plan -- a paid plan would lift both restrictions.
+  const seasons = process.env.API_FOOTBALL_SEASON
+    ? [Number(process.env.API_FOOTBALL_SEASON)]
+    : [2022, 2023, 2024];
   const log = loadRequestLog();
 
   const overrides = readJson<Overrides>(OVERRIDES_PATH, {});
   const positionOverrides = readJson<PositionOverrides>(POSITION_OVERRIDES_PATH, {});
   const legends = readJson<Legend[]>(LEGENDS_PATH, []);
 
-  // Keyed by API player id: merges statistics across every league this run touches, so a
-  // mid-season transfer between two covered leagues is combined into one player, not duplicated.
+  // Keyed by API player id: merges statistics across every league AND season this run touches,
+  // so a mid-season transfer, or the same player appearing in more than one fetched season, is
+  // combined into one player, not duplicated.
   const playersById = new Map<number, { player: ApiPlayer; statistics: ApiStatistic[] }>();
   const perLeagueCount = new Map<string, number>();
   let budgetExhausted = false;
 
-  for (const league of LEAGUES) {
+  for (const season of seasons) {
     if (budgetExhausted) break;
-    perLeagueCount.set(league.name, 0);
+    for (const league of LEAGUES) {
+      if (budgetExhausted) break;
+      const leagueKey = `${league.name} (${season})`;
+      perLeagueCount.set(leagueKey, 0);
 
-    let page = 1;
-    let totalPages = 1;
-    while (page <= totalPages) {
-      const response = await fetchPage(apiKey, league.id, season, page, log);
-      if (response === null) {
-        console.log(
-          `Daily request budget (${DAILY_REQUEST_LIMIT}) reached while fetching "${league.name}" page ${page}. ` +
-            `Stopping cleanly -- cached pages are saved, re-run this script (tomorrow, or with a higher API_FOOTBALL_DAILY_LIMIT) to continue.`,
-        );
-        budgetExhausted = true;
-        break;
-      }
-      totalPages = response.paging.total;
-
-      for (const entry of response.response) {
-        const existing = playersById.get(entry.player.id);
-        if (existing) {
-          existing.statistics.push(...entry.statistics);
-        } else {
-          playersById.set(entry.player.id, { player: entry.player, statistics: [...entry.statistics] });
+      let page = 1;
+      let totalPages = 1;
+      while (page <= totalPages) {
+        const response = await fetchPage(apiKey, league.id, season, page, log);
+        if (response === null) {
+          console.log(
+            `Daily request budget (${DAILY_REQUEST_LIMIT}) reached while fetching "${leagueKey}" page ${page}. ` +
+              `Stopping cleanly -- cached pages are saved, re-run this script (tomorrow, or with a higher API_FOOTBALL_DAILY_LIMIT) to continue.`,
+          );
+          budgetExhausted = true;
+          break;
         }
+        totalPages = response.paging.total;
+
+        const apiErrors = response.errors;
+        const hasErrors = Array.isArray(apiErrors) ? apiErrors.length > 0 : apiErrors !== undefined && Object.keys(apiErrors).length > 0;
+        if (hasErrors) {
+          console.error(`API-Football returned an error for "${leagueKey}" page ${page}: ${JSON.stringify(apiErrors)}`);
+          console.error(`Skipping the rest of this league/season -- nothing invented in its place.`);
+          break;
+        }
+
+        for (const entry of response.response) {
+          const existing = playersById.get(entry.player.id);
+          if (existing) {
+            existing.statistics.push(...entry.statistics);
+          } else {
+            playersById.set(entry.player.id, { player: entry.player, statistics: [...entry.statistics] });
+          }
+        }
+        perLeagueCount.set(leagueKey, (perLeagueCount.get(leagueKey) ?? 0) + response.response.length);
+        page++;
       }
-      perLeagueCount.set(league.name, (perLeagueCount.get(league.name) ?? 0) + response.response.length);
-      page++;
     }
   }
 
