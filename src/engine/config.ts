@@ -67,3 +67,38 @@ export const POSITION_PENALTY = {
   DIFFERENT_LINE: 0.8,
   GK_MISMATCH: 0.4,
 } as const;
+
+/**
+ * Draft spin tiers (gold/silver/bronze "pack" rarity, 365scores-style). A spin's tier decides
+ * which squad-strength pool its TEAM is drawn from (see SQUAD_TIER_POOL_FRACTIONS below), so a
+ * GOLD spin reliably surfaces a strong squad instead of leaving squad choice to a uniform 1-in-48
+ * draw that treats World Cup 2026 contenders the same as its weakest teams.
+ */
+export const SPIN_TIER_PROBS = {
+  GOLD: 0.3,
+  SILVER: 0.5,
+  BRONZE: 0.2,
+} as const;
+
+/** After this many consecutive BRONZE spins, the next spin is forced to GOLD (pity). */
+export const PITY_BRONZE_STREAK = 2;
+
+/**
+ * Fraction of all squads (ranked by team strength, strongest first) placed in the GOLD and
+ * SILVER pools; everything else falls to BRONZE. Tuned (see scripts/verify-draft-tiers.ts) so a
+ * full draft's average XI rating lands at/above 80 while averaging 2.5-4.5 GOLD-tier players
+ * (see PLAYER_TIER_THRESHOLDS) and under 3% of drafts end with zero.
+ */
+export const SQUAD_TIER_POOL_FRACTIONS = {
+  GOLD: 0.06,
+  SILVER: 0.3,
+} as const;
+
+/** Rating thresholds classifying a player card as GOLD/SILVER/BRONZE for the tier badge. */
+export const PLAYER_TIER_THRESHOLDS = {
+  GOLD: 84,
+  SILVER: 70,
+} as const;
+
+/** Only the top-N eligible players (by effective rating for the spun slot) are offered per spin. */
+export const SPIN_OFFER_SIZE = 4;

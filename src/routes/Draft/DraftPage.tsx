@@ -7,7 +7,8 @@ import { SlotReel } from "../../components/SlotReel/SlotReel";
 import { PlayerCard } from "../../components/PlayerCard/PlayerCard";
 import { getPlayer, getSquadPlayers, isDraftComplete, useDraftStore } from "../../stores/draftStore";
 import { effectiveRating, positionPenalty } from "../../engine/strength";
-import { POSITION_PENALTY } from "../../engine/config";
+import { POSITION_PENALTY, SPIN_OFFER_SIZE } from "../../engine/config";
+import { TierBadge } from "../../components/TierBadge/TierBadge";
 import styles from "./DraftPage.module.css";
 
 export function DraftPage() {
@@ -32,7 +33,8 @@ export function DraftPage() {
     const targetPosition = currentSpin.slot.position;
     return getSquadPlayers(currentSpin.squad)
       .filter((p) => positionPenalty(targetPosition, p.positions) >= POSITION_PENALTY.SAME_LINE)
-      .sort((a, b) => effectiveRating(b, targetPosition) - effectiveRating(a, targetPosition));
+      .sort((a, b) => effectiveRating(b, targetPosition) - effectiveRating(a, targetPosition))
+      .slice(0, SPIN_OFFER_SIZE);
   }, [currentSpin]);
 
   const usedPlayerIds = useMemo(
@@ -86,6 +88,12 @@ export function DraftPage() {
               spinToken={currentSpin ? `${currentSpin.squad.id}-${currentSpin.slot.id}-pos` : "none"}
             />
           </div>
+
+          {currentSpin && (
+            <div className={styles.spinTierRow}>
+              <TierBadge tier={currentSpin.tier} />
+            </div>
+          )}
 
           {!currentSpin ? (
             <Button variant="primary" className={styles.spinButton} onClick={spin}>

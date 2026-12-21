@@ -10,6 +10,7 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "validate-data": "tsx scripts/validate-data.ts",
+    "verify-draft-tiers": "tsx scripts/verify-draft-tiers.ts",
     "preview": "vite preview"
   },
   "dependencies": {

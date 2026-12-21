@@ -3,11 +3,18 @@ import playersData from "../data/players.json";
 import squadsData from "../data/squads.json";
 import type { Player, Squad } from "../engine/types";
 import { DEFAULT_FORMATION, FORMATIONS, type FormationName, type FormationSlot } from "../engine/formations";
+import { buildSquadTierPools, nextBronzeStreak, pickSquadFromPool, rollSpinTier, type Tier } from "../engine/draftTiers";
+import type { RNG } from "../engine/rng";
 
 const PLAYERS = playersData as Player[];
 const SQUADS = squadsData as Squad[];
 
 const PLAYERS_BY_ID = new Map(PLAYERS.map((p) => [p.id, p]));
+
+/** Not seeded: draft mode is solo, so each spin can freely use the platform RNG. */
+const rng: RNG = () => Math.random();
+
+const SQUAD_TIER_POOLS = buildSquadTierPools(SQUADS, PLAYERS_BY_ID);
 
 export function getPlayer(playerId: string): Player | undefined {
   return PLAYERS_BY_ID.get(playerId);
@@ -20,6 +27,7 @@ export function getSquadPlayers(squad: Squad): Player[] {
 export interface CurrentSpin {
   squad: Squad;
   slot: FormationSlot;
+  tier: Tier;
 }
 
 interface DraftState {
@@ -28,6 +36,7 @@ interface DraftState {
   assignments: Record<string, string | null>;
   currentSpin: CurrentSpin | null;
   freeRespinsLeft: number;
+  bronzeStreak: number;
 
   setFormation: (formation: FormationName) => void;
   spin: () => void;
@@ -41,15 +50,18 @@ function emptyAssignments(slots: FormationSlot[]): Record<string, string | null>
   return Object.fromEntries(slots.map((s) => [s.id, null]));
 }
 
-function randomSquad(): Squad {
-  return SQUADS[Math.floor(Math.random() * SQUADS.length)];
-}
-
-function randomSpin(slots: FormationSlot[], assignments: Record<string, string | null>): CurrentSpin | null {
+/** Rolls a spin's tier (honoring pity), then draws a squad from that tier's strength pool. */
+function rollSpin(
+  slots: FormationSlot[],
+  assignments: Record<string, string | null>,
+  bronzeStreak: number,
+): { spin: CurrentSpin | null; bronzeStreak: number } {
   const emptySlots = slots.filter((s) => !assignments[s.id]);
-  if (emptySlots.length === 0) return null;
-  const slot = emptySlots[Math.floor(Math.random() * emptySlots.length)];
-  return { squad: randomSquad(), slot };
+  if (emptySlots.length === 0) return { spin: null, bronzeStreak };
+  const slot = emptySlots[Math.floor(rng() * emptySlots.length)];
+  const tier = rollSpinTier(rng, bronzeStreak);
+  const squad = pickSquadFromPool(rng, SQUAD_TIER_POOLS[tier]);
+  return { spin: { squad, slot, tier }, bronzeStreak: nextBronzeStreak(bronzeStreak, tier) };
 }
 
 export const useDraftStore = create<DraftState>((set, get) => ({
@@ -58,6 +70,7 @@ export const useDraftStore = create<DraftState>((set, get) => ({
   assignments: emptyAssignments(FORMATIONS[DEFAULT_FORMATION]),
   currentSpin: null,
   freeRespinsLeft: 1,
+  bronzeStreak: 0,
 
   setFormation: (formation) => {
     const slots = FORMATIONS[formation];
@@ -67,19 +80,23 @@ export const useDraftStore = create<DraftState>((set, get) => ({
       assignments: emptyAssignments(slots),
       currentSpin: null,
       freeRespinsLeft: 1,
+      bronzeStreak: 0,
     });
   },
 
   spin: () => {
-    const { slots, assignments } = get();
-    set({ currentSpin: randomSpin(slots, assignments) });
+    const { slots, assignments, bronzeStreak } = get();
+    const result = rollSpin(slots, assignments, bronzeStreak);
+    set({ currentSpin: result.spin, bronzeStreak: result.bronzeStreak });
   },
 
   respin: () => {
-    const { freeRespinsLeft, currentSpin, slots, assignments } = get();
+    const { freeRespinsLeft, currentSpin, slots, assignments, bronzeStreak } = get();
     if (freeRespinsLeft <= 0 || !currentSpin) return;
+    const result = rollSpin(slots, assignments, bronzeStreak);
     set({
-      currentSpin: randomSpin(slots, assignments),
+      currentSpin: result.spin,
+      bronzeStreak: result.bronzeStreak,
       freeRespinsLeft: freeRespinsLeft - 1,
     });
   },
@@ -105,6 +122,7 @@ export const useDraftStore = create<DraftState>((set, get) => ({
       assignments: emptyAssignments(slots),
       currentSpin: null,
       freeRespinsLeft: 1,
+      bronzeStreak: 0,
     });
   },
 }));

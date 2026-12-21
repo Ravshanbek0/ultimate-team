@@ -36,6 +36,11 @@
   gap: var(--space-3);
 }
 
+.spinTierRow {
+  display: flex;
+  justify-content: center;
+}
+
 .spinButton,
 .simulateButton {
   width: 100%;

@@ -1,0 +1,29 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-heading);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gold {
+  background: rgba(230, 184, 74, 0.18);
+  color: var(--color-gold-strong);
+  border: 1px solid var(--color-gold);
+}
+
+.silver {
+  background: rgba(183, 195, 214, 0.18);
+  color: var(--color-silver-strong);
+  border: 1px solid var(--color-silver);
+}
+
+.bronze {
+  background: rgba(185, 121, 63, 0.18);
+  color: var(--color-bronze-strong);
+  border: 1px solid var(--color-bronze);
+}

@@ -1,5 +1,7 @@
 import type { Player, Position } from "../../engine/types";
+import { playerTier } from "../../engine/draftTiers";
 import { useT } from "../../i18n";
+import { TierBadge } from "../TierBadge/TierBadge";
 import styles from "./PlayerCard.module.css";
 
 interface PlayerCardProps {
@@ -41,6 +43,7 @@ export function PlayerCard({
         </span>
       </span>
       <span className={styles.ratingGroup}>
+        <TierBadge tier={playerTier(player.rating)} />
         <span className={styles.rating}>{player.rating}</span>
         {priceLabel && <span className={styles.price}>{priceLabel}</span>}
       </span>
