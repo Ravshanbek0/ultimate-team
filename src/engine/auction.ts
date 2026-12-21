@@ -1,0 +1,289 @@
+import type { Player } from "./types";
+import { FORMATIONS, type FormationName, type FormationSlot } from "./formations";
+import { positionPenalty } from "./strength";
+import { priceFor } from "./pricing";
+import { shuffleInPlace, type RNG } from "./rng";
+import {
+  AUCTION_ANTI_SNIPE_EXTENSION_MS,
+  AUCTION_ANTI_SNIPE_WINDOW_MS,
+  AUCTION_BID_INCREMENT_M,
+  AUCTION_LOT_DURATION_MS,
+  POSITION_PENALTY,
+} from "./config";
+
+/**
+ * 1v1 Auction (budget duel) engine: two sides, A and B, bid for players one lot at a time to
+ * fill their own XI within a shared budget. Pure and deterministic given a seed (no Math.random,
+ * no Date.now/real-clock reads -- callers always pass `now` explicitly), so it can be replayed
+ * identically on both clients, per section 5.1's seeded-RNG rule. JSON-serializable state only
+ * (no Map/Set), so it can be synced over Realtime Database as-is once Step 3 wires it up there.
+ */
+
+export type AuctionSide = "A" | "B";
+
+export interface AuctionSideState {
+  budgetRemaining: number;
+  assignments: Record<string, string | null>;
+}
+
+export interface AuctionLotState {
+  playerId: string;
+  basePrice: number;
+  /** 0 means no bid has been placed yet; the next bid must be at least `basePrice`. */
+  highestBid: number;
+  highestBidder: AuctionSide | null;
+  /** The slot the current highest bidder intends to fill if the lot closes in their favor. */
+  highestBidderSlotId: string | null;
+  passedBy: AuctionSide[];
+  deadlineMs: number;
+}
+
+export type AuctionStatus = "bidding" | "complete";
+
+export interface AuctionState {
+  formation: FormationName;
+  slots: FormationSlot[];
+  sides: Record<AuctionSide, AuctionSideState>;
+  lotQueue: string[];
+  currentLot: AuctionLotState | null;
+  status: AuctionStatus;
+}
+
+export type AuctionErrorCode =
+  | "AUCTION_COMPLETE"
+  | "NO_ACTIVE_LOT"
+  | "ALREADY_HIGHEST_BIDDER"
+  | "BID_TOO_LOW"
+  | "INSUFFICIENT_BUDGET"
+  | "INVALID_SLOT"
+  | "SLOT_ALREADY_FILLED"
+  | "PLAYER_NOT_ELIGIBLE_FOR_SLOT"
+  | "ALREADY_PASSED";
+
+export type AuctionResult = { ok: true; state: AuctionState } | { ok: false; error: AuctionErrorCode };
+
+const SIDES: AuctionSide[] = ["A", "B"];
+
+function otherSide(side: AuctionSide): AuctionSide {
+  return side === "A" ? "B" : "A";
+}
+
+function emptyAssignments(slots: FormationSlot[]): Record<string, string | null> {
+  return Object.fromEntries(slots.map((s) => [s.id, null]));
+}
+
+function openSlots(slots: FormationSlot[], assignments: Record<string, string | null>): FormationSlot[] {
+  return slots.filter((s) => !assignments[s.id]);
+}
+
+/** True if `side` has at least one open slot this player is eligible to fill (natural or same line). */
+function hasEligibleOpenSlot(player: Player, slots: FormationSlot[], sideState: AuctionSideState): boolean {
+  return openSlots(slots, sideState.assignments).some(
+    (slot) => positionPenalty(slot.position, player.positions) >= POSITION_PENALTY.SAME_LINE,
+  );
+}
+
+function lotHasAnyBidder(state: AuctionState, player: Player): boolean {
+  return SIDES.some((side) => hasEligibleOpenSlot(player, state.slots, state.sides[side]));
+}
+
+/**
+ * Pops lots off the queue, skipping any neither side can use (e.g. both GK slots already
+ * filled), and opens the next usable one. Marks the auction "complete" once the queue runs out
+ * or both sides' XIs are already full.
+ */
+function openNextLot(state: AuctionState, playersById: Map<string, Player>, now: number): AuctionState {
+  const bothFull = SIDES.every((side) => openSlots(state.slots, state.sides[side].assignments).length === 0);
+  if (bothFull) {
+    return { ...state, currentLot: null, status: "complete" };
+  }
+
+  let queue = state.lotQueue;
+  while (queue.length > 0) {
+    const player = playersById.get(queue[0]);
+    if (player && lotHasAnyBidder(state, player)) break;
+    queue = queue.slice(1);
+  }
+  if (queue.length === 0) {
+    return { ...state, lotQueue: queue, currentLot: null, status: "complete" };
+  }
+
+  const playerId = queue[0];
+  const player = playersById.get(playerId)!;
+  const lot: AuctionLotState = {
+    playerId,
+    basePrice: priceFor(player),
+    highestBid: 0,
+    highestBidder: null,
+    highestBidderSlotId: null,
+    passedBy: [],
+    deadlineMs: now + AUCTION_LOT_DURATION_MS,
+  };
+  return { ...state, lotQueue: queue.slice(1), currentLot: lot, status: "bidding" };
+}
+
+/** Builds a fresh auction: both sides start with the full budget and an empty XI. */
+export function createAuction(
+  rng: RNG,
+  pool: Player[],
+  playersById: Map<string, Player>,
+  formation: FormationName,
+  budgetM: number,
+  now: number,
+): AuctionState {
+  const slots = FORMATIONS[formation];
+  const lotQueue = shuffleInPlace(
+    rng,
+    pool.map((p) => p.id),
+  );
+  const initial: AuctionState = {
+    formation,
+    slots,
+    sides: {
+      A: { budgetRemaining: budgetM, assignments: emptyAssignments(slots) },
+      B: { budgetRemaining: budgetM, assignments: emptyAssignments(slots) },
+    },
+    lotQueue,
+    currentLot: null,
+    status: "bidding",
+  };
+  return openNextLot(initial, playersById, now);
+}
+
+function minimumBid(lot: AuctionLotState): number {
+  return lot.highestBid > 0 ? lot.highestBid + AUCTION_BID_INCREMENT_M : lot.basePrice;
+}
+
+/** Places a bid for `side` on the current lot, targeting `slotId` if they win it. */
+export function placeBid(
+  state: AuctionState,
+  playersById: Map<string, Player>,
+  side: AuctionSide,
+  slotId: string,
+  amount: number,
+  now: number,
+): AuctionResult {
+  if (state.status === "complete" || !state.currentLot) {
+    return { ok: false, error: state.status === "complete" ? "AUCTION_COMPLETE" : "NO_ACTIVE_LOT" };
+  }
+  const lot = state.currentLot;
+  if (lot.highestBidder === side) return { ok: false, error: "ALREADY_HIGHEST_BIDDER" };
+
+  const sideState = state.sides[side];
+  const slot = state.slots.find((s) => s.id === slotId);
+  if (!slot) return { ok: false, error: "INVALID_SLOT" };
+  if (sideState.assignments[slot.id] !== null) return { ok: false, error: "SLOT_ALREADY_FILLED" };
+
+  const player = playersById.get(lot.playerId);
+  if (!player || positionPenalty(slot.position, player.positions) < POSITION_PENALTY.SAME_LINE) {
+    return { ok: false, error: "PLAYER_NOT_ELIGIBLE_FOR_SLOT" };
+  }
+  if (amount > sideState.budgetRemaining) return { ok: false, error: "INSUFFICIENT_BUDGET" };
+  if (amount < minimumBid(lot)) return { ok: false, error: "BID_TOO_LOW" };
+
+  // Anti-snipe: a bid inside the window pushes the deadline forward from now, rather than
+  // resetting the full duration, so a flurry of late bids can't stall the lot indefinitely.
+  const deadlineMs =
+    now >= lot.deadlineMs - AUCTION_ANTI_SNIPE_WINDOW_MS ? now + AUCTION_ANTI_SNIPE_EXTENSION_MS : lot.deadlineMs;
+
+  const nextLot: AuctionLotState = {
+    ...lot,
+    highestBid: amount,
+    highestBidder: side,
+    highestBidderSlotId: slot.id,
+    passedBy: lot.passedBy.filter((s) => s !== side),
+    deadlineMs,
+  };
+  return { ok: true, state: { ...state, currentLot: nextLot } };
+}
+
+/** `side` passes on the current lot. If no one is left who could still outbid, the lot closes immediately. */
+export function passLot(
+  state: AuctionState,
+  playersById: Map<string, Player>,
+  side: AuctionSide,
+  now: number,
+): AuctionResult {
+  if (state.status === "complete" || !state.currentLot) {
+    return { ok: false, error: state.status === "complete" ? "AUCTION_COMPLETE" : "NO_ACTIVE_LOT" };
+  }
+  const lot = state.currentLot;
+  if (lot.passedBy.includes(side)) return { ok: false, error: "ALREADY_PASSED" };
+
+  const passedBy = [...lot.passedBy, side];
+  const withPass: AuctionState = { ...state, currentLot: { ...lot, passedBy } };
+
+  const other = otherSide(side);
+  const noOneElseCanOutbid = lot.highestBidder === other || passedBy.includes(other);
+  if (noOneElseCanOutbid) {
+    return { ok: true, state: resolveLot(withPass, playersById, now) };
+  }
+  return { ok: true, state: withPass };
+}
+
+/** Called by the host/UI once real time passes the current lot's deadline with no further bids. */
+export function tick(state: AuctionState, playersById: Map<string, Player>, now: number): AuctionState {
+  if (state.status === "complete" || !state.currentLot) return state;
+  if (now < state.currentLot.deadlineMs) return state;
+  return resolveLot(state, playersById, now);
+}
+
+/** Awards the current lot to its highest bidder (if any), debits their budget, and opens the next lot. */
+function resolveLot(state: AuctionState, playersById: Map<string, Player>, now: number): AuctionState {
+  const lot = state.currentLot;
+  if (!lot) return state;
+
+  let sides = state.sides;
+  if (lot.highestBidder && lot.highestBidderSlotId) {
+    const side = lot.highestBidder;
+    const sideState = sides[side];
+    sides = {
+      ...sides,
+      [side]: {
+        budgetRemaining: sideState.budgetRemaining - lot.highestBid,
+        assignments: { ...sideState.assignments, [lot.highestBidderSlotId]: lot.playerId },
+      },
+    };
+  }
+
+  return openNextLot({ ...state, sides, currentLot: null }, playersById, now);
+}
+
+/**
+ * Greedily fills every side's remaining open slots with the cheapest eligible, unclaimed,
+ * still-affordable player from `pool`, so both XIs end up complete for the match simulation.
+ * Call once `state.status` is "complete". A slot is left `null` only if no eligible, affordable,
+ * unclaimed player exists for it -- a rare, non-fatal edge case the UI should surface, not throw.
+ */
+export function autoFillRemaining(state: AuctionState, pool: Player[]): AuctionState {
+  const taken = new Set<string>();
+  for (const side of SIDES) {
+    for (const playerId of Object.values(state.sides[side].assignments)) {
+      if (playerId) taken.add(playerId);
+    }
+  }
+
+  const sortedByPrice = [...pool].sort((a, b) => priceFor(a) - priceFor(b));
+  let sides = state.sides;
+
+  for (const side of SIDES) {
+    let sideState = sides[side];
+    for (const slot of openSlots(state.slots, sideState.assignments)) {
+      const pick = sortedByPrice.find(
+        (p) =>
+          !taken.has(p.id) &&
+          positionPenalty(slot.position, p.positions) >= POSITION_PENALTY.SAME_LINE &&
+          priceFor(p) <= sideState.budgetRemaining,
+      );
+      if (!pick) continue;
+      taken.add(pick.id);
+      sideState = {
+        budgetRemaining: sideState.budgetRemaining - priceFor(pick),
+        assignments: { ...sideState.assignments, [slot.id]: pick.id },
+      };
+    }
+    sides = { ...sides, [side]: sideState };
+  }
+
+  return { ...state, sides };
+}

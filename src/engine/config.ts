@@ -102,3 +102,22 @@ export const PLAYER_TIER_THRESHOLDS = {
 
 /** Only the top-N eligible players (by effective rating for the spun slot) are offered per spin. */
 export const SPIN_OFFER_SIZE = 4;
+
+/**
+ * 1v1 Auction (budget duel) constants. Lots are offered one at a time from a seeded order;
+ * both sides may bid on a lot if they have an open slot the player is eligible for (same
+ * line-eligibility rule as Draft/Budget mode). Highest bid when the lot closes wins the player.
+ */
+export const AUCTION_BUDGET_DEFAULT_M = BUDGET_DEFAULT_M;
+
+/** Minimum amount a new bid must exceed the current highest bid by. */
+export const AUCTION_BID_INCREMENT_M = 1;
+
+/** How long a lot stays open with no bidding activity, in ms (mirrors the 20s-per-pick snake-draft default in section 6). */
+export const AUCTION_LOT_DURATION_MS = 20_000;
+
+/** A bid placed inside this many ms of the deadline triggers anti-snipe. */
+export const AUCTION_ANTI_SNIPE_WINDOW_MS = 5_000;
+
+/** Anti-snipe pushes the deadline this many ms past the triggering bid, rather than resetting the full duration. */
+export const AUCTION_ANTI_SNIPE_EXTENSION_MS = 10_000;

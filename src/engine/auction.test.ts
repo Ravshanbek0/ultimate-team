@@ -1,0 +1,317 @@
+import { describe, expect, it } from "vitest";
+import type { FormationSlot } from "./formations";
+import type { Player } from "./types";
+import { createRng } from "./rng";
+import { priceFor } from "./pricing";
+import {
+  autoFillRemaining,
+  createAuction,
+  passLot,
+  placeBid,
+  tick,
+  type AuctionSideState,
+  type AuctionState,
+} from "./auction";
+
+function makePlayer(
+  id: string,
+  rating: number,
+  positions: Player["positions"] = ["CM"],
+  overrides: Partial<Player> = {},
+): Player {
+  return { id, name: id, nation: "XXX", positions, rating, attack: rating, defense: rating, ...overrides };
+}
+
+const SLOTS: FormationSlot[] = [
+  { id: "GK", position: "GK" },
+  { id: "CB1", position: "CB" },
+  { id: "CB2", position: "CB" },
+  { id: "ST", position: "ST" },
+];
+
+function emptySide(budget: number): AuctionSideState {
+  return { budgetRemaining: budget, assignments: { GK: null, CB1: null, CB2: null, ST: null } };
+}
+
+function makeState(overrides: Partial<AuctionState> = {}): AuctionState {
+  return {
+    formation: "4-3-3",
+    slots: SLOTS,
+    sides: { A: emptySide(500), B: emptySide(500) },
+    lotQueue: [],
+    currentLot: null,
+    status: "bidding",
+    ...overrides,
+  };
+}
+
+describe("createAuction", () => {
+  it("gives both sides the full budget and an empty XI, and opens the first lot", () => {
+    const players = [makePlayer("p1", 80, ["ST"]), makePlayer("p2", 70, ["CB"])];
+    const byId = new Map(players.map((p) => [p.id, p]));
+    const rng = createRng("auction-init");
+    const state = createAuction(rng, players, byId, "4-3-3", 500, 1000);
+
+    expect(state.sides.A.budgetRemaining).toBe(500);
+    expect(state.sides.B.budgetRemaining).toBe(500);
+    expect(Object.values(state.sides.A.assignments).every((v) => v === null)).toBe(true);
+    expect(state.status).toBe("bidding");
+    expect(state.currentLot).not.toBeNull();
+    expect(state.currentLot!.deadlineMs).toBe(1000 + 20_000);
+    expect(state.currentLot!.basePrice).toBe(priceFor(byId.get(state.currentLot!.playerId)!));
+  });
+
+  it("is deterministic: the same seed produces the same lot order", () => {
+    const players = Array.from({ length: 10 }, (_, i) => makePlayer(`p${i}`, 60 + i, ["CM"]));
+    const byId = new Map(players.map((p) => [p.id, p]));
+    const stateA = createAuction(createRng("same-seed"), players, byId, "4-3-3", 500, 0);
+    const stateB = createAuction(createRng("same-seed"), players, byId, "4-3-3", 500, 0);
+    expect(stateA.lotQueue).toEqual(stateB.lotQueue);
+    expect(stateA.currentLot!.playerId).toBe(stateB.currentLot!.playerId);
+  });
+});
+
+describe("placeBid", () => {
+  it("accepts a valid first bid at the base price", () => {
+    const striker = makePlayer("striker", 80, ["ST"]);
+    const byId = new Map([["striker", striker]]);
+    const state = makeState({ currentLot: { playerId: "striker", basePrice: 10, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: [], deadlineMs: 20_000 } });
+
+    const result = placeBid(state, byId, "A", "ST", 10, 0);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.state.currentLot!.highestBid).toBe(10);
+      expect(result.state.currentLot!.highestBidder).toBe("A");
+      expect(result.state.currentLot!.highestBidderSlotId).toBe("ST");
+    }
+  });
+
+  it("rejects a bid below the minimum (base price, then increment above the current high)", () => {
+    const striker = makePlayer("striker", 80, ["ST"]);
+    const byId = new Map([["striker", striker]]);
+    const state = makeState({ currentLot: { playerId: "striker", basePrice: 10, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: [], deadlineMs: 20_000 } });
+
+    expect(placeBid(state, byId, "A", "ST", 9, 0)).toEqual({ ok: false, error: "BID_TOO_LOW" });
+
+    const afterFirstBid = placeBid(state, byId, "A", "ST", 10, 0);
+    if (!afterFirstBid.ok) throw new Error("expected first bid to succeed");
+    expect(placeBid(afterFirstBid.state, byId, "B", "ST", 10, 0)).toEqual({ ok: false, error: "BID_TOO_LOW" });
+    expect(placeBid(afterFirstBid.state, byId, "B", "ST", 11, 0).ok).toBe(true);
+  });
+
+  it("rejects a bid over budget", () => {
+    const striker = makePlayer("striker", 80, ["ST"]);
+    const byId = new Map([["striker", striker]]);
+    const state = makeState({
+      sides: { A: emptySide(5), B: emptySide(500) },
+      currentLot: { playerId: "striker", basePrice: 10, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: [], deadlineMs: 20_000 },
+    });
+    expect(placeBid(state, byId, "A", "ST", 10, 0)).toEqual({ ok: false, error: "INSUFFICIENT_BUDGET" });
+  });
+
+  it("rejects a bid on a slot the lot's player is not eligible for", () => {
+    const keeper = makePlayer("keeper", 80, ["GK"]);
+    const byId = new Map([["keeper", keeper]]);
+    const state = makeState({ currentLot: { playerId: "keeper", basePrice: 10, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: [], deadlineMs: 20_000 } });
+    expect(placeBid(state, byId, "A", "ST", 10, 0)).toEqual({ ok: false, error: "PLAYER_NOT_ELIGIBLE_FOR_SLOT" });
+  });
+
+  it("rejects a bid on an already-filled slot", () => {
+    const striker = makePlayer("striker", 80, ["ST"]);
+    const byId = new Map([["striker", striker]]);
+    const state = makeState({
+      sides: { A: { budgetRemaining: 500, assignments: { GK: null, CB1: null, CB2: null, ST: "someone-else" } }, B: emptySide(500) },
+      currentLot: { playerId: "striker", basePrice: 10, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: [], deadlineMs: 20_000 },
+    });
+    expect(placeBid(state, byId, "A", "ST", 10, 0)).toEqual({ ok: false, error: "SLOT_ALREADY_FILLED" });
+  });
+
+  it("rejects the current highest bidder trying to outbid themselves", () => {
+    const striker = makePlayer("striker", 80, ["ST"]);
+    const byId = new Map([["striker", striker]]);
+    const state = makeState({ currentLot: { playerId: "striker", basePrice: 10, highestBid: 10, highestBidder: "A", highestBidderSlotId: "ST", passedBy: [], deadlineMs: 20_000 } });
+    expect(placeBid(state, byId, "A", "ST", 15, 0)).toEqual({ ok: false, error: "ALREADY_HIGHEST_BIDDER" });
+  });
+
+  it("rejects bidding once the auction is complete", () => {
+    const striker = makePlayer("striker", 80, ["ST"]);
+    const byId = new Map([["striker", striker]]);
+    const state = makeState({ status: "complete", currentLot: null });
+    expect(placeBid(state, byId, "A", "ST", 10, 0)).toEqual({ ok: false, error: "AUCTION_COMPLETE" });
+  });
+
+  it("extends the deadline (anti-snipe) only when the bid lands inside the window, by the extension amount, not a full reset", () => {
+    const striker = makePlayer("striker", 80, ["ST"]);
+    const byId = new Map([["striker", striker]]);
+    const state = makeState({ currentLot: { playerId: "striker", basePrice: 10, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: [], deadlineMs: 20_000 } });
+
+    // Early bid (far from the 20_000 deadline): no extension.
+    const early = placeBid(state, byId, "A", "ST", 10, 1000);
+    if (!early.ok) throw new Error("expected bid to succeed");
+    expect(early.state.currentLot!.deadlineMs).toBe(20_000);
+
+    // Late bid inside the anti-snipe window (5_000ms before deadline): pushes deadline to now + extension.
+    const late = placeBid(early.state, byId, "B", "ST", 11, 16_000);
+    if (!late.ok) throw new Error("expected bid to succeed");
+    expect(late.state.currentLot!.deadlineMs).toBe(16_000 + 10_000);
+  });
+});
+
+describe("passLot", () => {
+  it("closes the lot immediately in the bidder's favor once the only other side passes", () => {
+    const striker = makePlayer("striker", 80, ["ST"]);
+    const byId = new Map([["striker", striker]]);
+    const bid = placeBid(
+      makeState({ currentLot: { playerId: "striker", basePrice: 10, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: [], deadlineMs: 20_000 } }),
+      byId,
+      "A",
+      "ST",
+      10,
+      0,
+    );
+    if (!bid.ok) throw new Error("expected bid to succeed");
+
+    const result = passLot(bid.state, byId, "B", 0);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.state.sides.A.assignments.ST).toBe("striker");
+      expect(result.state.sides.A.budgetRemaining).toBe(490);
+      expect(result.state.status).toBe("complete"); // lot queue was empty, nothing left to open
+    }
+  });
+
+  it("leaves the lot unsold when both sides pass with no bids", () => {
+    const striker = makePlayer("striker", 80, ["ST"]);
+    const byId = new Map([["striker", striker]]);
+    const state = makeState({
+      lotQueue: ["next-player"],
+      currentLot: { playerId: "striker", basePrice: 10, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: [], deadlineMs: 20_000 },
+    });
+    const afterFirstPass = passLot(state, byId, "A", 0);
+    if (!afterFirstPass.ok) throw new Error("expected pass to succeed");
+    expect(afterFirstPass.state.currentLot!.playerId).toBe("striker"); // still waiting on B
+
+    const nextPlayer = makePlayer("next-player", 65, ["CB"]);
+    byId.set("next-player", nextPlayer);
+    const afterSecondPass = passLot(afterFirstPass.state, byId, "B", 0);
+    if (!afterSecondPass.ok) throw new Error("expected pass to succeed");
+    expect(afterSecondPass.state.sides.A.assignments.ST).toBeNull();
+    expect(afterSecondPass.state.sides.B.assignments.ST).toBeNull();
+    expect(afterSecondPass.state.currentLot!.playerId).toBe("next-player");
+  });
+
+  it("rejects passing twice on the same lot", () => {
+    const striker = makePlayer("striker", 80, ["ST"]);
+    const byId = new Map([["striker", striker]]);
+    const state = makeState({ currentLot: { playerId: "striker", basePrice: 10, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: ["A"], deadlineMs: 20_000 } });
+    expect(passLot(state, byId, "A", 0)).toEqual({ ok: false, error: "ALREADY_PASSED" });
+  });
+});
+
+describe("tick", () => {
+  it("is a no-op before the deadline", () => {
+    const state = makeState({ currentLot: { playerId: "striker", basePrice: 10, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: [], deadlineMs: 20_000 } });
+    const byId = new Map([["striker", makePlayer("striker", 80, ["ST"])]]);
+    expect(tick(state, byId, 19_999)).toBe(state);
+  });
+
+  it("resolves the lot once the deadline has passed", () => {
+    const striker = makePlayer("striker", 80, ["ST"]);
+    const byId = new Map([["striker", striker]]);
+    const bid = placeBid(
+      makeState({ currentLot: { playerId: "striker", basePrice: 10, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: [], deadlineMs: 20_000 } }),
+      byId,
+      "A",
+      "ST",
+      10,
+      0,
+    );
+    if (!bid.ok) throw new Error("expected bid to succeed");
+    const resolved = tick(bid.state, byId, 20_000);
+    expect(resolved.sides.A.assignments.ST).toBe("striker");
+    expect(resolved.status).toBe("complete");
+  });
+});
+
+describe("lot skipping", () => {
+  it("skips a queued lot neither side can use (e.g. a goalkeeper once both GK slots are filled)", () => {
+    const keeper = makePlayer("extra-keeper", 70, ["GK"]);
+    const striker = makePlayer("striker", 75, ["ST"]);
+    const nextCb = makePlayer("next-cb", 65, ["CB"]);
+    const byId = new Map([
+      ["extra-keeper", keeper],
+      ["striker", striker],
+      ["next-cb", nextCb],
+    ]);
+    const state = makeState({
+      sides: {
+        A: { budgetRemaining: 500, assignments: { GK: "already-here", CB1: null, CB2: null, ST: null } },
+        B: { budgetRemaining: 500, assignments: { GK: "already-here-2", CB1: null, CB2: null, ST: null } },
+      },
+      // "extra-keeper" is next in the queue, but neither side has an open GK slot any more.
+      lotQueue: ["extra-keeper", "next-cb"],
+      currentLot: { playerId: "striker", basePrice: 10, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: [], deadlineMs: 0 },
+    });
+    // Both sides pass on "striker" with no bids; resolving it should open the next lot,
+    // skipping "extra-keeper" (un-bidable) straight through to "next-cb".
+    const afterA = passLot(state, byId, "A", 0);
+    if (!afterA.ok) throw new Error("expected pass to succeed");
+    const afterB = passLot(afterA.state, byId, "B", 0);
+    if (!afterB.ok) throw new Error("expected pass to succeed");
+    expect(afterB.state.currentLot!.playerId).toBe("next-cb");
+    expect(afterB.state.lotQueue).toEqual([]);
+  });
+});
+
+describe("autoFillRemaining", () => {
+  it("fills every open slot with the cheapest affordable, eligible, unclaimed player", () => {
+    // Enough cheap depth (price floor $0.5M at rating 50) for both sides' GK/CB1/CB2/ST, plus
+    // one expensive CB that neither side needs to touch since a cheap alternative always exists.
+    const pool = [
+      makePlayer("gk-1", 50, ["GK"]),
+      makePlayer("gk-2", 50, ["GK"]),
+      makePlayer("cb-1", 50, ["CB"]),
+      makePlayer("cb-2", 50, ["CB"]),
+      makePlayer("cb-3", 50, ["CB"]),
+      makePlayer("cb-4", 50, ["CB"]),
+      makePlayer("st-1", 50, ["ST"]),
+      makePlayer("st-2", 50, ["ST"]),
+      makePlayer("pricey-cb", 94, ["CB"]),
+    ];
+    const state = makeState({
+      sides: {
+        A: { budgetRemaining: 3, assignments: { GK: null, CB1: null, CB2: null, ST: null } },
+        B: { budgetRemaining: 500, assignments: { GK: null, CB1: null, CB2: null, ST: null } },
+      },
+      status: "complete",
+      currentLot: null,
+    });
+
+    const result = autoFillRemaining(state, pool);
+    expect(Object.values(result.sides.A.assignments).every((v) => v !== null)).toBe(true);
+    expect(Object.values(result.sides.B.assignments).every((v) => v !== null)).toBe(true);
+
+    // No player is assigned to both sides.
+    const allAssigned = [...Object.values(result.sides.A.assignments), ...Object.values(result.sides.B.assignments)];
+    expect(new Set(allAssigned).size).toBe(allAssigned.length);
+
+    // The expensive CB was never needed, since cheap alternatives covered every CB slot.
+    expect(allAssigned).not.toContain("pricey-cb");
+
+    // Side A only had a $3M budget, so it must have ended up with the cheap players (price floor $0.5M)
+    // and spent no more than it had.
+    expect(result.sides.A.budgetRemaining).toBeGreaterThanOrEqual(0);
+    expect(result.sides.A.budgetRemaining).toBeLessThanOrEqual(3);
+  });
+
+  it("leaves a slot null rather than throwing when nothing affordable/eligible remains", () => {
+    const pool = [makePlayer("pricey-cb", 94, ["CB"])];
+    const state = makeState({
+      sides: { A: { budgetRemaining: 0, assignments: { GK: null, CB1: null, CB2: null, ST: null } }, B: emptySide(500) },
+      status: "complete",
+      currentLot: null,
+    });
+    const result = autoFillRemaining(state, pool);
+    expect(result.sides.A.assignments.CB1).toBeNull();
+  });
+});
