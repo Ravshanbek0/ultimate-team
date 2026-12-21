@@ -15,6 +15,10 @@ dist-ssr
 # Portable JDK, downloaded locally only to run the Firebase Local Emulator Suite for rules tests
 .tools/
 
+# scripts/build-ratings.ts's API-Football response cache + daily request-count log (resumable
+# fetch across the free plan's 100-requests/day limit); never committed, just local run state
+scripts/cache/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

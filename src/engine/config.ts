@@ -69,35 +69,39 @@ export const POSITION_PENALTY = {
 } as const;
 
 /**
- * Draft spin tiers (gold/silver/bronze "pack" rarity, 365scores-style). A spin's tier decides
- * which squad-strength pool its TEAM is drawn from (see SQUAD_TIER_POOL_FRACTIONS below), so a
- * GOLD spin reliably surfaces a strong squad instead of leaving squad choice to a uniform 1-in-48
- * draw that treats World Cup 2026 contenders the same as its weakest teams.
+ * Draft spin tiers (elite/gold/silver/bronze "pack" rarity, 365scores-style). A spin's tier
+ * decides which squad-strength pool its TEAM is drawn from (see SQUAD_TIER_POOL_FRACTIONS
+ * below), so an ELITE spin reliably surfaces a top squad instead of leaving squad choice to a
+ * uniform 1-in-48 draw that treats World Cup 2026 contenders the same as its weakest teams.
  */
 export const SPIN_TIER_PROBS = {
+  ELITE: 0.1,
   GOLD: 0.3,
-  SILVER: 0.5,
+  SILVER: 0.4,
   BRONZE: 0.2,
 } as const;
 
-/** After this many consecutive BRONZE spins, the next spin is forced to GOLD (pity). */
-export const PITY_BRONZE_STREAK = 2;
+/** After this many consecutive non-ELITE spins, the next spin is forced to ELITE (pity). */
+export const PITY_NO_ELITE_STREAK = 3;
 
 /**
- * Fraction of all squads (ranked by team strength, strongest first) placed in the GOLD and
- * SILVER pools; everything else falls to BRONZE. Tuned (see scripts/verify-draft-tiers.ts) so a
- * full draft's average XI rating lands at/above 80 while averaging 2.5-4.5 GOLD-tier players
- * (see PLAYER_TIER_THRESHOLDS) and under 3% of drafts end with zero.
+ * Fraction of all squads (ranked by team strength, strongest first) placed in the ELITE, GOLD
+ * and SILVER pools; everything else falls to BRONZE. Tuned (see scripts/simulate-draft.ts)
+ * against this project's actual player-rating distribution (median 67, only ~1.5% of players
+ * rated 86+) -- these are NOT the flat OVR cutoffs a generic club-player brief might suggest,
+ * which don't fit this squad's real spread.
  */
 export const SQUAD_TIER_POOL_FRACTIONS = {
-  GOLD: 0.06,
-  SILVER: 0.3,
+  ELITE: 0.04,
+  GOLD: 0.12,
+  SILVER: 0.29,
 } as const;
 
-/** Rating thresholds classifying a player card as GOLD/SILVER/BRONZE for the tier badge. */
+/** Rating thresholds classifying a player card as ELITE/GOLD/SILVER/BRONZE for the tier badge. */
 export const PLAYER_TIER_THRESHOLDS = {
-  GOLD: 84,
-  SILVER: 70,
+  ELITE: 86,
+  GOLD: 78,
+  SILVER: 68,
 } as const;
 
 /** Only the top-N eligible players (by effective rating for the spun slot) are offered per spin. */

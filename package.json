@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:rules": "firebase emulators:exec --only database \"vitest run --config tests/rules/vitest.config.ts\"",
     "validate-data": "tsx scripts/validate-data.ts",
-    "verify-draft-tiers": "tsx scripts/verify-draft-tiers.ts",
+    "simulate-draft": "tsx scripts/simulate-draft.ts",
+    "build-ratings": "tsx scripts/build-ratings.ts",
     "preview": "vite preview"
   },
   "dependencies": {

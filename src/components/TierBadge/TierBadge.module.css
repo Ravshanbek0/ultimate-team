@@ -10,6 +10,12 @@
   text-transform: uppercase;
 }
 
+.elite {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(230, 184, 74, 0.25));
+  color: var(--color-elite-strong);
+  border: 1px solid var(--color-elite);
+}
+
 .gold {
   background: rgba(230, 184, 74, 0.18);
   color: var(--color-gold-strong);

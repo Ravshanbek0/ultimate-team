@@ -1,11 +1,12 @@
 import type { Player, Squad } from "./types";
 import type { RNG } from "./rng";
-import { PITY_BRONZE_STREAK, PLAYER_TIER_THRESHOLDS, SPIN_TIER_PROBS, SQUAD_TIER_POOL_FRACTIONS } from "./config";
+import { PITY_NO_ELITE_STREAK, PLAYER_TIER_THRESHOLDS, SPIN_TIER_PROBS, SQUAD_TIER_POOL_FRACTIONS } from "./config";
 
-export type Tier = "GOLD" | "SILVER" | "BRONZE";
+export type Tier = "ELITE" | "GOLD" | "SILVER" | "BRONZE";
 
-/** Classifies a player's rating into a GOLD/SILVER/BRONZE badge tier. */
+/** Classifies a player's rating into an ELITE/GOLD/SILVER/BRONZE badge tier. */
 export function playerTier(rating: number): Tier {
+  if (rating >= PLAYER_TIER_THRESHOLDS.ELITE) return "ELITE";
   if (rating >= PLAYER_TIER_THRESHOLDS.GOLD) return "GOLD";
   if (rating >= PLAYER_TIER_THRESHOLDS.SILVER) return "SILVER";
   return "BRONZE";
@@ -23,40 +24,49 @@ export function squadStrength(squad: Squad, playersById: Map<string, Player>): n
 }
 
 export interface SquadTierPools {
+  ELITE: Squad[];
   GOLD: Squad[];
   SILVER: Squad[];
   BRONZE: Squad[];
 }
 
-/** Partitions squads into GOLD/SILVER/BRONZE pools by team strength, strongest squads first. */
+/** Partitions squads into ELITE/GOLD/SILVER/BRONZE pools by team strength, strongest squads first. */
 export function buildSquadTierPools(squads: Squad[], playersById: Map<string, Player>): SquadTierPools {
   const ranked = [...squads].sort((a, b) => squadStrength(b, playersById) - squadStrength(a, playersById));
+  const eliteCount = Math.round(ranked.length * SQUAD_TIER_POOL_FRACTIONS.ELITE);
   const goldCount = Math.round(ranked.length * SQUAD_TIER_POOL_FRACTIONS.GOLD);
   const silverCount = Math.round(ranked.length * SQUAD_TIER_POOL_FRACTIONS.SILVER);
   return {
-    GOLD: ranked.slice(0, goldCount),
-    SILVER: ranked.slice(goldCount, goldCount + silverCount),
-    BRONZE: ranked.slice(goldCount + silverCount),
+    ELITE: ranked.slice(0, eliteCount),
+    GOLD: ranked.slice(eliteCount, eliteCount + goldCount),
+    SILVER: ranked.slice(eliteCount + goldCount, eliteCount + goldCount + silverCount),
+    BRONZE: ranked.slice(eliteCount + goldCount + silverCount),
   };
 }
 
 /**
- * Rolls a spin's tier. Honors the pity rule: after `PITY_BRONZE_STREAK` consecutive BRONZE
- * spins, the next spin is forced to GOLD instead of being rolled.
+ * Rolls a spin's tier. Honors the pity rule: after `PITY_NO_ELITE_STREAK` consecutive non-ELITE
+ * spins, the next spin is forced to ELITE instead of being rolled.
  */
-export function rollSpinTier(rng: RNG, bronzeStreak: number): Tier {
-  if (bronzeStreak >= PITY_BRONZE_STREAK) return "GOLD";
+export function rollSpinTier(rng: RNG, noEliteStreak: number): Tier {
+  if (noEliteStreak >= PITY_NO_ELITE_STREAK) return "ELITE";
   const roll = rng();
-  if (roll < SPIN_TIER_PROBS.GOLD) return "GOLD";
-  if (roll < SPIN_TIER_PROBS.GOLD + SPIN_TIER_PROBS.SILVER) return "SILVER";
+  if (roll < SPIN_TIER_PROBS.ELITE) return "ELITE";
+  if (roll < SPIN_TIER_PROBS.ELITE + SPIN_TIER_PROBS.GOLD) return "GOLD";
+  if (roll < SPIN_TIER_PROBS.ELITE + SPIN_TIER_PROBS.GOLD + SPIN_TIER_PROBS.SILVER) return "SILVER";
   return "BRONZE";
 }
 
-/** The bronze streak to carry into the next spin, given the tier that was just rolled. */
-export function nextBronzeStreak(previousStreak: number, rolledTier: Tier): number {
-  return rolledTier === "BRONZE" ? previousStreak + 1 : 0;
+/** The no-ELITE streak to carry into the next spin, given the tier that was just rolled. */
+export function nextNoEliteStreak(previousStreak: number, rolledTier: Tier): number {
+  return rolledTier === "ELITE" ? 0 : previousStreak + 1;
 }
 
-export function pickSquadFromPool(rng: RNG, pool: Squad[]): Squad {
-  return pool[Math.floor(rng() * pool.length)];
+/** A tier pool can be empty only if squads.length is tiny relative to the configured fractions; fall back one tier down rather than ever returning an empty draw. */
+export function pickSquadFromPool(rng: RNG, pool: Squad[], pools: SquadTierPools, tier: Tier): Squad {
+  if (pool.length > 0) return pool[Math.floor(rng() * pool.length)];
+  const fallbackOrder: Tier[] = ["ELITE", "GOLD", "SILVER", "BRONZE"];
+  const nextTier = fallbackOrder[Math.min(fallbackOrder.indexOf(tier) + 1, fallbackOrder.length - 1)];
+  if (nextTier === tier) throw new Error("All squad tier pools are empty");
+  return pickSquadFromPool(rng, pools[nextTier], pools, nextTier);
 }

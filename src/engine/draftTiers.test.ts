@@ -3,11 +3,12 @@ import type { Player, Squad } from "./types";
 import { createRng } from "./rng";
 import {
   buildSquadTierPools,
-  nextBronzeStreak,
+  nextNoEliteStreak,
   pickSquadFromPool,
   playerTier,
   rollSpinTier,
   squadStrength,
+  type Tier,
 } from "./draftTiers";
 
 function makePlayer(id: string, rating: number): Player {
@@ -20,11 +21,13 @@ function makeSquad(id: string, playerIds: string[]): Squad {
 
 describe("playerTier", () => {
   it("classifies by the configured rating thresholds", () => {
-    expect(playerTier(90)).toBe("GOLD");
-    expect(playerTier(84)).toBe("GOLD");
-    expect(playerTier(83)).toBe("SILVER");
-    expect(playerTier(70)).toBe("SILVER");
-    expect(playerTier(69)).toBe("BRONZE");
+    expect(playerTier(90)).toBe("ELITE");
+    expect(playerTier(86)).toBe("ELITE");
+    expect(playerTier(85)).toBe("GOLD");
+    expect(playerTier(78)).toBe("GOLD");
+    expect(playerTier(77)).toBe("SILVER");
+    expect(playerTier(68)).toBe("SILVER");
+    expect(playerTier(67)).toBe("BRONZE");
     expect(playerTier(40)).toBe("BRONZE");
   });
 });
@@ -50,7 +53,7 @@ describe("squadStrength", () => {
 });
 
 describe("buildSquadTierPools", () => {
-  it("ranks squads strongest-first and splits them GOLD/SILVER/BRONZE by the configured fractions", () => {
+  it("ranks squads strongest-first and splits them ELITE/GOLD/SILVER/BRONZE by the configured fractions", () => {
     const byId = new Map<string, Player>();
     const squads: Squad[] = [];
     for (let s = 0; s < 48; s++) {
@@ -60,40 +63,42 @@ describe("buildSquadTierPools", () => {
       squads.push(makeSquad(`s${s}`, ids));
     }
     const pools = buildSquadTierPools(squads, byId);
-    expect(pools.GOLD.length + pools.SILVER.length + pools.BRONZE.length).toBe(48);
-    expect(pools.GOLD.length).toBe(3); // round(48 * 0.06)
-    expect(pools.SILVER.length).toBe(14); // round(48 * 0.30)
-    // The strongest squad (s47) must land in GOLD, the weakest (s0) in BRONZE.
-    expect(pools.GOLD.some((s) => s.id === "s47")).toBe(true);
+    expect(pools.ELITE.length + pools.GOLD.length + pools.SILVER.length + pools.BRONZE.length).toBe(48);
+    expect(pools.ELITE.length).toBe(2); // round(48 * 0.04)
+    expect(pools.GOLD.length).toBe(6); // round(48 * 0.12)
+    expect(pools.SILVER.length).toBe(14); // round(48 * 0.29)
+    // The strongest squad (s47) must land in ELITE, the weakest (s0) in BRONZE.
+    expect(pools.ELITE.some((s) => s.id === "s47")).toBe(true);
     expect(pools.BRONZE.some((s) => s.id === "s0")).toBe(true);
   });
 });
 
 describe("rollSpinTier", () => {
-  it("rolls GOLD/SILVER/BRONZE roughly matching the configured probabilities over many trials", () => {
+  it("rolls ELITE/GOLD/SILVER/BRONZE roughly matching the configured probabilities over many trials", () => {
     const rng = createRng("tier-distribution");
-    const counts = { GOLD: 0, SILVER: 0, BRONZE: 0 };
+    const counts: Record<Tier, number> = { ELITE: 0, GOLD: 0, SILVER: 0, BRONZE: 0 };
     for (let i = 0; i < 10000; i++) {
       counts[rollSpinTier(rng, 0)]++;
     }
+    expect(counts.ELITE / 10000).toBeCloseTo(0.1, 1);
     expect(counts.GOLD / 10000).toBeCloseTo(0.3, 1);
-    expect(counts.SILVER / 10000).toBeCloseTo(0.5, 1);
+    expect(counts.SILVER / 10000).toBeCloseTo(0.4, 1);
     expect(counts.BRONZE / 10000).toBeCloseTo(0.2, 1);
   });
 
-  it("forces GOLD once the bronze streak reaches the pity threshold", () => {
+  it("forces ELITE once the no-ELITE streak reaches the pity threshold", () => {
     const rng = createRng("pity-test");
-    expect(rollSpinTier(rng, 2)).toBe("GOLD");
-    expect(rollSpinTier(rng, 5)).toBe("GOLD");
+    expect(rollSpinTier(rng, 3)).toBe("ELITE");
+    expect(rollSpinTier(rng, 5)).toBe("ELITE");
   });
 });
 
-describe("nextBronzeStreak", () => {
-  it("increments on BRONZE and resets otherwise", () => {
-    expect(nextBronzeStreak(0, "BRONZE")).toBe(1);
-    expect(nextBronzeStreak(1, "BRONZE")).toBe(2);
-    expect(nextBronzeStreak(1, "GOLD")).toBe(0);
-    expect(nextBronzeStreak(2, "SILVER")).toBe(0);
+describe("nextNoEliteStreak", () => {
+  it("increments on a non-ELITE tier and resets on ELITE", () => {
+    expect(nextNoEliteStreak(0, "BRONZE")).toBe(1);
+    expect(nextNoEliteStreak(1, "SILVER")).toBe(2);
+    expect(nextNoEliteStreak(2, "GOLD")).toBe(3);
+    expect(nextNoEliteStreak(3, "ELITE")).toBe(0);
   });
 });
 
@@ -101,8 +106,22 @@ describe("pickSquadFromPool", () => {
   it("only ever returns a squad from the given pool", () => {
     const rng = createRng("pool-pick");
     const pool = [makeSquad("A", []), makeSquad("B", []), makeSquad("C", [])];
+    const pools = { ELITE: pool, GOLD: [], SILVER: [], BRONZE: [] };
     for (let i = 0; i < 50; i++) {
-      expect(pool).toContain(pickSquadFromPool(rng, pool));
+      expect(pool).toContain(pickSquadFromPool(rng, pool, pools, "ELITE"));
     }
+  });
+
+  it("falls back to the next tier down when the rolled tier's pool is empty", () => {
+    const rng = createRng("pool-fallback");
+    const goldPool = [makeSquad("G", [])];
+    const pools = { ELITE: [], GOLD: goldPool, SILVER: [], BRONZE: [] };
+    expect(pickSquadFromPool(rng, pools.ELITE, pools, "ELITE")).toBe(goldPool[0]);
+  });
+
+  it("throws rather than looping forever if every pool is empty", () => {
+    const rng = createRng("pool-empty");
+    const pools = { ELITE: [], GOLD: [], SILVER: [], BRONZE: [] };
+    expect(() => pickSquadFromPool(rng, pools.ELITE, pools, "ELITE")).toThrow();
   });
 });

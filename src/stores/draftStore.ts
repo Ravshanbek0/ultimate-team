@@ -3,7 +3,7 @@ import playersData from "../data/players.json";
 import squadsData from "../data/squads.json";
 import type { Player, Squad } from "../engine/types";
 import { DEFAULT_FORMATION, FORMATIONS, type FormationName, type FormationSlot } from "../engine/formations";
-import { buildSquadTierPools, nextBronzeStreak, pickSquadFromPool, rollSpinTier, type Tier } from "../engine/draftTiers";
+import { buildSquadTierPools, nextNoEliteStreak, pickSquadFromPool, rollSpinTier, type Tier } from "../engine/draftTiers";
 import type { RNG } from "../engine/rng";
 
 const PLAYERS = playersData as Player[];
@@ -36,7 +36,7 @@ interface DraftState {
   assignments: Record<string, string | null>;
   currentSpin: CurrentSpin | null;
   freeRespinsLeft: number;
-  bronzeStreak: number;
+  noEliteStreak: number;
 
   setFormation: (formation: FormationName) => void;
   spin: () => void;
@@ -54,14 +54,14 @@ function emptyAssignments(slots: FormationSlot[]): Record<string, string | null>
 function rollSpin(
   slots: FormationSlot[],
   assignments: Record<string, string | null>,
-  bronzeStreak: number,
-): { spin: CurrentSpin | null; bronzeStreak: number } {
+  noEliteStreak: number,
+): { spin: CurrentSpin | null; noEliteStreak: number } {
   const emptySlots = slots.filter((s) => !assignments[s.id]);
-  if (emptySlots.length === 0) return { spin: null, bronzeStreak };
+  if (emptySlots.length === 0) return { spin: null, noEliteStreak };
   const slot = emptySlots[Math.floor(rng() * emptySlots.length)];
-  const tier = rollSpinTier(rng, bronzeStreak);
-  const squad = pickSquadFromPool(rng, SQUAD_TIER_POOLS[tier]);
-  return { spin: { squad, slot, tier }, bronzeStreak: nextBronzeStreak(bronzeStreak, tier) };
+  const tier = rollSpinTier(rng, noEliteStreak);
+  const squad = pickSquadFromPool(rng, SQUAD_TIER_POOLS[tier], SQUAD_TIER_POOLS, tier);
+  return { spin: { squad, slot, tier }, noEliteStreak: nextNoEliteStreak(noEliteStreak, tier) };
 }
 
 export const useDraftStore = create<DraftState>((set, get) => ({
@@ -70,7 +70,7 @@ export const useDraftStore = create<DraftState>((set, get) => ({
   assignments: emptyAssignments(FORMATIONS[DEFAULT_FORMATION]),
   currentSpin: null,
   freeRespinsLeft: 1,
-  bronzeStreak: 0,
+  noEliteStreak: 0,
 
   setFormation: (formation) => {
     const slots = FORMATIONS[formation];
@@ -80,23 +80,23 @@ export const useDraftStore = create<DraftState>((set, get) => ({
       assignments: emptyAssignments(slots),
       currentSpin: null,
       freeRespinsLeft: 1,
-      bronzeStreak: 0,
+      noEliteStreak: 0,
     });
   },
 
   spin: () => {
-    const { slots, assignments, bronzeStreak } = get();
-    const result = rollSpin(slots, assignments, bronzeStreak);
-    set({ currentSpin: result.spin, bronzeStreak: result.bronzeStreak });
+    const { slots, assignments, noEliteStreak } = get();
+    const result = rollSpin(slots, assignments, noEliteStreak);
+    set({ currentSpin: result.spin, noEliteStreak: result.noEliteStreak });
   },
 
   respin: () => {
-    const { freeRespinsLeft, currentSpin, slots, assignments, bronzeStreak } = get();
+    const { freeRespinsLeft, currentSpin, slots, assignments, noEliteStreak } = get();
     if (freeRespinsLeft <= 0 || !currentSpin) return;
-    const result = rollSpin(slots, assignments, bronzeStreak);
+    const result = rollSpin(slots, assignments, noEliteStreak);
     set({
       currentSpin: result.spin,
-      bronzeStreak: result.bronzeStreak,
+      noEliteStreak: result.noEliteStreak,
       freeRespinsLeft: freeRespinsLeft - 1,
     });
   },
@@ -122,7 +122,7 @@ export const useDraftStore = create<DraftState>((set, get) => ({
       assignments: emptyAssignments(slots),
       currentSpin: null,
       freeRespinsLeft: 1,
-      bronzeStreak: 0,
+      noEliteStreak: 0,
     });
   },
 }));
