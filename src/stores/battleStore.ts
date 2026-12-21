@@ -16,7 +16,7 @@ import {
 import { computeTeamStrength, type XIEntry } from "../engine/strength";
 import { simulateMatch } from "../engine/match";
 import { mulberry32, hashSeed } from "../engine/rng";
-import { ensureSignedIn } from "../firebase/auth";
+import { getCurrentUser, signInWithEmail, signUpWithEmail, subscribeToAuthUser } from "../firebase/auth";
 import {
   createRoom,
   forfeitRoom,
@@ -97,7 +97,9 @@ interface BattleState {
   bidError: AuctionErrorCode | null;
   joinError: JoinRoomError | null;
 
-  init: () => Promise<void>;
+  init: () => void;
+  signUp: (email: string, password: string) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<void>;
   hostRoom: (name: string, formation: FormationName, budgetM: number) => Promise<string>;
   joinRoom: (name: string, code: string) => Promise<boolean>;
   leaveRoom: () => void;
@@ -110,6 +112,7 @@ interface BattleState {
 
 let unsubRoom: (() => void) | null = null;
 let unsubEvents: (() => void) | null = null;
+let unsubAuth: (() => void) | null = null;
 let latestEvents: RoomAuctionEvent[] = [];
 let lastTickSubmittedAt = 0;
 let finalTeamWritten = false;
@@ -136,8 +139,24 @@ export const useBattleStore = create<BattleState>((set, get) => ({
   bidError: null,
   joinError: null,
 
-  init: async () => {
-    const user = await ensureSignedIn();
+  init: () => {
+    // Resolve any session Firebase Auth already restored (e.g. on reload), then keep listening
+    // for sign-in/out so the UI reacts to signUp/signIn below without a manual refresh.
+    const existing = getCurrentUser();
+    if (existing) set({ uid: existing.uid });
+    if (unsubAuth) return;
+    unsubAuth = subscribeToAuthUser((user) => {
+      set({ uid: user?.uid ?? null });
+    });
+  },
+
+  signUp: async (email, password) => {
+    const user = await signUpWithEmail(email, password);
+    set({ uid: user.uid });
+  },
+
+  signIn: async (email, password) => {
+    const user = await signInWithEmail(email, password);
     set({ uid: user.uid });
   },
 

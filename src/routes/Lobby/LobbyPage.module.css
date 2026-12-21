@@ -46,6 +46,14 @@
   gap: var(--space-4);
 }
 
+.switchMode {
+  min-height: var(--touch-target);
+  color: var(--color-text-dim);
+  text-decoration: underline;
+  text-align: center;
+  align-self: center;
+}
+
 .nameInput,
 .codeInput {
   min-height: var(--touch-target);

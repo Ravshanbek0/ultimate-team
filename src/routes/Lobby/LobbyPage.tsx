@@ -7,7 +7,25 @@ import { useDraftStore } from "../../stores/draftStore";
 import { AUCTION_BUDGET_DEFAULT_M } from "../../engine/config";
 import styles from "./LobbyPage.module.css";
 
-type Mode = "menu" | "hosting";
+type Mode = "choice" | "host" | "join" | "hosting";
+type AuthMode = "signIn" | "signUp";
+
+const KNOWN_AUTH_ERROR_CODES = new Set([
+  "auth/email-already-in-use",
+  "auth/invalid-email",
+  "auth/weak-password",
+  "auth/invalid-credential",
+  "auth/wrong-password",
+  "auth/user-not-found",
+  "auth/too-many-requests",
+  "auth/operation-not-allowed",
+]);
+
+function authErrorKey(code: unknown): string {
+  return typeof code === "string" && KNOWN_AUTH_ERROR_CODES.has(code)
+    ? `lobby.authError.${code}`
+    : "lobby.authError.generic";
+}
 
 export function LobbyPage() {
   const t = useT();
@@ -18,24 +36,48 @@ export function LobbyPage() {
   const room = useBattleStore((s) => s.room);
   const joinError = useBattleStore((s) => s.joinError);
   const init = useBattleStore((s) => s.init);
+  const signUp = useBattleStore((s) => s.signUp);
+  const signIn = useBattleStore((s) => s.signIn);
   const hostRoom = useBattleStore((s) => s.hostRoom);
   const joinRoom = useBattleStore((s) => s.joinRoom);
   const leaveRoom = useBattleStore((s) => s.leaveRoom);
 
-  const [mode, setMode] = useState<Mode>("menu");
+  const [mode, setMode] = useState<Mode>("choice");
   const [name, setName] = useState("");
   const [codeInput, setCodeInput] = useState("");
   const [code, setCode] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [firebaseError, setFirebaseError] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthMode>("signIn");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [hostError, setHostError] = useState(false);
 
   useEffect(() => {
-    init().catch(() => setFirebaseError(true));
+    try {
+      init();
+    } catch {
+      setFirebaseError(true);
+    }
     return () => {
       leaveRoom();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const handleAuthSubmit = async () => {
+    setAuthBusy(true);
+    setAuthError(null);
+    try {
+      if (authMode === "signUp") await signUp(email, password);
+      else await signIn(email, password);
+    } catch (err) {
+      setAuthError(authErrorKey((err as { code?: unknown } | null)?.code));
+    }
+    setAuthBusy(false);
+  };
 
   useEffect(() => {
     const playerCount = room ? Object.keys(room.players ?? {}).length : 0;
@@ -48,17 +90,25 @@ export function LobbyPage() {
 
   const handleHost = async () => {
     setBusy(true);
-    const roomCode = await hostRoom(effectiveName, formation, AUCTION_BUDGET_DEFAULT_M);
-    setCode(roomCode);
-    setMode("hosting");
+    setHostError(false);
+    try {
+      const roomCode = await hostRoom(effectiveName, formation, AUCTION_BUDGET_DEFAULT_M);
+      setCode(roomCode);
+      setMode("hosting");
+    } catch {
+      setHostError(true);
+    }
     setBusy(false);
   };
 
   const handleJoin = async () => {
     setBusy(true);
-    const ok = await joinRoom(effectiveName, codeInput);
+    try {
+      await joinRoom(effectiveName, codeInput);
+    } catch {
+      setHostError(true);
+    }
     setBusy(false);
-    if (!ok) return;
   };
 
   if (firebaseError) {
@@ -81,10 +131,61 @@ export function LobbyPage() {
         <h1 className={styles.title}>{t("lobby.title")}</h1>
       </header>
 
-      {!uid && <p className={styles.status}>{t("common.loading")}</p>}
-
-      {uid && mode === "menu" && (
+      {!uid && (
         <section className={styles.menu}>
+          <input
+            className={styles.nameInput}
+            type="email"
+            autoComplete="email"
+            placeholder={t("lobby.emailPlaceholder")}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <input
+            className={styles.nameInput}
+            type="password"
+            autoComplete={authMode === "signUp" ? "new-password" : "current-password"}
+            placeholder={t("lobby.passwordPlaceholder")}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <Button
+            variant="primary"
+            onClick={handleAuthSubmit}
+            disabled={authBusy || !email.trim() || !password}
+          >
+            {t(authMode === "signUp" ? "lobby.signUp" : "lobby.signIn")}
+          </Button>
+          <button
+            type="button"
+            className={styles.switchMode}
+            onClick={() => {
+              setAuthMode((m) => (m === "signUp" ? "signIn" : "signUp"));
+              setAuthError(null);
+            }}
+          >
+            {t(authMode === "signUp" ? "lobby.switchToSignIn" : "lobby.switchToSignUp")}
+          </button>
+          {authError && <p className={styles.error}>{t(authError)}</p>}
+        </section>
+      )}
+
+      {uid && mode === "choice" && (
+        <section className={styles.menu}>
+          <Button variant="primary" onClick={() => setMode("host")}>
+            {t("lobby.createRoom")}
+          </Button>
+          <Button variant="secondary" onClick={() => setMode("join")}>
+            {t("lobby.joinRoom")}
+          </Button>
+        </section>
+      )}
+
+      {uid && mode === "host" && (
+        <section className={styles.menu}>
+          <button type="button" className={styles.switchMode} onClick={() => setMode("choice")}>
+            {t("common.back")}
+          </button>
           <input
             className={styles.nameInput}
             placeholder={t("lobby.namePlaceholder")}
@@ -95,6 +196,22 @@ export function LobbyPage() {
           <Button variant="primary" onClick={handleHost} disabled={busy}>
             {t("lobby.createRoom")}
           </Button>
+          {hostError && <p className={styles.error}>{t("lobby.hostError")}</p>}
+        </section>
+      )}
+
+      {uid && mode === "join" && (
+        <section className={styles.menu}>
+          <button type="button" className={styles.switchMode} onClick={() => setMode("choice")}>
+            {t("common.back")}
+          </button>
+          <input
+            className={styles.nameInput}
+            placeholder={t("lobby.namePlaceholder")}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={20}
+          />
           <div className={styles.joinRow}>
             <input
               className={styles.codeInput}
@@ -108,6 +225,7 @@ export function LobbyPage() {
             </Button>
           </div>
           {joinError && <p className={styles.error}>{t(`lobby.joinError.${joinError}`)}</p>}
+          {hostError && <p className={styles.error}>{t("lobby.hostError")}</p>}
         </section>
       )}
 
