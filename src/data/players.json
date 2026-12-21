@@ -73,7 +73,7 @@
     "name": "Vladimír Coufal",
     "nation": "CZE",
     "positions": [
-      "LB"
+      "RB"
     ],
     "rating": 65,
     "attack": 50,
@@ -106,7 +106,7 @@
     "name": "David Jurásek",
     "nation": "CZE",
     "positions": [
-      "RB"
+      "LB"
     ],
     "rating": 64,
     "attack": 49,
@@ -150,22 +150,22 @@
     "name": "Lukáš Červ",
     "nation": "CZE",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 64,
-    "attack": 49,
-    "defense": 69
+    "attack": 56,
+    "defense": 56
   },
   {
     "id": "lukas-provod-26",
     "name": "Lukáš Provod",
     "nation": "CZE",
     "positions": [
-      "CM"
+      "CAM"
     ],
     "rating": 67,
-    "attack": 59,
-    "defense": 59
+    "attack": 67,
+    "defense": 47
   },
   {
     "id": "michal-sadilek-26",
@@ -183,11 +183,11 @@
     "name": "Tomáš Souček",
     "nation": "CZE",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 81,
-    "attack": 73,
-    "defense": 73
+    "attack": 66,
+    "defense": 86
   },
   {
     "id": "alexandr-sojka-26",
@@ -216,22 +216,22 @@
     "name": "Adam Hložek",
     "nation": "CZE",
     "positions": [
-      "ST"
+      "LW"
     ],
     "rating": 69,
-    "attack": 74,
-    "defense": 39
+    "attack": 71,
+    "defense": 44
   },
   {
     "id": "patrik-schick-26",
     "name": "Patrik Schick",
     "nation": "CZE",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 73,
-    "attack": 75,
-    "defense": 48
+    "attack": 78,
+    "defense": 43
   },
   {
     "id": "jan-kuchta-26",
@@ -260,7 +260,7 @@
     "name": "Pavel Šulc",
     "nation": "CZE",
     "positions": [
-      "LW"
+      "RW"
     ],
     "rating": 74,
     "attack": 76,
@@ -329,11 +329,11 @@
     "name": "Jorge Sánchez",
     "nation": "MEX",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 69,
-    "attack": 44,
-    "defense": 77
+    "attack": 54,
+    "defense": 71
   },
   {
     "id": "cesar-montes-26",
@@ -351,22 +351,22 @@
     "name": "Edson Álvarez",
     "nation": "MEX",
     "positions": [
-      "RB"
+      "CDM"
     ],
     "rating": 83,
     "attack": 68,
-    "defense": 85
+    "defense": 88
   },
   {
     "id": "johan-vasquez-26",
     "name": "Johan Vásquez",
     "nation": "MEX",
     "positions": [
-      "LB"
+      "CB"
     ],
     "rating": 68,
-    "attack": 53,
-    "defense": 70
+    "attack": 43,
+    "defense": 76
   },
   {
     "id": "israel-reyes-26",
@@ -395,7 +395,7 @@
     "name": "Jesús Gallardo",
     "nation": "MEX",
     "positions": [
-      "RB"
+      "LB"
     ],
     "rating": 75,
     "attack": 60,
@@ -417,11 +417,11 @@
     "name": "Luis Romo",
     "nation": "MEX",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 75,
-    "attack": 60,
-    "defense": 80
+    "attack": 67,
+    "defense": 67
   },
   {
     "id": "alvaro-fidalgo-26",
@@ -461,11 +461,11 @@
     "name": "Gilberto Mora",
     "nation": "MEX",
     "positions": [
-      "CDM"
+      "CAM"
     ],
     "rating": 58,
-    "attack": 43,
-    "defense": 63
+    "attack": 58,
+    "defense": 38
   },
   {
     "id": "luis-chavez-26",
@@ -571,7 +571,7 @@
     "name": "Roberto Alvarado",
     "nation": "MEX",
     "positions": [
-      "LW"
+      "RW"
     ],
     "rating": 79,
     "attack": 81,
@@ -640,7 +640,7 @@
     "name": "Aubrey Modiba",
     "nation": "RSA",
     "positions": [
-      "RB"
+      "LB"
     ],
     "rating": 65,
     "attack": 50,
@@ -728,26 +728,15 @@
     "name": "Teboho Mokoena",
     "nation": "RSA",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 67,
-    "attack": 59,
-    "defense": 59
+    "attack": 52,
+    "defense": 72
   },
   {
     "id": "thalente-mbatha-26",
     "name": "Thalente Mbatha",
-    "nation": "RSA",
-    "positions": [
-      "CDM"
-    ],
-    "rating": 65,
-    "attack": 50,
-    "defense": 70
-  },
-  {
-    "id": "themba-zwane-26",
-    "name": "Themba Zwane",
     "nation": "RSA",
     "positions": [
       "CM"
@@ -755,6 +744,17 @@
     "rating": 65,
     "attack": 57,
     "defense": 57
+  },
+  {
+    "id": "themba-zwane-26",
+    "name": "Themba Zwane",
+    "nation": "RSA",
+    "positions": [
+      "CAM"
+    ],
+    "rating": 65,
+    "attack": 65,
+    "defense": 45
   },
   {
     "id": "sphephelo-sithole-26",
@@ -783,11 +783,11 @@
     "name": "Oswin Appollis",
     "nation": "RSA",
     "positions": [
-      "ST"
+      "LW"
     ],
     "rating": 65,
-    "attack": 70,
-    "defense": 35
+    "attack": 67,
+    "defense": 40
   },
   {
     "id": "tshepang-moremi-26",
@@ -805,22 +805,22 @@
     "name": "Lyle Foster",
     "nation": "RSA",
     "positions": [
-      "RW"
+      "ST"
     ],
     "rating": 69,
-    "attack": 71,
-    "defense": 44
+    "attack": 74,
+    "defense": 39
   },
   {
     "id": "relebohile-mofokeng-26",
     "name": "Relebohile Mofokeng",
     "nation": "RSA",
     "positions": [
-      "ST"
+      "RW"
     ],
     "rating": 62,
-    "attack": 67,
-    "defense": 32
+    "attack": 64,
+    "defense": 37
   },
   {
     "id": "thapelo-maseko-26",
@@ -984,7 +984,7 @@
     "name": "Seol Young-woo",
     "nation": "KOR",
     "positions": [
-      "LB"
+      "RB"
     ],
     "rating": 66,
     "attack": 51,
@@ -1017,22 +1017,22 @@
     "name": "Hwang In-beom",
     "nation": "KOR",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 78,
-    "attack": 63,
-    "defense": 83
+    "attack": 70,
+    "defense": 70
   },
   {
     "id": "paik-seung-ho-26",
     "name": "Paik Seung-ho",
     "nation": "KOR",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 63,
-    "attack": 55,
-    "defense": 55
+    "attack": 48,
+    "defense": 68
   },
   {
     "id": "lee-jae-sung-26",
@@ -1072,11 +1072,11 @@
     "name": "Lee Kang-in",
     "nation": "KOR",
     "positions": [
-      "CM"
+      "RW"
     ],
     "rating": 79,
-    "attack": 71,
-    "defense": 71
+    "attack": 81,
+    "defense": 54
   },
   {
     "id": "yang-hyun-jun-26",
@@ -1149,11 +1149,11 @@
     "name": "Oh Hyeon-gyu",
     "nation": "KOR",
     "positions": [
-      "RW"
+      "ST"
     ],
     "rating": 74,
-    "attack": 76,
-    "defense": 49
+    "attack": 79,
+    "defense": 44
   },
   {
     "id": "nikola-vasilj-26",
@@ -1240,11 +1240,11 @@
     "name": "Amar Dedić",
     "nation": "BIH",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 74,
-    "attack": 49,
-    "defense": 82
+    "attack": 59,
+    "defense": 76
   },
   {
     "id": "nikola-katic-26",
@@ -1295,11 +1295,11 @@
     "name": "Armin Gigović",
     "nation": "BIH",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 66,
-    "attack": 51,
-    "defense": 71
+    "attack": 58,
+    "defense": 58
   },
   {
     "id": "ivan-basic-26",
@@ -1383,40 +1383,40 @@
     "name": "Ermedin Demirović",
     "nation": "BIH",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 70,
-    "attack": 72,
-    "defense": 45
+    "attack": 75,
+    "defense": 40
   },
   {
     "id": "edin-dzeko-26",
     "name": "Edin Džeko",
     "nation": "BIH",
     "positions": [
-      "RW"
+      "ST"
     ],
     "rating": 80,
-    "attack": 82,
-    "defense": 55
+    "attack": 85,
+    "defense": 50
   },
   {
     "id": "kerim-alajbegovic-26",
     "name": "Kerim Alajbegović",
     "nation": "BIH",
     "positions": [
-      "ST"
+      "LW"
     ],
     "rating": 61,
-    "attack": 66,
-    "defense": 31
+    "attack": 63,
+    "defense": 36
   },
   {
     "id": "esmir-bajraktarevic-26",
     "name": "Esmir Bajraktarević",
     "nation": "BIH",
     "positions": [
-      "LW"
+      "RW"
     ],
     "rating": 72,
     "attack": 74,
@@ -1485,11 +1485,11 @@
     "name": "Alistair Johnston",
     "nation": "CAN",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 77,
-    "attack": 52,
-    "defense": 85
+    "attack": 62,
+    "defense": 79
   },
   {
     "id": "alfie-jones-26",
@@ -1595,11 +1595,11 @@
     "name": "Stephen Eustáquio",
     "nation": "CAN",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 74,
-    "attack": 59,
-    "defense": 79
+    "attack": 66,
+    "defense": 66
   },
   {
     "id": "ismael-kone-26",
@@ -1672,11 +1672,11 @@
     "name": "Jonathan David",
     "nation": "CAN",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 89,
-    "attack": 91,
-    "defense": 64
+    "attack": 94,
+    "defense": 59
   },
   {
     "id": "tani-oluwaseyi-26",
@@ -1694,11 +1694,11 @@
     "name": "Tajon Buchanan",
     "nation": "CAN",
     "positions": [
-      "ST"
+      "RW"
     ],
     "rating": 76,
-    "attack": 81,
-    "defense": 46
+    "attack": 78,
+    "defense": 51
   },
   {
     "id": "ali-ahmed-26",
@@ -1774,11 +1774,11 @@
     "name": "Pedro Miguel",
     "nation": "QAT",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 68,
-    "attack": 43,
-    "defense": 76
+    "attack": 53,
+    "defense": 70
   },
   {
     "id": "lucas-mendes-26",
@@ -1829,22 +1829,22 @@
     "name": "Homam Ahmed",
     "nation": "QAT",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 71,
-    "attack": 46,
-    "defense": 79
+    "attack": 56,
+    "defense": 73
   },
   {
     "id": "boualem-khoukhi-26",
     "name": "Boualem Khoukhi",
     "nation": "QAT",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 72,
-    "attack": 57,
-    "defense": 74
+    "attack": 47,
+    "defense": 80
   },
   {
     "id": "sultan-al-brake-26",
@@ -1906,11 +1906,11 @@
     "name": "Ahmed Fathy",
     "nation": "QAT",
     "positions": [
-      "CAM"
+      "CM"
     ],
     "rating": 61,
-    "attack": 61,
-    "defense": 41
+    "attack": 53,
+    "defense": 53
   },
   {
     "id": "assim-madibo-26",
@@ -1939,7 +1939,7 @@
     "name": "Edmilson Junior",
     "nation": "QAT",
     "positions": [
-      "LW"
+      "RW"
     ],
     "rating": 59,
     "attack": 61,
@@ -2074,44 +2074,44 @@
     "name": "Silvan Widmer",
     "nation": "SUI",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 68,
-    "attack": 43,
-    "defense": 76
+    "attack": 53,
+    "defense": 70
   },
   {
     "id": "nico-elvedi-26",
     "name": "Nico Elvedi",
     "nation": "SUI",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 69,
-    "attack": 54,
-    "defense": 71
+    "attack": 44,
+    "defense": 77
   },
   {
     "id": "manuel-akanji-26",
     "name": "Manuel Akanji",
     "nation": "SUI",
     "positions": [
-      "LB"
+      "CB"
     ],
     "rating": 83,
-    "attack": 68,
-    "defense": 85
+    "attack": 58,
+    "defense": 91
   },
   {
     "id": "ricardo-rodriguez-26",
     "name": "Ricardo Rodriguez",
     "nation": "SUI",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 81,
-    "attack": 56,
-    "defense": 89
+    "attack": 66,
+    "defense": 83
   },
   {
     "id": "eray-comert-26",
@@ -2162,11 +2162,11 @@
     "name": "Remo Freuler",
     "nation": "SUI",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 74,
-    "attack": 59,
-    "defense": 79
+    "attack": 66,
+    "defense": 66
   },
   {
     "id": "johan-manzambi-26",
@@ -2184,11 +2184,11 @@
     "name": "Granit Xhaka",
     "nation": "SUI",
     "positions": [
-      "CAM"
+      "CDM"
     ],
     "rating": 73,
-    "attack": 73,
-    "defense": 53
+    "attack": 58,
+    "defense": 78
   },
   {
     "id": "ardon-jashari-26",
@@ -2250,7 +2250,7 @@
     "name": "Dan Ndoye",
     "nation": "SUI",
     "positions": [
-      "LW"
+      "RW"
     ],
     "rating": 74,
     "attack": 76,
@@ -2272,11 +2272,11 @@
     "name": "Rubén Vargas",
     "nation": "SUI",
     "positions": [
-      "ST"
+      "LW"
     ],
     "rating": 79,
-    "attack": 84,
-    "defense": 49
+    "attack": 81,
+    "defense": 54
   },
   {
     "id": "noah-okafor-26",
@@ -2374,7 +2374,7 @@
     "name": "Alex Sandro",
     "nation": "BRA",
     "positions": [
-      "RB"
+      "LB"
     ],
     "rating": 69,
     "attack": 54,
@@ -2385,7 +2385,7 @@
     "name": "Danilo Luiz",
     "nation": "BRA",
     "positions": [
-      "LB"
+      "RB"
     ],
     "rating": 76,
     "attack": 61,
@@ -2495,11 +2495,11 @@
     "name": "Lucas Paquetá",
     "nation": "BRA",
     "positions": [
-      "CDM"
+      "CAM"
     ],
     "rating": 78,
-    "attack": 63,
-    "defense": 83
+    "attack": 78,
+    "defense": 58
   },
   {
     "id": "vinicius-junior-26",
@@ -2517,11 +2517,11 @@
     "name": "Matheus Cunha",
     "nation": "BRA",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 76,
-    "attack": 78,
-    "defense": 51
+    "attack": 81,
+    "defense": 46
   },
   {
     "id": "neymar-26",
@@ -2539,11 +2539,11 @@
     "name": "Raphinha",
     "nation": "BRA",
     "positions": [
-      "ST"
+      "RW"
     ],
     "rating": 76,
-    "attack": 81,
-    "defense": 46
+    "attack": 78,
+    "defense": 51
   },
   {
     "id": "endrick-26",
@@ -2641,11 +2641,11 @@
     "name": "Carlens Arcus",
     "nation": "HAI",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 69,
-    "attack": 44,
-    "defense": 77
+    "attack": 54,
+    "defense": 71
   },
   {
     "id": "keeto-thermoncy-26",
@@ -2663,26 +2663,15 @@
     "name": "Ricardo Adé",
     "nation": "HAI",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 61,
-    "attack": 46,
-    "defense": 63
+    "attack": 36,
+    "defense": 69
   },
   {
     "id": "hannes-delcroix-26",
     "name": "Hannes Delcroix",
-    "nation": "HAI",
-    "positions": [
-      "LB"
-    ],
-    "rating": 64,
-    "attack": 49,
-    "defense": 66
-  },
-  {
-    "id": "martin-experience-26",
-    "name": "Martin Expérience",
     "nation": "HAI",
     "positions": [
       "CB"
@@ -2690,6 +2679,17 @@
     "rating": 64,
     "attack": 39,
     "defense": 72
+  },
+  {
+    "id": "martin-experience-26",
+    "name": "Martin Expérience",
+    "nation": "HAI",
+    "positions": [
+      "LB"
+    ],
+    "rating": 64,
+    "attack": 49,
+    "defense": 66
   },
   {
     "id": "duke-lacroix-26",
@@ -2740,22 +2740,22 @@
     "name": "Carl Sainté",
     "nation": "HAI",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 67,
-    "attack": 59,
-    "defense": 59
+    "attack": 52,
+    "defense": 72
   },
   {
     "id": "jean-ricner-bellegarde-26",
     "name": "Jean-Ricner Bellegarde",
     "nation": "HAI",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 62,
-    "attack": 47,
-    "defense": 67
+    "attack": 54,
+    "defense": 54
   },
   {
     "id": "danley-jean-jacques-26",
@@ -2795,18 +2795,18 @@
     "name": "Derrick Etienne Jr.",
     "nation": "HAI",
     "positions": [
-      "ST"
+      "LW"
     ],
     "rating": 64,
-    "attack": 69,
-    "defense": 34
+    "attack": 66,
+    "defense": 39
   },
   {
     "id": "duckens-nazon-26",
     "name": "Duckens Nazon",
     "nation": "HAI",
     "positions": [
-      "LW"
+      "RW"
     ],
     "rating": 72,
     "attack": 74,
@@ -2850,11 +2850,11 @@
     "name": "Wilson Isidor",
     "nation": "HAI",
     "positions": [
-      "RW"
+      "ST"
     ],
     "rating": 63,
-    "attack": 65,
-    "defense": 38
+    "attack": 68,
+    "defense": 33
   },
   {
     "id": "yassin-fortune-26",
@@ -2941,11 +2941,11 @@
     "name": "Noussair Mazraoui",
     "nation": "MAR",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 79,
-    "attack": 54,
-    "defense": 87
+    "attack": 64,
+    "defense": 81
   },
   {
     "id": "marwane-saadane-26",
@@ -3029,11 +3029,11 @@
     "name": "Sofyan Amrabat",
     "nation": "MAR",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 76,
-    "attack": 68,
-    "defense": 68
+    "attack": 61,
+    "defense": 81
   },
   {
     "id": "ayyoub-bouaddi-26",
@@ -3062,22 +3062,22 @@
     "name": "Azzedine Ounahi",
     "nation": "MAR",
     "positions": [
-      "CAM"
+      "CM"
     ],
     "rating": 73,
-    "attack": 73,
-    "defense": 53
+    "attack": 65,
+    "defense": 65
   },
   {
     "id": "ismael-saibari-26",
     "name": "Ismael Saibari",
     "nation": "MAR",
     "positions": [
-      "CM"
+      "LW"
     ],
     "rating": 74,
-    "attack": 66,
-    "defense": 66
+    "attack": 76,
+    "defense": 49
   },
   {
     "id": "samir-el-mourabet-26",
@@ -3139,7 +3139,7 @@
     "name": "Brahim Díaz",
     "nation": "MAR",
     "positions": [
-      "LW"
+      "RW"
     ],
     "rating": 80,
     "attack": 82,
@@ -3230,11 +3230,11 @@
     "name": "Andy Robertson",
     "nation": "SCO",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 85,
-    "attack": 60,
-    "defense": 93
+    "attack": 70,
+    "defense": 87
   },
   {
     "id": "grant-hanley-26",
@@ -3296,7 +3296,7 @@
     "name": "Nathan Patterson",
     "nation": "SCO",
     "positions": [
-      "LB"
+      "RB"
     ],
     "rating": 71,
     "attack": 56,
@@ -3340,11 +3340,11 @@
     "name": "John McGinn",
     "nation": "SCO",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 77,
-    "attack": 62,
-    "defense": 82
+    "attack": 69,
+    "defense": 69
   },
   {
     "id": "tyler-fletcher-26",
@@ -3362,11 +3362,11 @@
     "name": "Ryan Christie",
     "nation": "SCO",
     "positions": [
-      "CAM"
+      "RW"
     ],
     "rating": 78,
-    "attack": 78,
-    "defense": 58
+    "attack": 80,
+    "defense": 53
   },
   {
     "id": "lewis-ferguson-26",
@@ -3406,11 +3406,11 @@
     "name": "Ché Adams",
     "nation": "SCO",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 68,
-    "attack": 70,
-    "defense": 43
+    "attack": 73,
+    "defense": 38
   },
   {
     "id": "ross-stewart-26",
@@ -3428,11 +3428,11 @@
     "name": "Ben Gannon-Doak",
     "nation": "SCO",
     "positions": [
-      "ST"
+      "LW"
     ],
     "rating": 70,
-    "attack": 75,
-    "defense": 40
+    "attack": 72,
+    "defense": 45
   },
   {
     "id": "george-hirst-26",
@@ -3552,11 +3552,11 @@
     "name": "Jason Geria",
     "nation": "AUS",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 63,
-    "attack": 38,
-    "defense": 71
+    "attack": 48,
+    "defense": 65
   },
   {
     "id": "kai-trewin-26",
@@ -3585,11 +3585,11 @@
     "name": "Harry Souttar",
     "nation": "AUS",
     "positions": [
-      "LB"
+      "CB"
     ],
     "rating": 65,
-    "attack": 50,
-    "defense": 67
+    "attack": 40,
+    "defense": 73
   },
   {
     "id": "cameron-burgess-26",
@@ -3651,11 +3651,11 @@
     "name": "Jackson Irvine",
     "nation": "AUS",
     "positions": [
-      "CAM"
+      "CM"
     ],
     "rating": 70,
-    "attack": 70,
-    "defense": 50
+    "attack": 62,
+    "defense": 62
   },
   {
     "id": "paul-okon-engstler-26",
@@ -3684,11 +3684,11 @@
     "name": "Mohamed Touré",
     "nation": "AUS",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 62,
-    "attack": 64,
-    "defense": 37
+    "attack": 67,
+    "defense": 32
   },
   {
     "id": "ajdin-hrustic-26",
@@ -3706,18 +3706,18 @@
     "name": "Awer Mabil",
     "nation": "AUS",
     "positions": [
-      "ST"
+      "LW"
     ],
     "rating": 62,
-    "attack": 67,
-    "defense": 32
+    "attack": 64,
+    "defense": 37
   },
   {
     "id": "nestory-irankunda-26",
     "name": "Nestory Irankunda",
     "nation": "AUS",
     "positions": [
-      "LW"
+      "RW"
     ],
     "rating": 65,
     "attack": 67,
@@ -3841,11 +3841,11 @@
     "name": "Júnior Alonso",
     "nation": "PAR",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 73,
-    "attack": 48,
-    "defense": 81
+    "attack": 58,
+    "defense": 75
   },
   {
     "id": "jose-canale-26",
@@ -3863,11 +3863,11 @@
     "name": "Gustavo Gómez",
     "nation": "PAR",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 78,
-    "attack": 63,
-    "defense": 80
+    "attack": 53,
+    "defense": 86
   },
   {
     "id": "alexandro-maidana-26",
@@ -3885,6 +3885,17 @@
     "name": "Ramón Sosa",
     "nation": "PAR",
     "positions": [
+      "LW"
+    ],
+    "rating": 72,
+    "attack": 74,
+    "defense": 47
+  },
+  {
+    "id": "diego-gomez-26",
+    "name": "Diego Gómez",
+    "nation": "PAR",
+    "positions": [
       "CM"
     ],
     "rating": 72,
@@ -3892,26 +3903,15 @@
     "defense": 64
   },
   {
-    "id": "diego-gomez-26",
-    "name": "Diego Gómez",
-    "nation": "PAR",
-    "positions": [
-      "CDM"
-    ],
-    "rating": 72,
-    "attack": 57,
-    "defense": 77
-  },
-  {
     "id": "miguel-almiron-26",
     "name": "Miguel Almirón",
     "nation": "PAR",
     "positions": [
-      "CM"
+      "RW"
     ],
     "rating": 70,
-    "attack": 62,
-    "defense": 62
+    "attack": 72,
+    "defense": 45
   },
   {
     "id": "mauricio-26",
@@ -3929,22 +3929,22 @@
     "name": "Andrés Cubas",
     "nation": "PAR",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 64,
-    "attack": 56,
-    "defense": 56
+    "attack": 49,
+    "defense": 69
   },
   {
     "id": "damian-bobadilla-26",
     "name": "Damián Bobadilla",
     "nation": "PAR",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 71,
-    "attack": 56,
-    "defense": 76
+    "attack": 63,
+    "defense": 63
   },
   {
     "id": "braian-ojeda-26",
@@ -4086,11 +4086,11 @@
     "name": "Zeki Çelik",
     "nation": "TUR",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 73,
-    "attack": 48,
-    "defense": 81
+    "attack": 58,
+    "defense": 75
   },
   {
     "id": "merih-demiral-26",
@@ -4196,33 +4196,33 @@
     "name": "Orkun Kökçü",
     "nation": "TUR",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 74,
-    "attack": 59,
-    "defense": 79
+    "attack": 66,
+    "defense": 66
   },
   {
     "id": "hakan-calhanoglu-26",
     "name": "Hakan Çalhanoğlu",
     "nation": "TUR",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 85,
-    "attack": 77,
-    "defense": 77
+    "attack": 70,
+    "defense": 90
   },
   {
     "id": "ismail-yuksek-26",
     "name": "İsmail Yüksek",
     "nation": "TUR",
     "positions": [
-      "CAM"
+      "CM"
     ],
     "rating": 73,
-    "attack": 73,
-    "defense": 53
+    "attack": 65,
+    "defense": 65
   },
   {
     "id": "kaan-ayhan-26",
@@ -4251,7 +4251,7 @@
     "name": "Arda Güler",
     "nation": "TUR",
     "positions": [
-      "LW"
+      "RW"
     ],
     "rating": 79,
     "attack": 81,
@@ -4273,11 +4273,11 @@
     "name": "Kenan Yıldız",
     "nation": "TUR",
     "positions": [
-      "ST"
+      "LW"
     ],
     "rating": 78,
-    "attack": 83,
-    "defense": 48
+    "attack": 80,
+    "defense": 53
   },
   {
     "id": "irfan-can-kahveci-26",
@@ -4375,11 +4375,11 @@
     "name": "Sergiño Dest",
     "nation": "USA",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 73,
-    "attack": 48,
-    "defense": 81
+    "attack": 58,
+    "defense": 75
   },
   {
     "id": "chris-richards-26",
@@ -4397,7 +4397,7 @@
     "name": "Antonee Robinson",
     "nation": "USA",
     "positions": [
-      "RB"
+      "LB"
     ],
     "rating": 76,
     "attack": 61,
@@ -4485,11 +4485,11 @@
     "name": "Tyler Adams",
     "nation": "USA",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 74,
-    "attack": 66,
-    "defense": 66
+    "attack": 59,
+    "defense": 79
   },
   {
     "id": "giovanni-reyna-26",
@@ -4540,11 +4540,11 @@
     "name": "Malik Tillman",
     "nation": "USA",
     "positions": [
-      "CDM"
+      "CAM"
     ],
     "rating": 74,
-    "attack": 59,
-    "defense": 79
+    "attack": 74,
+    "defense": 54
   },
   {
     "id": "ricardo-pepi-26",
@@ -4595,11 +4595,11 @@
     "name": "Folarin Balogun",
     "nation": "USA",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 73,
-    "attack": 75,
-    "defense": 48
+    "attack": 78,
+    "defense": 43
   },
   {
     "id": "timothy-weah-26",
@@ -4664,11 +4664,11 @@
     "name": "Shurandy Sambo",
     "nation": "CUW",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 63,
-    "attack": 38,
-    "defense": 71
+    "attack": 48,
+    "defense": 65
   },
   {
     "id": "jurien-gaari-26",
@@ -4752,22 +4752,22 @@
     "name": "Godfried Roemeratoe",
     "nation": "CUW",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 63,
-    "attack": 55,
-    "defense": 55
+    "attack": 48,
+    "defense": 68
   },
   {
     "id": "juninho-bacuna-26",
     "name": "Juninho Bacuna",
     "nation": "CUW",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 68,
-    "attack": 53,
-    "defense": 73
+    "attack": 60,
+    "defense": 60
   },
   {
     "id": "livano-comenencia-26",
@@ -4785,11 +4785,11 @@
     "name": "Leandro Bacuna",
     "nation": "CUW",
     "positions": [
-      "CAM"
+      "CM"
     ],
     "rating": 69,
-    "attack": 69,
-    "defense": 49
+    "attack": 61,
+    "defense": 61
   },
   {
     "id": "ar-jany-martha-26",
@@ -4807,11 +4807,11 @@
     "name": "Tahith Chong",
     "nation": "CUW",
     "positions": [
-      "CDM"
+      "RW"
     ],
     "rating": 62,
-    "attack": 47,
-    "defense": 67
+    "attack": 64,
+    "defense": 37
   },
   {
     "id": "kevin-felida-26",
@@ -4986,33 +4986,33 @@
     "name": "Willian Pacho",
     "nation": "ECU",
     "positions": [
-      "LB"
+      "CB"
     ],
     "rating": 75,
-    "attack": 60,
-    "defense": 77
+    "attack": 50,
+    "defense": 83
   },
   {
     "id": "pervis-estupinan-26",
     "name": "Pervis Estupiñán",
     "nation": "ECU",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 81,
-    "attack": 56,
-    "defense": 89
+    "attack": 66,
+    "defense": 83
   },
   {
     "id": "angelo-preciado-26",
     "name": "Ángelo Preciado",
     "nation": "ECU",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 75,
-    "attack": 50,
-    "defense": 83
+    "attack": 60,
+    "defense": 77
   },
   {
     "id": "jackson-porozo-26",
@@ -5063,11 +5063,11 @@
     "name": "Kendry Páez",
     "nation": "ECU",
     "positions": [
-      "CM"
+      "CAM"
     ],
     "rating": 70,
-    "attack": 62,
-    "defense": 62
+    "attack": 70,
+    "defense": 50
   },
   {
     "id": "alan-minda-26",
@@ -5118,22 +5118,22 @@
     "name": "Moisés Caicedo",
     "nation": "ECU",
     "positions": [
-      "CAM"
+      "CDM"
     ],
     "rating": 79,
-    "attack": 79,
-    "defense": 59
+    "attack": 64,
+    "defense": 84
   },
   {
     "id": "john-yeboah-26",
     "name": "John Yeboah",
     "nation": "ECU",
     "positions": [
-      "ST"
+      "LW"
     ],
     "rating": 64,
-    "attack": 69,
-    "defense": 34
+    "attack": 66,
+    "defense": 39
   },
   {
     "id": "kevin-rodriguez-26",
@@ -5151,11 +5151,11 @@
     "name": "Enner Valencia",
     "nation": "ECU",
     "positions": [
-      "RW"
+      "ST"
     ],
     "rating": 77,
-    "attack": 79,
-    "defense": 52
+    "attack": 82,
+    "defense": 47
   },
   {
     "id": "jordy-caicedo-26",
@@ -5173,7 +5173,7 @@
     "name": "Gonzalo Plata",
     "nation": "ECU",
     "positions": [
-      "LW"
+      "RW"
     ],
     "rating": 76,
     "attack": 78,
@@ -5264,22 +5264,22 @@
     "name": "Jonathan Tah",
     "nation": "GER",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 77,
-    "attack": 62,
-    "defense": 79
+    "attack": 52,
+    "defense": 85
   },
   {
     "id": "joshua-kimmich-26",
     "name": "Joshua Kimmich",
     "nation": "GER",
     "positions": [
-      "CDM"
+      "RB"
     ],
     "rating": 90,
     "attack": 75,
-    "defense": 95
+    "defense": 92
   },
   {
     "id": "nico-schlotterbeck-26",
@@ -5308,7 +5308,7 @@
     "name": "David Raum",
     "nation": "GER",
     "positions": [
-      "RB"
+      "LB"
     ],
     "rating": 74,
     "attack": 59,
@@ -5330,22 +5330,22 @@
     "name": "Aleksandar Pavlović",
     "nation": "GER",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 73,
-    "attack": 65,
-    "defense": 65
+    "attack": 58,
+    "defense": 78
   },
   {
     "id": "leon-goretzka-26",
     "name": "Leon Goretzka",
     "nation": "GER",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 81,
-    "attack": 66,
-    "defense": 86
+    "attack": 73,
+    "defense": 73
   },
   {
     "id": "jamie-leweling-26",
@@ -5396,22 +5396,22 @@
     "name": "Florian Wirtz",
     "nation": "GER",
     "positions": [
-      "CM"
+      "LW"
     ],
     "rating": 78,
-    "attack": 70,
-    "defense": 70
+    "attack": 80,
+    "defense": 53
   },
   {
     "id": "leroy-sane-26",
     "name": "Leroy Sané",
     "nation": "GER",
     "positions": [
-      "CAM"
+      "RW"
     ],
     "rating": 77,
-    "attack": 77,
-    "defense": 57
+    "attack": 79,
+    "defense": 52
   },
   {
     "id": "nadiem-amiri-26",
@@ -5542,11 +5542,11 @@
     "name": "Ghislain Konan",
     "nation": "CIV",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 67,
-    "attack": 42,
-    "defense": 75
+    "attack": 52,
+    "defense": 69
   },
   {
     "id": "wilfried-singo-26",
@@ -5564,11 +5564,11 @@
     "name": "Odilon Kossounou",
     "nation": "CIV",
     "positions": [
-      "LB"
+      "CB"
     ],
     "rating": 72,
-    "attack": 57,
-    "defense": 74
+    "attack": 47,
+    "defense": 80
   },
   {
     "id": "christopher-operi-26",
@@ -5608,11 +5608,11 @@
     "name": "Evan Ndicka",
     "nation": "CIV",
     "positions": [
-      "LB"
+      "CB"
     ],
     "rating": 70,
-    "attack": 55,
-    "defense": 72
+    "attack": 45,
+    "defense": 78
   },
   {
     "id": "jean-michael-seri-26",
@@ -5630,11 +5630,11 @@
     "name": "Seko Fofana",
     "nation": "CIV",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 74,
-    "attack": 59,
-    "defense": 79
+    "attack": 66,
+    "defense": 66
   },
   {
     "id": "franck-kessie-26",
@@ -5652,11 +5652,11 @@
     "name": "Ibrahim Sangaré",
     "nation": "CIV",
     "positions": [
-      "CAM"
+      "CDM"
     ],
     "rating": 74,
-    "attack": 74,
-    "defense": 54
+    "attack": 59,
+    "defense": 79
   },
   {
     "id": "parfait-guiagon-26",
@@ -5707,7 +5707,7 @@
     "name": "Yan Diomande",
     "nation": "CIV",
     "positions": [
-      "RW"
+      "LW"
     ],
     "rating": 70,
     "attack": 72,
@@ -5762,11 +5762,11 @@
     "name": "Evann Guessand",
     "nation": "CIV",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 71,
-    "attack": 73,
-    "defense": 46
+    "attack": 76,
+    "defense": 41
   },
   {
     "id": "bazoumana-toure-26",
@@ -5842,11 +5842,11 @@
     "name": "Kō Itakura",
     "nation": "JPN",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 77,
-    "attack": 62,
-    "defense": 79
+    "attack": 52,
+    "defense": 85
   },
   {
     "id": "yuto-nagatomo-26",
@@ -5886,11 +5886,11 @@
     "name": "Hiroki Itō",
     "nation": "JPN",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 77,
-    "attack": 62,
-    "defense": 79
+    "attack": 52,
+    "defense": 85
   },
   {
     "id": "takehiro-tomiyasu-26",
@@ -5930,44 +5930,44 @@
     "name": "Takefusa Kubo",
     "nation": "JPN",
     "positions": [
-      "CDM"
+      "RW"
     ],
     "rating": 74,
-    "attack": 59,
-    "defense": 79
+    "attack": 76,
+    "defense": 49
   },
   {
     "id": "ritsu-doan-26",
     "name": "Ritsu Dōan",
     "nation": "JPN",
     "positions": [
-      "CM"
+      "RB"
     ],
     "rating": 79,
-    "attack": 71,
-    "defense": 71
+    "attack": 64,
+    "defense": 81
   },
   {
     "id": "daizen-maeda-26",
     "name": "Daizen Maeda",
     "nation": "JPN",
     "positions": [
-      "CAM"
+      "LW"
     ],
     "rating": 72,
-    "attack": 72,
-    "defense": 52
+    "attack": 74,
+    "defense": 47
   },
   {
     "id": "keito-nakamura-26",
     "name": "Keito Nakamura",
     "nation": "JPN",
     "positions": [
-      "CM"
+      "LB"
     ],
     "rating": 64,
-    "attack": 56,
-    "defense": 56
+    "attack": 49,
+    "defense": 66
   },
   {
     "id": "junya-ito-26",
@@ -6040,11 +6040,11 @@
     "name": "Ayase Ueda",
     "nation": "JPN",
     "positions": [
-      "RW"
+      "ST"
     ],
     "rating": 77,
-    "attack": 79,
-    "defense": 52
+    "attack": 82,
+    "defense": 47
   },
   {
     "id": "koki-ogawa-26",
@@ -6219,22 +6219,22 @@
     "name": "Ryan Gravenberch",
     "nation": "NED",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 75,
-    "attack": 67,
-    "defense": 67
+    "attack": 60,
+    "defense": 80
   },
   {
     "id": "tijjani-reijnders-26",
     "name": "Tijjani Reijnders",
     "nation": "NED",
     "positions": [
-      "CAM"
+      "CM"
     ],
     "rating": 76,
-    "attack": 76,
-    "defense": 56
+    "attack": 68,
+    "defense": 68
   },
   {
     "id": "guus-til-26",
@@ -6296,18 +6296,18 @@
     "name": "Memphis Depay",
     "nation": "NED",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 84,
-    "attack": 86,
-    "defense": 59
+    "attack": 89,
+    "defense": 54
   },
   {
     "id": "cody-gakpo-26",
     "name": "Cody Gakpo",
     "nation": "NED",
     "positions": [
-      "RW"
+      "LW"
     ],
     "rating": 85,
     "attack": 87,
@@ -6329,7 +6329,7 @@
     "name": "Donyell Malen",
     "nation": "NED",
     "positions": [
-      "LW"
+      "RW"
     ],
     "rating": 76,
     "attack": 78,
@@ -6420,11 +6420,11 @@
     "name": "Isak Hien",
     "nation": "SWE",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 73,
-    "attack": 58,
-    "defense": 75
+    "attack": 48,
+    "defense": 81
   },
   {
     "id": "gabriel-gudmundsson-26",
@@ -6530,11 +6530,11 @@
     "name": "Benjamin Nygren",
     "nation": "SWE",
     "positions": [
-      "CDM"
+      "CAM"
     ],
     "rating": 72,
-    "attack": 57,
-    "defense": 77
+    "attack": 72,
+    "defense": 52
   },
   {
     "id": "ken-sema-26",
@@ -6607,22 +6607,22 @@
     "name": "Anthony Elanga",
     "nation": "SWE",
     "positions": [
-      "LW"
+      "RB"
     ],
     "rating": 77,
-    "attack": 79,
-    "defense": 52
+    "attack": 62,
+    "defense": 79
   },
   {
     "id": "viktor-gyokeres-26",
     "name": "Viktor Gyökeres",
     "nation": "SWE",
     "positions": [
-      "RW"
+      "ST"
     ],
     "rating": 77,
-    "attack": 79,
-    "defense": 52
+    "attack": 82,
+    "defense": 47
   },
   {
     "id": "gustaf-nilsson-26",
@@ -6687,11 +6687,11 @@
     "name": "Ali Abdi",
     "nation": "TUN",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 72,
-    "attack": 47,
-    "defense": 80
+    "attack": 57,
+    "defense": 74
   },
   {
     "id": "montassar-talbi-26",
@@ -6885,11 +6885,11 @@
     "name": "Elias Achouri",
     "nation": "TUN",
     "positions": [
-      "ST"
+      "RW"
     ],
     "rating": 67,
-    "attack": 72,
-    "defense": 37
+    "attack": 69,
+    "defense": 42
   },
   {
     "id": "elias-saad-26",
@@ -6907,11 +6907,11 @@
     "name": "Hazem Mastouri",
     "nation": "TUN",
     "positions": [
-      "RW"
+      "ST"
     ],
     "rating": 63,
-    "attack": 65,
-    "defense": 38
+    "attack": 68,
+    "defense": 33
   },
   {
     "id": "rayan-elloumi-26",
@@ -7053,7 +7053,7 @@
     "name": "Timothy Castagne",
     "nation": "BEL",
     "positions": [
-      "LB"
+      "RB"
     ],
     "rating": 75,
     "attack": 60,
@@ -7152,11 +7152,11 @@
     "name": "Amadou Onana",
     "nation": "BEL",
     "positions": [
-      "CAM"
+      "CDM"
     ],
     "rating": 72,
-    "attack": 72,
-    "defense": 52
+    "attack": 57,
+    "defense": 77
   },
   {
     "id": "romelu-lukaku-26",
@@ -7185,7 +7185,7 @@
     "name": "Jérémy Doku",
     "nation": "BEL",
     "positions": [
-      "RW"
+      "LW"
     ],
     "rating": 79,
     "attack": 81,
@@ -7196,22 +7196,22 @@
     "name": "Dodi Lukébakio",
     "nation": "BEL",
     "positions": [
-      "ST"
+      "RW"
     ],
     "rating": 75,
-    "attack": 80,
-    "defense": 45
+    "attack": 77,
+    "defense": 50
   },
   {
     "id": "charles-de-ketelaere-26",
     "name": "Charles De Ketelaere",
     "nation": "BEL",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 74,
-    "attack": 76,
-    "defense": 49
+    "attack": 79,
+    "defense": 44
   },
   {
     "id": "matias-fernandez-pardo-26",
@@ -7288,11 +7288,11 @@
     "name": "Mohamed Hany",
     "nation": "EGY",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 65,
-    "attack": 40,
-    "defense": 73
+    "attack": 50,
+    "defense": 67
   },
   {
     "id": "hossam-abdelmaguid-26",
@@ -7310,11 +7310,11 @@
     "name": "Ramy Rabia",
     "nation": "EGY",
     "positions": [
-      "LB"
+      "CB"
     ],
     "rating": 71,
-    "attack": 56,
-    "defense": 73
+    "attack": 46,
+    "defense": 79
   },
   {
     "id": "mohamed-abdelmonem-26",
@@ -7332,11 +7332,11 @@
     "name": "Ahmed Fatouh",
     "nation": "EGY",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 65,
-    "attack": 40,
-    "defense": 73
+    "attack": 50,
+    "defense": 67
   },
   {
     "id": "karim-hafez-26",
@@ -7387,11 +7387,11 @@
     "name": "Hamdy Fathy",
     "nation": "EGY",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 66,
-    "attack": 58,
-    "defense": 58
+    "attack": 51,
+    "defense": 71
   },
   {
     "id": "mohanad-lasheen-26",
@@ -7420,11 +7420,11 @@
     "name": "Marwan Attia",
     "nation": "EGY",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 67,
-    "attack": 52,
-    "defense": 72
+    "attack": 59,
+    "defense": 59
   },
   {
     "id": "mahmoud-saber-26",
@@ -7442,11 +7442,11 @@
     "name": "Trézéguet",
     "nation": "EGY",
     "positions": [
-      "ST"
+      "LW"
     ],
     "rating": 70,
-    "attack": 75,
-    "defense": 40
+    "attack": 72,
+    "defense": 45
   },
   {
     "id": "hamza-abdelkarim-26",
@@ -7497,11 +7497,11 @@
     "name": "Omar Marmoush",
     "nation": "EGY",
     "positions": [
-      "RW"
+      "ST"
     ],
     "rating": 80,
-    "attack": 82,
-    "defense": 55
+    "attack": 85,
+    "defense": 50
   },
   {
     "id": "zizo-26",
@@ -7577,11 +7577,11 @@
     "name": "Shojae Khalilzadeh",
     "nation": "IRN",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 64,
-    "attack": 49,
-    "defense": 66
+    "attack": 39,
+    "defense": 72
   },
   {
     "id": "milad-mohammadi-26",
@@ -7632,7 +7632,7 @@
     "name": "Ramin Rezaeian",
     "nation": "IRN",
     "positions": [
-      "LB"
+      "RB"
     ],
     "rating": 67,
     "attack": 52,
@@ -7654,22 +7654,22 @@
     "name": "Saeid Ezatolahi",
     "nation": "IRN",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 69,
-    "attack": 61,
-    "defense": 61
+    "attack": 54,
+    "defense": 74
   },
   {
     "id": "alireza-jahanbakhsh-26",
     "name": "Alireza Jahanbakhsh",
     "nation": "IRN",
     "positions": [
-      "CDM"
+      "RW"
     ],
     "rating": 72,
-    "attack": 57,
-    "defense": 77
+    "attack": 74,
+    "defense": 47
   },
   {
     "id": "mohammad-mohebi-26",
@@ -7687,11 +7687,11 @@
     "name": "Saman Ghoddos",
     "nation": "IRN",
     "positions": [
-      "CAM"
+      "CM"
     ],
     "rating": 68,
-    "attack": 68,
-    "defense": 48
+    "attack": 60,
+    "defense": 60
   },
   {
     "id": "rouzbeh-cheshmi-26",
@@ -7709,11 +7709,11 @@
     "name": "Mahdi Torabi",
     "nation": "IRN",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 69,
-    "attack": 54,
-    "defense": 74
+    "attack": 61,
+    "defense": 61
   },
   {
     "id": "mohammad-ghorbani-26",
@@ -7844,11 +7844,11 @@
     "name": "Tim Payne",
     "nation": "NZL",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 66,
-    "attack": 41,
-    "defense": 74
+    "attack": 51,
+    "defense": 68
   },
   {
     "id": "francis-de-vries-26",
@@ -7866,33 +7866,33 @@
     "name": "Tyler Bindon",
     "nation": "NZL",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 61,
-    "attack": 46,
-    "defense": 63
+    "attack": 36,
+    "defense": 69
   },
   {
     "id": "michael-boxall-26",
     "name": "Michael Boxall",
     "nation": "NZL",
     "positions": [
-      "LB"
+      "CB"
     ],
     "rating": 65,
-    "attack": 50,
-    "defense": 67
+    "attack": 40,
+    "defense": 73
   },
   {
     "id": "liberato-cacace-26",
     "name": "Liberato Cacace",
     "nation": "NZL",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 68,
-    "attack": 43,
-    "defense": 76
+    "attack": 53,
+    "defense": 70
   },
   {
     "id": "nando-pijnaker-26",
@@ -7943,22 +7943,22 @@
     "name": "Joe Bell",
     "nation": "NZL",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 65,
-    "attack": 57,
-    "defense": 57
+    "attack": 50,
+    "defense": 70
   },
   {
     "id": "marko-stamenic-26",
     "name": "Marko Stamenić",
     "nation": "NZL",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 65,
-    "attack": 50,
-    "defense": 70
+    "attack": 57,
+    "defense": 57
   },
   {
     "id": "sarpreet-singh-26",
@@ -7976,11 +7976,11 @@
     "name": "Elijah Just",
     "nation": "NZL",
     "positions": [
-      "CAM"
+      "LW"
     ],
     "rating": 66,
-    "attack": 66,
-    "defense": 46
+    "attack": 68,
+    "defense": 41
   },
   {
     "id": "alex-rufer-26",
@@ -7998,11 +7998,11 @@
     "name": "Ben Old",
     "nation": "NZL",
     "positions": [
-      "CDM"
+      "RW"
     ],
     "rating": 64,
-    "attack": 49,
-    "defense": 69
+    "attack": 66,
+    "defense": 39
   },
   {
     "id": "callum-mccowatt-26",
@@ -8053,11 +8053,11 @@
     "name": "Chris Wood",
     "nation": "NZL",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 86,
-    "attack": 88,
-    "defense": 61
+    "attack": 91,
+    "defense": 56
   },
   {
     "id": "kosta-barbarouses-26",
@@ -8155,26 +8155,15 @@
     "name": "Pico",
     "nation": "CPV",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 64,
-    "attack": 49,
-    "defense": 66
+    "attack": 39,
+    "defense": 72
   },
   {
     "id": "logan-costa-26",
     "name": "Logan Costa",
-    "nation": "CPV",
-    "positions": [
-      "LB"
-    ],
-    "rating": 73,
-    "attack": 58,
-    "defense": 75
-  },
-  {
-    "id": "sidny-lopes-cabral-26",
-    "name": "Sidny Lopes Cabral",
     "nation": "CPV",
     "positions": [
       "CB"
@@ -8184,15 +8173,26 @@
     "defense": 81
   },
   {
+    "id": "sidny-lopes-cabral-26",
+    "name": "Sidny Lopes Cabral",
+    "nation": "CPV",
+    "positions": [
+      "LB"
+    ],
+    "rating": 73,
+    "attack": 58,
+    "defense": 75
+  },
+  {
     "id": "steven-moreira-26",
     "name": "Steven Moreira",
     "nation": "CPV",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 63,
-    "attack": 38,
-    "defense": 71
+    "attack": 48,
+    "defense": 65
   },
   {
     "id": "wagner-pina-26",
@@ -8221,22 +8221,22 @@
     "name": "Kevin Pina",
     "nation": "CPV",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 66,
-    "attack": 58,
-    "defense": 58
+    "attack": 51,
+    "defense": 71
   },
   {
     "id": "jovane-cabral-26",
     "name": "Jovane Cabral",
     "nation": "CPV",
     "positions": [
-      "CDM"
+      "LW"
     ],
     "rating": 65,
-    "attack": 50,
-    "defense": 70
+    "attack": 67,
+    "defense": 40
   },
   {
     "id": "joao-paulo-26",
@@ -8254,11 +8254,11 @@
     "name": "Jamiro Monteiro",
     "nation": "CPV",
     "positions": [
-      "CAM"
+      "CM"
     ],
     "rating": 67,
-    "attack": 67,
-    "defense": 47
+    "attack": 59,
+    "defense": 59
   },
   {
     "id": "garry-rodrigues-26",
@@ -8276,11 +8276,11 @@
     "name": "Deroy Duarte",
     "nation": "CPV",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 66,
-    "attack": 51,
-    "defense": 71
+    "attack": 58,
+    "defense": 58
   },
   {
     "id": "laros-duarte-26",
@@ -8364,11 +8364,11 @@
     "name": "Dailon Livramento",
     "nation": "CPV",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 64,
-    "attack": 66,
-    "defense": 39
+    "attack": 69,
+    "defense": 34
   },
   {
     "id": "ryan-mendes-26",
@@ -8444,44 +8444,44 @@
     "name": "Abdulelah Al-Amri",
     "nation": "KSA",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 72,
-    "attack": 57,
-    "defense": 74
+    "attack": 47,
+    "defense": 80
   },
   {
     "id": "hassan-al-tambakti-26",
     "name": "Hassan Al-Tambakti",
     "nation": "KSA",
     "positions": [
-      "LB"
+      "CB"
     ],
     "rating": 73,
-    "attack": 58,
-    "defense": 75
+    "attack": 48,
+    "defense": 81
   },
   {
     "id": "saud-abdulhamid-26",
     "name": "Saud Abdulhamid",
     "nation": "KSA",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 66,
-    "attack": 41,
-    "defense": 74
+    "attack": 51,
+    "defense": 68
   },
   {
     "id": "nawaf-boushal-26",
     "name": "Nawaf Boushal",
     "nation": "KSA",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 70,
-    "attack": 45,
-    "defense": 78
+    "attack": 55,
+    "defense": 72
   },
   {
     "id": "hassan-kadesh-26",
@@ -8543,11 +8543,11 @@
     "name": "Musab Al-Juwayr",
     "nation": "KSA",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 67,
-    "attack": 52,
-    "defense": 72
+    "attack": 59,
+    "defense": 59
   },
   {
     "id": "abdullah-al-khaibari-26",
@@ -8598,29 +8598,29 @@
     "name": "Ayman Yahya",
     "nation": "KSA",
     "positions": [
-      "ST"
+      "RW"
     ],
     "rating": 69,
-    "attack": 74,
-    "defense": 39
+    "attack": 71,
+    "defense": 44
   },
   {
     "id": "firas-al-buraikan-26",
     "name": "Firas Al-Buraikan",
     "nation": "KSA",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 80,
-    "attack": 82,
-    "defense": 55
+    "attack": 85,
+    "defense": 50
   },
   {
     "id": "salem-al-dawsari-26",
     "name": "Salem Al-Dawsari",
     "nation": "KSA",
     "positions": [
-      "RW"
+      "LW"
     ],
     "rating": 83,
     "attack": 85,
@@ -8711,11 +8711,11 @@
     "name": "Marc Pubill",
     "nation": "ESP",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 70,
-    "attack": 55,
-    "defense": 72
+    "attack": 45,
+    "defense": 78
   },
   {
     "id": "alex-grimaldo-26",
@@ -8733,11 +8733,11 @@
     "name": "Eric García",
     "nation": "ESP",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 75,
-    "attack": 50,
-    "defense": 83
+    "attack": 60,
+    "defense": 77
   },
   {
     "id": "marcos-llorente-26",
@@ -8777,11 +8777,11 @@
     "name": "Pau Cubarsí",
     "nation": "ESP",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 70,
-    "attack": 55,
-    "defense": 72
+    "attack": 45,
+    "defense": 78
   },
   {
     "id": "marc-cucurella-26",
@@ -8810,11 +8810,11 @@
     "name": "Fabián Ruiz",
     "nation": "ESP",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 80,
-    "attack": 65,
-    "defense": 85
+    "attack": 72,
+    "defense": 72
   },
   {
     "id": "gavi-26",
@@ -8909,18 +8909,18 @@
     "name": "Nico Williams",
     "nation": "ESP",
     "positions": [
-      "ST"
+      "LW"
     ],
     "rating": 73,
-    "attack": 78,
-    "defense": 43
+    "attack": 75,
+    "defense": 48
   },
   {
     "id": "lamine-yamal-26",
     "name": "Lamine Yamal",
     "nation": "ESP",
     "positions": [
-      "LW"
+      "RW"
     ],
     "rating": 79,
     "attack": 81,
@@ -8932,11 +8932,11 @@
     "name": "Mikel Oyarzabal",
     "nation": "ESP",
     "positions": [
-      "RW"
+      "ST"
     ],
     "rating": 76,
-    "attack": 78,
-    "defense": 51
+    "attack": 81,
+    "defense": 46
   },
   {
     "id": "victor-munoz-26",
@@ -9023,18 +9023,18 @@
     "name": "Ronald Araújo",
     "nation": "URU",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 76,
-    "attack": 61,
-    "defense": 78
+    "attack": 51,
+    "defense": 84
   },
   {
     "id": "guillermo-varela-26",
     "name": "Guillermo Varela",
     "nation": "URU",
     "positions": [
-      "LB"
+      "RB"
     ],
     "rating": 72,
     "attack": 57,
@@ -9045,11 +9045,11 @@
     "name": "Mathías Olivera",
     "nation": "URU",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 75,
-    "attack": 50,
-    "defense": 83
+    "attack": 60,
+    "defense": 77
   },
   {
     "id": "matias-vina-26",
@@ -9078,22 +9078,22 @@
     "name": "Manuel Ugarte",
     "nation": "URU",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 77,
-    "attack": 69,
-    "defense": 69
+    "attack": 62,
+    "defense": 82
   },
   {
     "id": "rodrigo-bentancur-26",
     "name": "Rodrigo Bentancur",
     "nation": "URU",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 79,
-    "attack": 64,
-    "defense": 84
+    "attack": 71,
+    "defense": 71
   },
   {
     "id": "nicolas-de-la-cruz-26",
@@ -9144,22 +9144,23 @@
     "name": "Emiliano Martínez",
     "nation": "URU",
     "positions": [
-      "CM"
+      "GK"
     ],
     "rating": 68,
-    "attack": 60,
-    "defense": 60
+    "attack": 18,
+    "defense": 48,
+    "gk": 68
   },
   {
     "id": "maximiliano-araujo-26",
     "name": "Maximiliano Araújo",
     "nation": "URU",
     "positions": [
-      "CAM"
+      "LW"
     ],
     "rating": 76,
-    "attack": 76,
-    "defense": 56
+    "attack": 78,
+    "defense": 51
   },
   {
     "id": "joaquin-piquerez-26",
@@ -9210,7 +9211,7 @@
     "name": "Facundo Pellistri",
     "nation": "URU",
     "positions": [
-      "LW"
+      "RW"
     ],
     "rating": 75,
     "attack": 77,
@@ -9356,7 +9357,7 @@
     "name": "Théo Hernandez",
     "nation": "FRA",
     "positions": [
-      "RB"
+      "LB"
     ],
     "rating": 73,
     "attack": 58,
@@ -9422,11 +9423,11 @@
     "name": "Adrien Rabiot",
     "nation": "FRA",
     "positions": [
-      "CAM"
+      "CM"
     ],
     "rating": 81,
-    "attack": 81,
-    "defense": 61
+    "attack": 73,
+    "defense": 73
   },
   {
     "id": "warren-zaire-emery-26",
@@ -9466,7 +9467,7 @@
     "name": "Ousmane Dembélé",
     "nation": "FRA",
     "positions": [
-      "RW"
+      "LW"
     ],
     "rating": 80,
     "attack": 82,
@@ -9499,11 +9500,11 @@
     "name": "Michael Olise",
     "nation": "FRA",
     "positions": [
-      "ST"
+      "RW"
     ],
     "rating": 74,
-    "attack": 79,
-    "defense": 44
+    "attack": 76,
+    "defense": 49
   },
   {
     "id": "bradley-barcola-26",
@@ -9590,22 +9591,22 @@
     "name": "Hussein Ali",
     "nation": "IRQ",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 64,
-    "attack": 39,
-    "defense": 72
+    "attack": 49,
+    "defense": 66
   },
   {
     "id": "zaid-tahseen-26",
     "name": "Zaid Tahseen",
     "nation": "IRQ",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 65,
-    "attack": 50,
-    "defense": 67
+    "attack": 40,
+    "defense": 73
   },
   {
     "id": "akam-hashim-26",
@@ -9645,7 +9646,7 @@
     "name": "Merchas Doski",
     "nation": "IRQ",
     "positions": [
-      "RB"
+      "LB"
     ],
     "rating": 64,
     "attack": 49,
@@ -9678,11 +9679,11 @@
     "name": "Youssef Amyn",
     "nation": "IRQ",
     "positions": [
-      "CM"
+      "RW"
     ],
     "rating": 65,
-    "attack": 57,
-    "defense": 57
+    "attack": 67,
+    "defense": 40
   },
   {
     "id": "ibrahim-bayesh-26",
@@ -9711,11 +9712,11 @@
     "name": "Amir Al-Ammari",
     "nation": "IRQ",
     "positions": [
-      "CAM"
+      "CM"
     ],
     "rating": 65,
-    "attack": 65,
-    "defense": 45
+    "attack": 57,
+    "defense": 57
   },
   {
     "id": "kevin-yakob-26",
@@ -9810,11 +9811,11 @@
     "name": "Aymen Hussein",
     "nation": "IRQ",
     "positions": [
-      "RW"
+      "ST"
     ],
     "rating": 75,
-    "attack": 77,
-    "defense": 50
+    "attack": 80,
+    "defense": 45
   },
   {
     "id": "marko-farji-26",
@@ -9890,7 +9891,7 @@
     "name": "David Møller Wolfe",
     "nation": "NOR",
     "positions": [
-      "RB"
+      "LB"
     ],
     "rating": 65,
     "attack": 50,
@@ -9956,11 +9957,11 @@
     "name": "Julian Ryerson",
     "nation": "NOR",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 79,
-    "attack": 54,
-    "defense": 87
+    "attack": 64,
+    "defense": 81
   },
   {
     "id": "morten-thorsby-26",
@@ -10044,11 +10045,11 @@
     "name": "Antonio Nusa",
     "nation": "NOR",
     "positions": [
-      "CAM"
+      "LW"
     ],
     "rating": 71,
-    "attack": 71,
-    "defense": 51
+    "attack": 73,
+    "defense": 46
   },
   {
     "id": "andreas-schjelderup-26",
@@ -10066,11 +10067,11 @@
     "name": "Oscar Bobb",
     "nation": "NOR",
     "positions": [
-      "CDM"
+      "RW"
     ],
     "rating": 70,
-    "attack": 55,
-    "defense": 75
+    "attack": 72,
+    "defense": 45
   },
   {
     "id": "jens-petter-hauge-26",
@@ -10201,11 +10202,11 @@
     "name": "Krépin Diatta",
     "nation": "SEN",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 77,
-    "attack": 52,
-    "defense": 85
+    "attack": 62,
+    "defense": 79
   },
   {
     "id": "moussa-niakhate-26",
@@ -10245,11 +10246,11 @@
     "name": "Idrissa Gueye",
     "nation": "SEN",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 74,
-    "attack": 66,
-    "defense": 66
+    "attack": 59,
+    "defense": 79
   },
   {
     "id": "pathe-ciss-26",
@@ -10278,11 +10279,11 @@
     "name": "Pape Matar Sarr",
     "nation": "SEN",
     "positions": [
-      "CAM"
+      "CM"
     ],
     "rating": 78,
-    "attack": 78,
-    "defense": 58
+    "attack": 70,
+    "defense": 70
   },
   {
     "id": "habib-diarra-26",
@@ -10377,7 +10378,7 @@
     "name": "Iliman Ndiaye",
     "nation": "SEN",
     "positions": [
-      "RW"
+      "LW"
     ],
     "rating": 72,
     "attack": 74,
@@ -10388,11 +10389,11 @@
     "name": "Ismaïla Sarr",
     "nation": "SEN",
     "positions": [
-      "ST"
+      "RW"
     ],
     "rating": 81,
-    "attack": 86,
-    "defense": 51
+    "attack": 83,
+    "defense": 56
   },
   {
     "id": "ibrahim-mbaye-26",
@@ -10501,11 +10502,11 @@
     "name": "Rayan Aït-Nouri",
     "nation": "ALG",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 77,
-    "attack": 52,
-    "defense": 85
+    "attack": 62,
+    "defense": 79
   },
   {
     "id": "rafik-belghali-26",
@@ -10523,11 +10524,11 @@
     "name": "Ramy Bensebaini",
     "nation": "ALG",
     "positions": [
-      "LB"
+      "CB"
     ],
     "rating": 80,
-    "attack": 65,
-    "defense": 82
+    "attack": 55,
+    "defense": 88
   },
   {
     "id": "samir-chergui-26",
@@ -10545,11 +10546,11 @@
     "name": "Ramiz Zerrouki",
     "nation": "ALG",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 68,
-    "attack": 60,
-    "defense": 60
+    "attack": 53,
+    "defense": 73
   },
   {
     "id": "houssem-aouar-26",
@@ -10567,22 +10568,22 @@
     "name": "Farès Chaïbi",
     "nation": "ALG",
     "positions": [
-      "CM"
+      "CAM"
     ],
     "rating": 74,
-    "attack": 66,
-    "defense": 66
+    "attack": 74,
+    "defense": 54
   },
   {
     "id": "hicham-boudaoui-26",
     "name": "Hicham Boudaoui",
     "nation": "ALG",
     "positions": [
-      "CAM"
+      "CM"
     ],
     "rating": 72,
-    "attack": 72,
-    "defense": 52
+    "attack": 64,
+    "defense": 64
   },
   {
     "id": "nabil-bentaleb-26",
@@ -10622,11 +10623,11 @@
     "name": "Riyad Mahrez",
     "nation": "ALG",
     "positions": [
-      "ST"
+      "RW"
     ],
     "rating": 83,
-    "attack": 88,
-    "defense": 53
+    "attack": 85,
+    "defense": 58
   },
   {
     "id": "amine-gouiri-26",
@@ -10666,11 +10667,11 @@
     "name": "Mohamed Amoura",
     "nation": "ALG",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 72,
-    "attack": 74,
-    "defense": 47
+    "attack": 77,
+    "defense": 42
   },
   {
     "id": "adil-boulbina-26",
@@ -10746,11 +10747,11 @@
     "name": "Nicolás Tagliafico",
     "nation": "ARG",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 77,
-    "attack": 52,
-    "defense": 85
+    "attack": 62,
+    "defense": 79
   },
   {
     "id": "gonzalo-montiel-26",
@@ -10812,7 +10813,7 @@
     "name": "Nahuel Molina",
     "nation": "ARG",
     "positions": [
-      "LB"
+      "RB"
     ],
     "rating": 79,
     "attack": 64,
@@ -10834,11 +10835,11 @@
     "name": "Rodrigo De Paul",
     "nation": "ARG",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 75,
-    "attack": 60,
-    "defense": 80
+    "attack": 67,
+    "defense": 67
   },
   {
     "id": "valentin-barco-26",
@@ -10900,11 +10901,11 @@
     "name": "Enzo Fernández",
     "nation": "ARG",
     "positions": [
-      "CAM"
+      "CM"
     ],
     "rating": 78,
-    "attack": 78,
-    "defense": 58
+    "attack": 70,
+    "defense": 70
   },
   {
     "id": "julian-alvarez-26",
@@ -10922,7 +10923,7 @@
     "name": "Lionel Messi",
     "nation": "ARG",
     "positions": [
-      "LW"
+      "RW"
     ],
     "rating": 88,
     "attack": 90,
@@ -11057,11 +11058,11 @@
     "name": "David Alaba",
     "nation": "AUT",
     "positions": [
-      "LB"
+      "CB"
     ],
     "rating": 87,
-    "attack": 72,
-    "defense": 89
+    "attack": 62,
+    "defense": 95
   },
   {
     "id": "philipp-lienhart-26",
@@ -11079,11 +11080,11 @@
     "name": "Phillipp Mwene",
     "nation": "AUT",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 66,
-    "attack": 41,
-    "defense": 74
+    "attack": 51,
+    "defense": 68
   },
   {
     "id": "marco-friedl-26",
@@ -11134,11 +11135,11 @@
     "name": "Marcel Sabitzer",
     "nation": "AUT",
     "positions": [
-      "CM"
+      "CAM"
     ],
     "rating": 83,
-    "attack": 75,
-    "defense": 75
+    "attack": 83,
+    "defense": 63
   },
   {
     "id": "florian-grillitsch-26",
@@ -11189,11 +11190,11 @@
     "name": "Konrad Laimer",
     "nation": "AUT",
     "positions": [
-      "CAM"
+      "CM"
     ],
     "rating": 78,
-    "attack": 78,
-    "defense": 58
+    "attack": 70,
+    "defense": 70
   },
   {
     "id": "alexander-prass-26",
@@ -11266,11 +11267,11 @@
     "name": "Patrick Wimmer",
     "nation": "AUT",
     "positions": [
-      "ST"
+      "RW"
     ],
     "rating": 63,
-    "attack": 68,
-    "defense": 33
+    "attack": 65,
+    "defense": 38
   },
   {
     "id": "yazeed-abulaila-26",
@@ -11313,11 +11314,11 @@
     "name": "Mohammad Abu Hashish",
     "nation": "JOR",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 70,
-    "attack": 45,
-    "defense": 78
+    "attack": 55,
+    "defense": 72
   },
   {
     "id": "abdallah-nasib-26",
@@ -11346,11 +11347,11 @@
     "name": "Yazan Al-Arab",
     "nation": "JOR",
     "positions": [
-      "LB"
+      "CB"
     ],
     "rating": 73,
-    "attack": 58,
-    "defense": 75
+    "attack": 48,
+    "defense": 81
   },
   {
     "id": "mo-abualnadi-26",
@@ -11390,7 +11391,7 @@
     "name": "Ihsan Haddad",
     "nation": "JOR",
     "positions": [
-      "LB"
+      "RB"
     ],
     "rating": 76,
     "attack": 61,
@@ -11423,11 +11424,11 @@
     "name": "Noor Al-Rawabdeh",
     "nation": "JOR",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 71,
-    "attack": 56,
-    "defense": 76
+    "attack": 63,
+    "defense": 63
   },
   {
     "id": "rajaei-ayed-26",
@@ -11478,11 +11479,11 @@
     "name": "Nizar Al-Rashdan",
     "nation": "JOR",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 66,
-    "attack": 58,
-    "defense": 58
+    "attack": 51,
+    "defense": 71
   },
   {
     "id": "mohammad-al-dawoud-26",
@@ -11511,11 +11512,11 @@
     "name": "Ali Olwan",
     "nation": "JOR",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 75,
-    "attack": 77,
-    "defense": 50
+    "attack": 80,
+    "defense": 45
   },
   {
     "id": "musa-al-taamari-26",
@@ -11602,11 +11603,11 @@
     "name": "Daniel Muñoz",
     "nation": "COL",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 73,
-    "attack": 48,
-    "defense": 81
+    "attack": 58,
+    "defense": 75
   },
   {
     "id": "jhon-lucumi-26",
@@ -11657,11 +11658,11 @@
     "name": "Johan Mojica",
     "nation": "COL",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 64,
-    "attack": 39,
-    "defense": 72
+    "attack": 49,
+    "defense": 66
   },
   {
     "id": "willer-ditta-26",
@@ -11712,11 +11713,11 @@
     "name": "Richard Ríos",
     "nation": "COL",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 78,
-    "attack": 63,
-    "defense": 83
+    "attack": 70,
+    "defense": 70
   },
   {
     "id": "jorge-carrascal-26",
@@ -11745,11 +11746,11 @@
     "name": "Jhon Arias",
     "nation": "COL",
     "positions": [
-      "CM"
+      "RW"
     ],
     "rating": 71,
-    "attack": 63,
-    "defense": 63
+    "attack": 73,
+    "defense": 46
   },
   {
     "id": "juan-portilla-26",
@@ -11767,11 +11768,11 @@
     "name": "Jefferson Lerma",
     "nation": "COL",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 73,
-    "attack": 65,
-    "defense": 65
+    "attack": 58,
+    "defense": 78
   },
   {
     "id": "juan-fernando-quintero-26",
@@ -11789,22 +11790,22 @@
     "name": "Luis Díaz",
     "nation": "COL",
     "positions": [
-      "ST"
+      "LW"
     ],
     "rating": 83,
-    "attack": 88,
-    "defense": 53
+    "attack": 85,
+    "defense": 58
   },
   {
     "id": "jhon-cordoba-26",
     "name": "Jhon Córdoba",
     "nation": "COL",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 59,
-    "attack": 61,
-    "defense": 34
+    "attack": 64,
+    "defense": 29
   },
   {
     "id": "cucho-hernandez-26",
@@ -11891,11 +11892,11 @@
     "name": "Aaron Wan-Bissaka",
     "nation": "COD",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 68,
-    "attack": 43,
-    "defense": 76
+    "attack": 53,
+    "defense": 70
   },
   {
     "id": "steve-kapuadi-26",
@@ -11913,11 +11914,11 @@
     "name": "Axel Tuanzebe",
     "nation": "COD",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 64,
-    "attack": 49,
-    "defense": 66
+    "attack": 39,
+    "defense": 72
   },
   {
     "id": "dylan-batubinsika-26",
@@ -12045,11 +12046,11 @@
     "name": "Charles Pickel",
     "nation": "COD",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 65,
-    "attack": 57,
-    "defense": 57
+    "attack": 50,
+    "defense": 70
   },
   {
     "id": "edo-kayembe-26",
@@ -12122,7 +12123,7 @@
     "name": "Yoane Wissa",
     "nation": "COD",
     "positions": [
-      "RW"
+      "LW"
     ],
     "rating": 77,
     "attack": 79,
@@ -12213,7 +12214,7 @@
     "name": "Diogo Dalot",
     "nation": "POR",
     "positions": [
-      "LB"
+      "RB"
     ],
     "rating": 77,
     "attack": 62,
@@ -12301,22 +12302,22 @@
     "name": "Bernardo Silva",
     "nation": "POR",
     "positions": [
-      "CM"
+      "RW"
     ],
     "rating": 85,
-    "attack": 77,
-    "defense": 77
+    "attack": 87,
+    "defense": 60
   },
   {
     "id": "joao-neves-26",
     "name": "João Neves",
     "nation": "POR",
     "positions": [
-      "CAM"
+      "CM"
     ],
     "rating": 74,
-    "attack": 74,
-    "defense": 54
+    "attack": 66,
+    "defense": 66
   },
   {
     "id": "ruben-neves-26",
@@ -12334,11 +12335,11 @@
     "name": "Vitinha",
     "nation": "POR",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 78,
-    "attack": 63,
-    "defense": 83
+    "attack": 70,
+    "defense": 70
   },
   {
     "id": "cristiano-ronaldo-26",
@@ -12480,11 +12481,11 @@
     "name": "Khojiakbar Alijonov",
     "nation": "UZB",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 67,
-    "attack": 42,
-    "defense": 75
+    "attack": 52,
+    "defense": 69
   },
   {
     "id": "farrukh-sayfiev-26",
@@ -12502,11 +12503,11 @@
     "name": "Rustam Ashurmatov",
     "nation": "UZB",
     "positions": [
-      "LB"
+      "CB"
     ],
     "rating": 69,
-    "attack": 54,
-    "defense": 71
+    "attack": 44,
+    "defense": 77
   },
   {
     "id": "sherzod-nasrullaev-26",
@@ -12590,11 +12591,11 @@
     "name": "Otabek Shukurov",
     "nation": "UZB",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 74,
-    "attack": 59,
-    "defense": 79
+    "attack": 66,
+    "defense": 66
   },
   {
     "id": "jamshid-iskanderov-26",
@@ -12612,11 +12613,11 @@
     "name": "Odiljon Hamrobekov",
     "nation": "UZB",
     "positions": [
-      "CAM"
+      "CDM"
     ],
     "rating": 68,
-    "attack": 68,
-    "defense": 48
+    "attack": 53,
+    "defense": 73
   },
   {
     "id": "ruslanbek-jiyanov-26",
@@ -12634,22 +12635,22 @@
     "name": "Oston Urunov",
     "nation": "UZB",
     "positions": [
-      "CDM"
+      "RW"
     ],
     "rating": 69,
-    "attack": 54,
-    "defense": 74
+    "attack": 71,
+    "defense": 44
   },
   {
     "id": "dostonbek-khamdamov-26",
     "name": "Dostonbek Khamdamov",
     "nation": "UZB",
     "positions": [
-      "CM"
+      "LW"
     ],
     "rating": 67,
-    "attack": 59,
-    "defense": 59
+    "attack": 69,
+    "defense": 42
   },
   {
     "id": "azizjon-ganiev-26",
@@ -12667,11 +12668,11 @@
     "name": "Abbosbek Fayzullaev",
     "nation": "UZB",
     "positions": [
-      "CM"
+      "CAM"
     ],
     "rating": 65,
-    "attack": 57,
-    "defense": 57
+    "attack": 65,
+    "defense": 45
   },
   {
     "id": "sherzod-esanov-26",
@@ -12758,11 +12759,11 @@
     "name": "Josip Stanišić",
     "nation": "CRO",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 78,
-    "attack": 53,
-    "defense": 86
+    "attack": 63,
+    "defense": 80
   },
   {
     "id": "marin-pongracic-26",
@@ -12780,7 +12781,7 @@
     "name": "Joško Gvardiol",
     "nation": "CRO",
     "positions": [
-      "RB"
+      "LB"
     ],
     "rating": 78,
     "attack": 63,
@@ -12857,11 +12858,11 @@
     "name": "Mateo Kovačić",
     "nation": "CRO",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 81,
-    "attack": 66,
-    "defense": 86
+    "attack": 73,
+    "defense": 73
   },
   {
     "id": "luka-modric-26",
@@ -12945,29 +12946,29 @@
     "name": "Andrej Kramarić",
     "nation": "CRO",
     "positions": [
-      "ST"
+      "RW"
     ],
     "rating": 73,
-    "attack": 78,
-    "defense": 43
+    "attack": 75,
+    "defense": 48
   },
   {
     "id": "ante-budimir-26",
     "name": "Ante Budimir",
     "nation": "CRO",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 60,
-    "attack": 62,
-    "defense": 35
+    "attack": 65,
+    "defense": 30
   },
   {
     "id": "ivan-perisic-26",
     "name": "Ivan Perišić",
     "nation": "CRO",
     "positions": [
-      "RW"
+      "LW"
     ],
     "rating": 84,
     "attack": 86,
@@ -13058,11 +13059,11 @@
     "name": "Nico O'Reilly",
     "nation": "ENG",
     "positions": [
-      "CB"
+      "LB"
     ],
     "rating": 70,
-    "attack": 45,
-    "defense": 78
+    "attack": 55,
+    "defense": 72
   },
   {
     "id": "john-stones-26",
@@ -13080,11 +13081,11 @@
     "name": "Marc Guéhi",
     "nation": "ENG",
     "positions": [
-      "LB"
+      "CB"
     ],
     "rating": 74,
-    "attack": 59,
-    "defense": 76
+    "attack": 49,
+    "defense": 82
   },
   {
     "id": "trevoh-chalobah-26",
@@ -13157,22 +13158,22 @@
     "name": "Elliot Anderson",
     "nation": "ENG",
     "positions": [
-      "CDM"
+      "CM"
     ],
     "rating": 67,
-    "attack": 52,
-    "defense": 72
+    "attack": 59,
+    "defense": 59
   },
   {
     "id": "jude-bellingham-26",
     "name": "Jude Bellingham",
     "nation": "ENG",
     "positions": [
-      "CM"
+      "CAM"
     ],
     "rating": 78,
-    "attack": 70,
-    "defense": 70
+    "attack": 78,
+    "defense": 58
   },
   {
     "id": "jordan-henderson-26",
@@ -13245,7 +13246,7 @@
     "name": "Marcus Rashford",
     "nation": "ENG",
     "positions": [
-      "LW"
+      "RW"
     ],
     "rating": 85,
     "attack": 87,
@@ -13256,11 +13257,11 @@
     "name": "Anthony Gordon",
     "nation": "ENG",
     "positions": [
-      "ST"
+      "LW"
     ],
     "rating": 74,
-    "attack": 79,
-    "defense": 44
+    "attack": 76,
+    "defense": 49
   },
   {
     "id": "ollie-watkins-26",
@@ -13336,11 +13337,11 @@
     "name": "Alidu Seidu",
     "nation": "GHA",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 71,
-    "attack": 46,
-    "defense": 79
+    "attack": 56,
+    "defense": 73
   },
   {
     "id": "jonas-adjetey-26",
@@ -13358,11 +13359,11 @@
     "name": "Abdul Mumin",
     "nation": "GHA",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 60,
-    "attack": 45,
-    "defense": 62
+    "attack": 35,
+    "defense": 68
   },
   {
     "id": "gideon-mensah-26",
@@ -13468,11 +13469,11 @@
     "name": "Antoine Semenyo",
     "nation": "GHA",
     "positions": [
-      "CAM"
+      "LW"
     ],
     "rating": 75,
-    "attack": 75,
-    "defense": 55
+    "attack": 77,
+    "defense": 50
   },
   {
     "id": "elisha-owusu-26",
@@ -13501,11 +13502,11 @@
     "name": "Abdul Fatawu",
     "nation": "GHA",
     "positions": [
-      "ST"
+      "RW"
     ],
     "rating": 67,
-    "attack": 72,
-    "defense": 37
+    "attack": 69,
+    "defense": 42
   },
   {
     "id": "jordan-ayew-26",
@@ -13545,11 +13546,11 @@
     "name": "Iñaki Williams",
     "nation": "GHA",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 67,
-    "attack": 69,
-    "defense": 42
+    "attack": 72,
+    "defense": 37
   },
   {
     "id": "kamaldeen-sulemana-26",
@@ -13647,11 +13648,11 @@
     "name": "Fidel Escobar",
     "nation": "PAN",
     "positions": [
-      "RB"
+      "CB"
     ],
     "rating": 74,
-    "attack": 59,
-    "defense": 76
+    "attack": 49,
+    "defense": 82
   },
   {
     "id": "edgardo-farina-26",
@@ -13691,7 +13692,7 @@
     "name": "Eric Davis",
     "nation": "PAN",
     "positions": [
-      "RB"
+      "LB"
     ],
     "rating": 68,
     "attack": 53,
@@ -13713,11 +13714,11 @@
     "name": "Michael Amir Murillo",
     "nation": "PAN",
     "positions": [
-      "CB"
+      "RB"
     ],
     "rating": 81,
-    "attack": 56,
-    "defense": 89
+    "attack": 66,
+    "defense": 83
   },
   {
     "id": "roderick-miller-26",
@@ -13779,22 +13780,22 @@
     "name": "Ismael Díaz",
     "nation": "PAN",
     "positions": [
-      "CAM"
+      "LW"
     ],
     "rating": 72,
-    "attack": 72,
-    "defense": 52
+    "attack": 74,
+    "defense": 47
   },
   {
     "id": "yoel-barcenas-26",
     "name": "Yoel Bárcenas",
     "nation": "PAN",
     "positions": [
-      "CM"
+      "RW"
     ],
     "rating": 74,
-    "attack": 66,
-    "defense": 66
+    "attack": 76,
+    "defense": 49
   },
   {
     "id": "alberto-quintero-26",
@@ -13812,11 +13813,11 @@
     "name": "Aníbal Godoy",
     "nation": "PAN",
     "positions": [
-      "CM"
+      "CDM"
     ],
     "rating": 74,
-    "attack": 66,
-    "defense": 66
+    "attack": 59,
+    "defense": 79
   },
   {
     "id": "cesar-yanis-26",
@@ -13845,11 +13846,11 @@
     "name": "José Fajardo",
     "nation": "PAN",
     "positions": [
-      "LW"
+      "ST"
     ],
     "rating": 70,
-    "attack": 72,
-    "defense": 45
+    "attack": 75,
+    "defense": 40
   },
   {
     "id": "cecilio-waterman-26",
