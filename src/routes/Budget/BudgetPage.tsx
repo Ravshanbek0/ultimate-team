@@ -69,10 +69,10 @@ export function BudgetPage() {
     <main className={styles.budget}>
       <header className={styles.header}>
         <button type="button" className={styles.back} onClick={() => navigate("/")}>
-          {t("common.back")}
+          <span aria-hidden="true">‹</span> {t("common.back")}
         </button>
         <span className={styles.progress}>
-          {filledCount} / {slots.length}
+          {filledCount}/{slots.length}
         </span>
       </header>
 
@@ -88,21 +88,27 @@ export function BudgetPage() {
         </span>
       </div>
 
-      <Pitch
-        formation={formation}
-        slots={slots}
-        assignments={assignments}
-        getPlayer={getPlayer}
-        highlightSlotId={activeSlotId}
-        onSlotClick={handleSlotClick}
-      />
+      <div className={styles.pitchWrap}>
+        <Pitch
+          formation={formation}
+          slots={slots}
+          assignments={assignments}
+          getPlayer={getPlayer}
+          highlightSlotId={activeSlotId}
+          onSlotClick={handleSlotClick}
+        />
+      </div>
 
       {complete ? (
-        <Button variant="primary" className={styles.simulateButton} onClick={() => navigate("/results/budget")}>
-          {t("draft.simulate")}
-        </Button>
+        <div className={styles.dock}>
+          <Button variant="primary" className={styles.simulateButton} onClick={() => navigate("/results/budget")}>
+            {t("draft.simulate")}
+          </Button>
+        </div>
       ) : !activeSlot ? (
-        <p className={styles.hint}>{t("budget.selectSlotHint")}</p>
+        <div className={styles.dock}>
+          <p className={styles.hint}>{t("budget.selectSlotHint")}</p>
+        </div>
       ) : (
         <section className={styles.market}>
           <h2 className={styles.marketTitle}>

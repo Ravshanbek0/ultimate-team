@@ -16,7 +16,7 @@
 
 .window {
   width: 100%;
-  min-height: 52px;
+  min-height: 46px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -24,7 +24,7 @@
   background: var(--color-bg-elevated);
   border: 2px solid var(--color-border);
   overflow: hidden;
-  padding: var(--space-2);
+  padding: var(--space-1) var(--space-2);
 }
 
 .gold .window {
@@ -40,11 +40,11 @@
 .value {
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 0.95rem;
+  line-height: 1.15;
   text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   max-width: 100%;
   animation: reel-spin 1.1s cubic-bezier(0.2, 0.8, 0.2, 1);
 }

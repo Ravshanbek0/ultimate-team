@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "../../i18n";
-import { Button } from "../../components/Button/Button";
 import { useDraftStore } from "../../stores/draftStore";
 import { useBudgetStore } from "../../stores/budgetStore";
 import { FORMATIONS, type FormationName } from "../../engine/formations";
@@ -44,11 +43,14 @@ export function HomePage() {
         </button>
       </div>
 
-      <h1 className={styles.title}>{t("app.title")}</h1>
-      <p className={styles.tagline}>{t("home.tagline")}</p>
-      <p className={styles.badge}>{t("home.worldCupOnly")}</p>
+      <header className={styles.hero}>
+        <span className={styles.mark} aria-hidden="true">XI</span>
+        <h1 className={styles.title}>{t("app.title")}</h1>
+        <p className={styles.tagline}>{t("home.tagline")}</p>
+        <p className={styles.badge}>{t("home.worldCupOnly")}</p>
+      </header>
 
-      <section className={styles.formationSection}>
+      <section className={styles.formationSection} aria-label={t("home.formation")}>
         <span className={styles.formationLabel}>{t("home.formation")}</span>
         <div className={styles.formationGrid}>
           {FORMATION_NAMES.map((name) => (
@@ -56,6 +58,7 @@ export function HomePage() {
               key={name}
               type="button"
               className={`${styles.formationChip} ${formation === name ? styles.formationChipActive : ""}`}
+              aria-pressed={formation === name}
               onClick={() => setFormation(name)}
             >
               {name}
@@ -64,17 +67,29 @@ export function HomePage() {
         </div>
       </section>
 
-      <div className={styles.modeButtons}>
-        <Button variant="primary" className={styles.startButton} onClick={handleStartDraft}>
-          {t("home.playDraft")}
-        </Button>
-        <Button variant="secondary" className={styles.startButton} onClick={handleStartBudget}>
-          {t("home.playBudget")}
-        </Button>
-        <Button variant="ghost" className={styles.startButton} onClick={() => navigate("/lobby")}>
-          {t("home.playBattle")}
-        </Button>
-      </div>
+      <nav className={styles.modes}>
+        <button type="button" className={`${styles.mode} ${styles.modePrimary}`} onClick={handleStartDraft}>
+          <span className={styles.modeText}>
+            <span className={styles.modeTitle}>{t("home.playDraft")}</span>
+            <span className={styles.modeDesc}>{t("home.draftDesc")}</span>
+          </span>
+          <span className={styles.chevron} aria-hidden="true">›</span>
+        </button>
+        <button type="button" className={styles.mode} onClick={handleStartBudget}>
+          <span className={styles.modeText}>
+            <span className={styles.modeTitle}>{t("home.playBudget")}</span>
+            <span className={styles.modeDesc}>{t("home.budgetDesc")}</span>
+          </span>
+          <span className={styles.chevron} aria-hidden="true">›</span>
+        </button>
+        <button type="button" className={styles.mode} onClick={() => navigate("/lobby")}>
+          <span className={styles.modeText}>
+            <span className={styles.modeTitle}>{t("home.playBattle")}</span>
+            <span className={styles.modeDesc}>{t("home.battleDesc")}</span>
+          </span>
+          <span className={styles.chevron} aria-hidden="true">›</span>
+        </button>
+      </nav>
     </main>
   );
 }

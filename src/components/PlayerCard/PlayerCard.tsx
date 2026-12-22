@@ -40,7 +40,7 @@ export function PlayerCard({
         <span className={styles.name}>{player.name}</span>
         <span className={styles.meta}>
           {player.positions.map((p) => t(`draft.position.${p}`)).join(" / ")}
-          {!natural && targetPosition ? ` · ${t("draft.position." + targetPosition)}?` : ""}
+          {!natural && targetPosition ? ` → ${targetPosition}` : ""}
         </span>
       </span>
       <span className={styles.ratingGroup}>

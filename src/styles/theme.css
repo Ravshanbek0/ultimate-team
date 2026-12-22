@@ -49,14 +49,19 @@
   --space-6: 32px;
 
   --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
-  --touch-target: 44px;
+  --touch-target: 48px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 
   color-scheme: dark;
 }
 
 html,
 body {
-  background: var(--color-bg);
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(29, 185, 84, 0.13), transparent 60%),
+    var(--color-bg);
+  background-attachment: fixed;
   color: var(--color-text);
   font-family: var(--font-body);
 }

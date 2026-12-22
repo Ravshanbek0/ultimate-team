@@ -41,88 +41,95 @@ export function DraftPage() {
     if (assignments[slotId]) clearSlot(slotId);
   };
 
+  const total = slots.length;
+
   return (
     <main className={styles.draft}>
       <header className={styles.header}>
         <button type="button" className={styles.back} onClick={() => navigate("/")}>
-          {t("common.back")}
+          <span aria-hidden="true">‹</span> {t("common.back")}
         </button>
-        <span className={styles.progress}>{filledCount} / {slots.length}</span>
+        <div
+          className={styles.track}
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={filledCount}
+        >
+          <span className={styles.fill} style={{ width: `${(filledCount / total) * 100}%` }} />
+        </div>
+        <span className={styles.progress}>
+          {filledCount}/{total}
+        </span>
       </header>
 
-      <Pitch
-        formation={formation}
-        slots={slots}
-        assignments={assignments}
-        getPlayer={getPlayer}
-        highlightSlotId={currentSpin?.slot.id ?? null}
-        onSlotClick={handleSlotClick}
-      />
+      <div className={styles.pitchWrap}>
+        <Pitch
+          formation={formation}
+          slots={slots}
+          assignments={assignments}
+          getPlayer={getPlayer}
+          highlightSlotId={currentSpin?.slot.id ?? null}
+          onSlotClick={handleSlotClick}
+        />
+      </div>
 
-      {complete ? (
-        <Button
-          variant="primary"
-          className={styles.simulateButton}
-          onClick={() => navigate("/results/draft")}
-        >
-          {t("draft.simulate")}
-        </Button>
-      ) : (
-        <section className={styles.spinSection}>
-          <div className={styles.reels}>
-            <SlotReel
-              variant="gold"
-              label={t("draft.spinTeam")}
-              value={currentSpin ? currentSpin.squad.name : "?"}
-              spinToken={currentSpin ? `${currentSpin.squad.id}-${currentSpin.slot.id}-team` : "none"}
-            />
-            <SlotReel
-              variant="blue"
-              label={t("draft.spinPosition")}
-              value={currentSpin ? t(`draft.position.${currentSpin.slot.position}`) : "?"}
-              spinToken={currentSpin ? `${currentSpin.squad.id}-${currentSpin.slot.id}-pos` : "none"}
-            />
-          </div>
-
-          {currentSpin && (
-            <div className={styles.spinTierRow}>
-              <TierBadge tier={currentSpin.tier} spinToken={`${currentSpin.squad.id}-${currentSpin.slot.id}-tier`} />
+      <section className={styles.sheet} aria-live="polite">
+        {complete ? (
+          <Button variant="primary" className={styles.wide} onClick={() => navigate("/results/draft")}>
+            {t("draft.simulate")}
+          </Button>
+        ) : (
+          <>
+            <div className={styles.reels}>
+              <SlotReel
+                variant="gold"
+                label={t("draft.spinTeam")}
+                value={currentSpin ? currentSpin.squad.name : "?"}
+                spinToken={currentSpin ? `${currentSpin.squad.id}-${currentSpin.slot.id}-team` : "none"}
+              />
+              <SlotReel
+                variant="blue"
+                label={t("draft.spinPosition")}
+                value={currentSpin ? t(`draft.position.${currentSpin.slot.position}`) : "?"}
+                spinToken={currentSpin ? `${currentSpin.squad.id}-${currentSpin.slot.id}-pos` : "none"}
+              />
             </div>
-          )}
 
-          {!currentSpin ? (
-            <Button variant="primary" className={styles.spinButton} onClick={spin}>
-              {t("draft.spin")}
-            </Button>
-          ) : (
-            <div className={styles.respinRow}>
-              <Button variant="ghost" onClick={respin} disabled={freeRespinsLeft <= 0}>
-                {t("draft.respin", { count: freeRespinsLeft })}
+            {!currentSpin ? (
+              <Button variant="primary" className={styles.wide} onClick={spin}>
+                {t("draft.spin")}
               </Button>
-            </div>
-          )}
-
-          {currentSpin && (
-            <div className={styles.sheet}>
-              <h2 className={styles.sheetTitle}>
-                {t("draft.squadLabel", { team: currentSpin.squad.name })}
-              </h2>
-              <ul className={styles.playerList}>
-                {squadPlayers.map((player) => (
-                  <li key={player.id}>
-                    <PlayerCard
-                      player={player}
-                      targetPosition={currentSpin.slot.position}
-                      disabled={usedPlayerIds.has(player.id)}
-                      onSelect={pickPlayer}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </section>
-      )}
+            ) : (
+              <>
+                <div className={styles.sheetHeader}>
+                  <TierBadge tier={currentSpin.tier} spinToken={`${currentSpin.squad.id}-${currentSpin.slot.id}-tier`} />
+                  <button
+                    type="button"
+                    className={styles.respin}
+                    onClick={respin}
+                    disabled={freeRespinsLeft <= 0}
+                  >
+                    <span aria-hidden="true">↻</span> {t("draft.respin", { count: freeRespinsLeft })}
+                  </button>
+                </div>
+                <ul className={styles.playerList}>
+                  {squadPlayers.map((player) => (
+                    <li key={player.id}>
+                      <PlayerCard
+                        player={player}
+                        targetPosition={currentSpin.slot.position}
+                        disabled={usedPlayerIds.has(player.id)}
+                        onSelect={pickPlayer}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </>
+        )}
+      </section>
     </main>
   );
 }

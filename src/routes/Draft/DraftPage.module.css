@@ -1,82 +1,131 @@
+/* App-style layout: the pitch takes whatever height is left, and a bottom sheet holding the spin
+   and the candidate cards stays inside thumb reach, so a pick never needs a scroll. */
 .draft {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: var(--space-3) var(--space-3) var(--space-6);
-  gap: var(--space-3);
+  min-height: 0;
+  height: 100vh;
+  height: 100dvh;
+  padding-top: var(--space-2);
+  gap: var(--space-2);
 }
 
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
 }
 
 .back {
   min-height: var(--touch-target);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2);
   color: var(--color-text-dim);
   font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-strong));
+  transition: width 0.3s ease;
 }
 
 .progress {
+  min-width: 42px;
+  text-align: right;
   font-family: var(--font-heading);
   font-weight: 700;
-  color: var(--color-gold-strong);
+  color: var(--color-text);
 }
 
-.spinSection {
+.pitchWrap {
+  flex: 1 1 0;
+  min-height: 240px;
+  padding: 0 var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+
+/* The pitch is the largest square that fits the space left above the sheet. */
+.pitchWrap > div {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  max-height: none;
+  aspect-ratio: 1 / 1;
+}
+
+.sheet {
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  max-height: 58dvh;
+  padding: var(--space-3) var(--space-3) calc(var(--space-3) + var(--safe-bottom));
+  background: var(--color-bg-elevated);
+  border-top: 1px solid var(--color-border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
 }
 
 .reels {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
-.spinTierRow {
-  display: flex;
-  justify-content: center;
-}
-
-.spinButton,
-.simulateButton {
+.wide {
   width: 100%;
+  min-height: 56px;
+  font-size: 1.05rem;
 }
 
-.respinRow {
+.sheetHeader {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-2);
 }
 
-.respinRow > * {
-  flex: 1;
-  font-size: 0.7rem;
-  padding-left: var(--space-2);
-  padding-right: var(--space-2);
-}
-
-.sheet {
-  display: flex;
-  flex-direction: column;
+.respin {
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-2);
-  background: var(--color-bg-elevated);
-  border-radius: var(--radius-lg);
-  padding: var(--space-3);
-  box-shadow: var(--shadow-card);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text);
 }
 
-.sheetTitle {
-  font-size: 0.85rem;
-  color: var(--color-text-dim);
+.respin:disabled {
+  opacity: 0.4;
+}
+
+.respin:not(:disabled):active {
+  background: var(--color-surface-hover);
 }
 
 .playerList {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  max-height: 46vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }

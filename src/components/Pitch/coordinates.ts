@@ -3,7 +3,7 @@ import type { FormationName } from "../../engine/formations";
 /** Percent-based layout per slot id: x = left-right (0-100), y = own goal(0) to opponent goal(100). */
 export const SLOT_COORDINATES: Record<FormationName, Record<string, { x: number; y: number }>> = {
   "4-3-3": {
-    GK: { x: 50, y: 8 },
+    GK: { x: 50, y: 11 },
     RB: { x: 82, y: 25 },
     CB1: { x: 62, y: 18 },
     CB2: { x: 38, y: 18 },
@@ -16,7 +16,7 @@ export const SLOT_COORDINATES: Record<FormationName, Record<string, { x: number;
     LW: { x: 20, y: 76 },
   },
   "4-4-2": {
-    GK: { x: 50, y: 8 },
+    GK: { x: 50, y: 11 },
     RB: { x: 82, y: 25 },
     CB1: { x: 62, y: 18 },
     CB2: { x: 38, y: 18 },
@@ -29,7 +29,7 @@ export const SLOT_COORDINATES: Record<FormationName, Record<string, { x: number;
     ST2: { x: 62, y: 82 },
   },
   "4-2-3-1": {
-    GK: { x: 50, y: 8 },
+    GK: { x: 50, y: 11 },
     RB: { x: 82, y: 25 },
     CB1: { x: 62, y: 18 },
     CB2: { x: 38, y: 18 },
@@ -42,7 +42,7 @@ export const SLOT_COORDINATES: Record<FormationName, Record<string, { x: number;
     ST: { x: 50, y: 86 },
   },
   "3-5-2": {
-    GK: { x: 50, y: 8 },
+    GK: { x: 50, y: 11 },
     CB1: { x: 65, y: 20 },
     CB2: { x: 50, y: 16 },
     CB3: { x: 35, y: 20 },
@@ -55,7 +55,7 @@ export const SLOT_COORDINATES: Record<FormationName, Record<string, { x: number;
     ST2: { x: 62, y: 82 },
   },
   "4-1-4-1": {
-    GK: { x: 50, y: 8 },
+    GK: { x: 50, y: 11 },
     RB: { x: 82, y: 25 },
     CB1: { x: 62, y: 18 },
     CB2: { x: 38, y: 18 },
@@ -68,7 +68,7 @@ export const SLOT_COORDINATES: Record<FormationName, Record<string, { x: number;
     ST: { x: 50, y: 84 },
   },
   "5-3-2": {
-    GK: { x: 50, y: 8 },
+    GK: { x: 50, y: 11 },
     CB1: { x: 65, y: 20 },
     CB2: { x: 50, y: 16 },
     CB3: { x: 35, y: 20 },
