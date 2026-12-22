@@ -99,8 +99,8 @@ export const SQUAD_TIER_POOL_FRACTIONS = {
 
 /** Rating thresholds classifying a player card as ELITE/GOLD/SILVER/BRONZE for the tier badge. */
 export const PLAYER_TIER_THRESHOLDS = {
-  ELITE: 87,
-  GOLD: 79,
+  ELITE: 86,
+  GOLD: 78,
   SILVER: 68,
 } as const;
 

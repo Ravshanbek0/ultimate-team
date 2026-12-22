@@ -24,10 +24,10 @@ function makeSquad(id: string, playerIds: string[]): Squad {
 describe("playerTier", () => {
   it("classifies by the configured rating thresholds", () => {
     expect(playerTier(90)).toBe("ELITE");
-    expect(playerTier(87)).toBe("ELITE");
-    expect(playerTier(86)).toBe("GOLD");
-    expect(playerTier(79)).toBe("GOLD");
-    expect(playerTier(78)).toBe("SILVER");
+    expect(playerTier(86)).toBe("ELITE");
+    expect(playerTier(85)).toBe("GOLD");
+    expect(playerTier(78)).toBe("GOLD");
+    expect(playerTier(77)).toBe("SILVER");
     expect(playerTier(68)).toBe("SILVER");
     expect(playerTier(67)).toBe("BRONZE");
     expect(playerTier(40)).toBe("BRONZE");
