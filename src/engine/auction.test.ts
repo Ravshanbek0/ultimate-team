@@ -111,6 +111,18 @@ describe("placeBid", () => {
     expect(placeBid(state, byId, "A", "ST", 10, 0)).toEqual({ ok: false, error: "INSUFFICIENT_BUDGET" });
   });
 
+  it("rejects a bid that would leave less than $0.5M for each other open slot", () => {
+    const striker = makePlayer("striker", 80, ["ST"]);
+    const byId = new Map([["striker", striker]]);
+    const state = makeState({
+      sides: { A: emptySide(10), B: emptySide(500) },
+      currentLot: { playerId: "striker", basePrice: 5, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: [], deadlineMs: 20_000 },
+    });
+    // 4 open slots: bidding for one must leave 3 x 0.5 = 1.5 for the other three.
+    expect(placeBid(state, byId, "A", "ST", 9, 0)).toEqual({ ok: false, error: "INSUFFICIENT_RESERVE" });
+    expect(placeBid(state, byId, "A", "ST", 8.5, 0).ok).toBe(true);
+  });
+
   it("rejects a bid on a slot the lot's player is not eligible for", () => {
     const keeper = makePlayer("keeper", 80, ["GK"]);
     const byId = new Map([["keeper", keeper]]);

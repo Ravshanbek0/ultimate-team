@@ -1,7 +1,7 @@
 import type { Player } from "./types";
 import { FORMATIONS, type FormationName, type FormationSlot } from "./formations";
 import { positionPenalty } from "./strength";
-import { priceFor } from "./pricing";
+import { priceFor, PRICE_MIN_M } from "./pricing";
 import { shuffleInPlace, type RNG } from "./rng";
 import {
   AUCTION_ANTI_SNIPE_EXTENSION_MS,
@@ -55,6 +55,7 @@ export type AuctionErrorCode =
   | "ALREADY_HIGHEST_BIDDER"
   | "BID_TOO_LOW"
   | "INSUFFICIENT_BUDGET"
+  | "INSUFFICIENT_RESERVE"
   | "INVALID_SLOT"
   | "SLOT_ALREADY_FILLED"
   | "PLAYER_NOT_ELIGIBLE_FOR_SLOT"
@@ -179,6 +180,11 @@ export function placeBid(
     return { ok: false, error: "PLAYER_NOT_ELIGIBLE_FOR_SLOT" };
   }
   if (amount > sideState.budgetRemaining) return { ok: false, error: "INSUFFICIENT_BUDGET" };
+  // Reserve the cheapest possible price (PRICE_MIN_M) for every OTHER open slot, so a winning bid
+  // can never strand the bidder with budget too small to ever complete their XI.
+  const otherOpenSlots = openSlots(state.slots, sideState.assignments).length - 1;
+  const reserve = Math.max(0, otherOpenSlots) * PRICE_MIN_M;
+  if (amount > sideState.budgetRemaining - reserve + 1e-9) return { ok: false, error: "INSUFFICIENT_RESERVE" };
   if (amount < minimumBid(lot)) return { ok: false, error: "BID_TOO_LOW" };
 
   // Anti-snipe: a bid inside the window pushes the deadline forward from now, rather than

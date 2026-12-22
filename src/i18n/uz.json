@@ -124,6 +124,7 @@
   "battle.error.ALREADY_HIGHEST_BIDDER": "Siz allaqachon eng yuqori taklif beruvchisiz.",
   "battle.error.BID_TOO_LOW": "Taklifingiz juda past.",
   "battle.error.INSUFFICIENT_BUDGET": "Bu taklif uchun byudjetingiz yetarli emas.",
+  "battle.error.INSUFFICIENT_RESERVE": "Bu taklif qolgan o'rinlar uchun zarur minimal zaxirani qoldirmaydi (har bir bo'sh o'rin uchun kamida $0.5M).",
   "battle.error.INVALID_SLOT": "Bunday joy mavjud emas.",
   "battle.error.SLOT_ALREADY_FILLED": "Bu joy allaqachon to'ldirilgan.",
   "battle.error.PLAYER_NOT_ELIGIBLE_FOR_SLOT": "Bu o'yinchi shu joyga mos kelmaydi.",
