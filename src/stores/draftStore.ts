@@ -3,7 +3,9 @@ import playersData from "../data/players.json";
 import squadsData from "../data/squads.json";
 import type { Player, Squad } from "../engine/types";
 import { DEFAULT_FORMATION, FORMATIONS, type FormationName, type FormationSlot } from "../engine/formations";
-import { buildSquadTierPools, nextNoEliteStreak, pickSquadFromPool, rollSpinTier, type Tier } from "../engine/draftTiers";
+import { buildSquadTierPools, nextNoEliteStreak, pickSquadWithOffer, rollSpinTier, type Tier } from "../engine/draftTiers";
+import { POSITION_PENALTY } from "../engine/config";
+import { positionPenalty } from "../engine/strength";
 import type { RNG } from "../engine/rng";
 
 const PLAYERS = playersData as Player[];
@@ -60,7 +62,12 @@ function rollSpin(
   if (emptySlots.length === 0) return { spin: null, noEliteStreak };
   const slot = emptySlots[Math.floor(rng() * emptySlots.length)];
   const tier = rollSpinTier(rng, noEliteStreak);
-  const squad = pickSquadFromPool(rng, SQUAD_TIER_POOLS[tier], SQUAD_TIER_POOLS, tier);
+  const usedIds = new Set(Object.values(assignments).filter((v): v is string => v !== null));
+  const squad = pickSquadWithOffer(rng, SQUAD_TIER_POOLS, tier, (candidate) =>
+    getSquadPlayers(candidate).some(
+      (p) => !usedIds.has(p.id) && positionPenalty(slot.position, p.positions) >= POSITION_PENALTY.SAME_LINE,
+    ),
+  );
   return { spin: { squad, slot, tier }, noEliteStreak: nextNoEliteStreak(noEliteStreak, tier) };
 }
 

@@ -7,7 +7,7 @@ import { POSITION_PENALTY } from "../src/engine/config.ts";
 import {
   buildSquadTierPools,
   nextNoEliteStreak,
-  pickSquadFromPool,
+  pickSquadWithOffer,
   playerTier,
   rollSpinTier,
   type Tier,
@@ -36,9 +36,10 @@ const SPIN_ROLL_TRIALS = 10_000;
 const TRIALS_PER_FORMATION = 5000;
 // Reached by simulation, not picked a priori (see scripts/verify-draft-tiers.ts's original note
 // for this project's convention): actual results across all 6 formations land at avg XI rating
-// 79.78-80.54, avg ELITE/XI 1.47-1.91, zero-ELITE 9.18-17.28%. These targets give that headroom.
+// 79.48-80.10, avg ELITE/XI 2.01-2.25, zero-ELITE 0.00% (after squads were cut to one real starting XI each,
+// CLAUDE.md section 19, every draft completes and ELITE players show up more often than before). These targets give headroom.
 const TARGET_MIN_AVG_RATING = 78;
-const TARGET_ELITE_RANGE: [number, number] = [1.2, 2.2];
+const TARGET_ELITE_RANGE: [number, number] = [1.2, 2.5];
 const TARGET_MAX_ZERO_ELITE_PCT = 20;
 
 function getSquadPlayers(squad: Squad): Player[] {
@@ -54,15 +55,18 @@ function simulateOneDraft(rng: () => number, formation: FormationName): Player[]
   for (const slot of slots) {
     const tier = rollSpinTier(rng, noEliteStreak);
     noEliteStreak = nextNoEliteStreak(noEliteStreak, tier);
-    const squad = pickSquadFromPool(rng, SQUAD_TIER_POOLS[tier], SQUAD_TIER_POOLS, tier);
+    const eligible = (candidate: Squad): Player[] =>
+      getSquadPlayers(candidate)
+        .filter((p) => !usedIds.has(p.id))
+        .filter((p) => positionPenalty(slot.position, p.positions) >= POSITION_PENALTY.SAME_LINE);
+    const squad = pickSquadWithOffer(rng, SQUAD_TIER_POOLS, tier, (candidate) => eligible(candidate).length > 0);
 
-    const offer = getSquadPlayers(squad)
-      .filter((p) => !usedIds.has(p.id))
-      .filter((p) => positionPenalty(slot.position, p.positions) >= POSITION_PENALTY.SAME_LINE)
-      .sort((a, b) => effectiveRating(b, slot.position) - effectiveRating(a, slot.position));
+    const offer = eligible(squad).sort(
+      (a, b) => effectiveRating(b, slot.position) - effectiveRating(a, slot.position),
+    );
 
     const picked = offer[0];
-    if (!picked) continue; // no eligible player in this squad for this line; skip (rare, mirrors a forced re-spin)
+    if (!picked) continue;
     usedIds.add(picked.id);
     xi.push(picked);
   }

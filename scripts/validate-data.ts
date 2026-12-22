@@ -27,15 +27,15 @@ for (const squad of squads) {
     lineCounts[POSITION_LINES[primary]]++;
   }
 
-  if (squad.playerIds.length < 18 || squad.playerIds.length > 26) {
-    fail(`Squad ${squad.id} has ${squad.playerIds.length} players, expected 18-26`);
+  // A squad is a single real starting XI (11 players), not a full 23-26 man squad list, so the
+  // line floors below describe one XI's shape (e.g. 5-3-2, 4-2-3-1, 3-4-3), not a full-roster split.
+  if (squad.playerIds.length !== 11) {
+    fail(`Squad ${squad.id} has ${squad.playerIds.length} players, expected exactly 11 (starting XI)`);
   }
-  // Real official World Cup squads (23-26 players) don't evenly split GK/DEF/MID/FWD the way
-  // a hand-authored squad would, so these floors are looser than a textbook 4-4-2 split.
-  if (lineCounts.GK < 2) fail(`Squad ${squad.id} has only ${lineCounts.GK} GKs, needs >= 2`);
-  if (lineCounts.DEF < 6) fail(`Squad ${squad.id} has only ${lineCounts.DEF} defenders, needs >= 6`);
-  if (lineCounts.MID < 4) fail(`Squad ${squad.id} has only ${lineCounts.MID} midfielders, needs >= 4`);
-  if (lineCounts.FWD < 3) fail(`Squad ${squad.id} has only ${lineCounts.FWD} forwards, needs >= 3`);
+  if (lineCounts.GK !== 1) fail(`Squad ${squad.id} has ${lineCounts.GK} GKs, needs exactly 1`);
+  if (lineCounts.DEF < 3) fail(`Squad ${squad.id} has only ${lineCounts.DEF} defenders, needs >= 3`);
+  if (lineCounts.MID < 1) fail(`Squad ${squad.id} has no midfielders, needs >= 1`);
+  if (lineCounts.FWD < 1) fail(`Squad ${squad.id} has no forwards, needs >= 1`);
 }
 
 if (squads.length !== 48) fail(`squads.json has ${squads.length} squads, expected 48`);

@@ -70,3 +70,24 @@ export function pickSquadFromPool(rng: RNG, pool: Squad[], pools: SquadTierPools
   if (nextTier === tier) throw new Error("All squad tier pools are empty");
   return pickSquadFromPool(rng, pools[nextTier], pools, nextTier);
 }
+
+const MAX_SQUAD_REDRAWS = 25;
+
+/**
+ * Draws a squad like `pickSquadFromPool`, but redraws when the drawn squad has no usable candidate
+ * left for the spun slot (e.g. its only goalkeeper, or all of a line's players, are already drafted),
+ * so a spin can never dead-end now that each squad holds just one starting XI.
+ */
+export function pickSquadWithOffer(
+  rng: RNG,
+  pools: SquadTierPools,
+  tier: Tier,
+  hasOffer: (squad: Squad) => boolean,
+): Squad {
+  for (let attempt = 0; attempt < MAX_SQUAD_REDRAWS; attempt++) {
+    const squad = pickSquadFromPool(rng, pools[tier], pools, tier);
+    if (hasOffer(squad)) return squad;
+  }
+  const anyWithOffer = [...pools.ELITE, ...pools.GOLD, ...pools.SILVER, ...pools.BRONZE].find(hasOffer);
+  return anyWithOffer ?? pickSquadFromPool(rng, pools[tier], pools, tier);
+}

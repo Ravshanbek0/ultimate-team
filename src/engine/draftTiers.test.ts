@@ -5,6 +5,7 @@ import {
   buildSquadTierPools,
   nextNoEliteStreak,
   pickSquadFromPool,
+  pickSquadWithOffer,
   playerTier,
   rollSpinTier,
   squadStrength,
@@ -123,5 +124,26 @@ describe("pickSquadFromPool", () => {
     const rng = createRng("pool-empty");
     const pools = { ELITE: [], GOLD: [], SILVER: [], BRONZE: [] };
     expect(() => pickSquadFromPool(rng, pools.ELITE, pools, "ELITE")).toThrow();
+  });
+});
+
+describe("pickSquadWithOffer", () => {
+  it("skips squads that have no usable candidate and returns one that does", () => {
+    const squads = [makeSquad("A", ["a"]), makeSquad("B", ["b"]), makeSquad("C", ["c"])];
+    const pools = { ELITE: [], GOLD: [], SILVER: [], BRONZE: squads };
+    const rng = createRng("pick-with-offer-a");
+    for (let i = 0; i < 50; i++) {
+      expect(pickSquadWithOffer(rng, pools, "BRONZE", (s) => s.id === "B").id).toBe("B");
+    }
+  });
+
+  it("falls back to a squad from another tier when the rolled tier has none with an offer", () => {
+    const pools = {
+      ELITE: [makeSquad("E", ["e"])],
+      GOLD: [],
+      SILVER: [],
+      BRONZE: [makeSquad("B", ["b"])],
+    };
+    expect(pickSquadWithOffer(createRng("pick-with-offer-b"), pools, "BRONZE", (s) => s.id === "E").id).toBe("E");
   });
 });
