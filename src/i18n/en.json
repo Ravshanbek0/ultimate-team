@@ -116,6 +116,8 @@
   "battle.timeLeft": "Time left: {seconds}s",
   "battle.bidButton": "Bid",
   "battle.passButton": "Pass",
+  "battle.decrease": "Decrease bid",
+  "battle.increase": "Increase bid",
   "battle.noEligibleSlot": "No open slot of yours fits this player — you can only pass.",
   "battle.auctionComplete": "Auction complete!",
   "battle.revealMatch": "Simulate the match",

@@ -116,6 +116,8 @@
   "battle.timeLeft": "Qolgan vaqt: {seconds}s",
   "battle.bidButton": "Taklif qilish",
   "battle.passButton": "O'tkazib yuborish",
+  "battle.decrease": "Kamaytirish",
+  "battle.increase": "Oshirish",
   "battle.noEligibleSlot": "Sizning bo'sh joylaringizdan birortasi bu o'yinchiga mos kelmaydi — faqat o'tkazib yuborishingiz mumkin.",
   "battle.auctionComplete": "Auksion tugadi!",
   "battle.revealMatch": "O'yinni simulyatsiya qilish",

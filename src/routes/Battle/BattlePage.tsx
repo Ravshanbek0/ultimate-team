@@ -6,7 +6,7 @@ import { Pitch } from "../../components/Pitch/Pitch";
 import { TierBadge } from "../../components/TierBadge/TierBadge";
 import { playerTier } from "../../engine/draftTiers";
 import { positionPenalty } from "../../engine/strength";
-import { POSITION_PENALTY, AUCTION_BID_INCREMENT_M } from "../../engine/config";
+import { POSITION_PENALTY, AUCTION_BID_INCREMENT_M, AUCTION_LOT_DURATION_MS } from "../../engine/config";
 import type { AuctionSide } from "../../engine/auction";
 import type { Player } from "../../engine/types";
 import playersData from "../../data/players.json";
@@ -40,6 +40,7 @@ export function BattlePage() {
   const leaveRoom = useBattleStore((s) => s.leaveRoom);
 
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
+  const [pitchTab, setPitchTab] = useState<"mine" | "opponent">("mine");
   const leavingRef = useRef(false);
 
   useEffect(() => {
@@ -118,118 +119,202 @@ export function BattlePage() {
     );
   }
 
+  const slotTotal = auctionState?.slots.length ?? 0;
+  const filledOf = (side: AuctionSide): number =>
+    auctionState ? Object.values(auctionState.sides[side].assignments).filter(Boolean).length : 0;
+  const myBudget = auctionState?.sides[mySide].budgetRemaining ?? room.budgetM;
+  const timeFraction = Math.min(1, timeLeftS / (AUCTION_LOT_DURATION_MS / 1000));
+  const tier = lotPlayer ? playerTier(lotPlayer.rating) : null;
+  const iAmHighest = lot?.highestBidder === mySide;
+  const iPassed = lot ? lot.passedBy.includes(mySide) : false;
+  const canBid = myOpenEligibleSlots.length > 0;
+
+  const nudge = (delta: number) => setBidAmount((v) => Math.max(minBid, Math.round((v + delta) * 10) / 10));
+
+  const sideCard = (name: string, budget: number, filled: number, mine: boolean, leading: boolean) => (
+    <div className={`${styles.side} ${mine ? styles.sideMine : ""} ${leading ? styles.sideLeading : ""}`}>
+      <span className={styles.sideName}>{name}</span>
+      <span className={styles.sideBudget}>${budget.toFixed(1)}M</span>
+      <span className={styles.sideFilled}>
+        {filled}/{slotTotal}
+      </span>
+    </div>
+  );
+
   return (
     <main className={styles.battle}>
       <header className={styles.header}>
         <button type="button" className={styles.back} onClick={leaveToHome}>
-          {t("battle.leave")}
+          <span aria-hidden="true">‹</span> {t("battle.leave")}
         </button>
         <h1 className={styles.title}>{t("lobby.title")}</h1>
       </header>
 
       <section className={styles.scoreboard}>
-        <div className={styles.side}>
-          <span className={styles.sideName}>{myName}</span>
-          <span className={styles.sideBudget}>${auctionState?.sides[mySide].budgetRemaining ?? room.budgetM}M</span>
-        </div>
+        {sideCard(myName ?? "", myBudget, filledOf(mySide), true, iAmHighest)}
         <span className={styles.vs}>{t("battle.vs")}</span>
-        <div className={styles.side}>
-          <span className={styles.sideName}>{opponentName}</span>
-          <span className={styles.sideBudget}>${auctionState?.sides[otherSide].budgetRemaining ?? room.budgetM}M</span>
-        </div>
+        {sideCard(
+          opponentName,
+          auctionState?.sides[otherSide].budgetRemaining ?? room.budgetM,
+          filledOf(otherSide),
+          false,
+          !!lot && lot.highestBidder === otherSide,
+        )}
       </section>
 
-      {auctionState?.status === "bidding" && lot && lotPlayer && (
-        <section className={styles.lotCard}>
-          <div className={styles.lotHeader}>
-            <span className={styles.lotName}>{lotPlayer.name}</span>
-            <TierBadge tier={playerTier(lotPlayer.rating)} spinToken={lot.playerId} />
-          </div>
-          <div className={styles.lotMeta}>
-            <span>{t("battle.rating")}: {lotPlayer.rating}</span>
-            <span>{t("battle.basePrice")}: ${lot.basePrice}M</span>
-          </div>
-          <p className={styles.lotBid}>
-            {lot.highestBidder
-              ? t("battle.highestBid", {
-                  amount: lot.highestBid,
-                  side: lot.highestBidder === mySide ? t("battle.you") : opponentName,
-                })
-              : t("battle.noBidsYet")}
-          </p>
-          <p className={styles.timer}>{t("battle.timeLeft", { seconds: timeLeftS })}</p>
-
-          {myOpenEligibleSlots.length > 0 ? (
-            <>
-              <div className={styles.slotPicker}>
-                {myOpenEligibleSlots.map((slot) => (
-                  <button
-                    key={slot.id}
-                    type="button"
-                    className={`${styles.slotChip} ${selectedSlotId === slot.id ? styles.slotChipActive : ""}`}
-                    onClick={() => setSelectedSlotId(slot.id)}
-                  >
-                    {slot.position}
-                  </button>
-                ))}
-              </div>
-              <div className={styles.bidRow}>
-                <input
-                  type="number"
-                  min={minBid}
-                  step={AUCTION_BID_INCREMENT_M}
-                  value={bidAmount}
-                  onChange={(e) => setBidAmount(Number(e.target.value))}
-                  className={styles.bidInput}
-                />
-                <Button variant="primary" onClick={handleBid} disabled={lot.highestBidder === mySide}>
-                  {t("battle.bidButton")}
-                </Button>
-              </div>
-            </>
-          ) : (
-            <p className={styles.status}>{t("battle.noEligibleSlot")}</p>
-          )}
-
-          <Button variant="ghost" onClick={pass} disabled={lot.passedBy.includes(mySide)}>
-            {t("battle.passButton")}
-          </Button>
-          {bidError && <p className={styles.error}>{t(`battle.error.${bidError}`)}</p>}
-        </section>
-      )}
-
       {!auctionState && <p className={styles.status}>{t("common.loading")}</p>}
+
+      {auctionState?.status === "bidding" && lot && lotPlayer && tier && (
+        <>
+          <section className={`${styles.lot} ${styles[`tier${tier}`]}`}>
+            <div className={styles.timerTrack} aria-hidden="true">
+              <span
+                className={`${styles.timerFill} ${timeLeftS <= 5 ? styles.timerUrgent : ""}`}
+                style={{ width: `${timeFraction * 100}%` }}
+              />
+            </div>
+            <div className={styles.lotTop}>
+              <TierBadge tier={tier} spinToken={lot.playerId} />
+              <span className={styles.timerText}>{t("battle.timeLeft", { seconds: timeLeftS })}</span>
+            </div>
+            <span className={styles.lotPos}>{lotPlayer.positions[0]}</span>
+            <h2 className={styles.lotName}>{lotPlayer.name}</h2>
+            <span className={styles.lotRating}>{lotPlayer.rating}</span>
+            <span className={styles.lotBase}>
+              {t("battle.basePrice")}: ${lot.basePrice}M
+            </span>
+            <p className={`${styles.lotBid} ${iAmHighest ? styles.lotBidMine : ""}`}>
+              {lot.highestBidder
+                ? t("battle.highestBid", {
+                    amount: lot.highestBid,
+                    side: iAmHighest ? t("battle.you") : opponentName,
+                  })
+                : t("battle.noBidsYet")}
+            </p>
+          </section>
+
+          <section className={styles.dock}>
+            {canBid ? (
+              <>
+                <div className={styles.slotPicker}>
+                  {myOpenEligibleSlots.map((slot) => (
+                    <button
+                      key={slot.id}
+                      type="button"
+                      className={`${styles.slotChip} ${selectedSlotId === slot.id ? styles.slotChipActive : ""}`}
+                      aria-pressed={selectedSlotId === slot.id}
+                      onClick={() => setSelectedSlotId(slot.id)}
+                    >
+                      {slot.position}
+                    </button>
+                  ))}
+                </div>
+                <div className={styles.stepper}>
+                  <button
+                    type="button"
+                    className={styles.stepBtn}
+                    aria-label={t("battle.decrease")}
+                    onClick={() => nudge(-AUCTION_BID_INCREMENT_M)}
+                    disabled={bidAmount <= minBid}
+                  >
+                    −
+                  </button>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min={minBid}
+                    step={AUCTION_BID_INCREMENT_M}
+                    value={bidAmount}
+                    onChange={(e) => setBidAmount(Number(e.target.value))}
+                    className={styles.bidInput}
+                    aria-label={t("battle.bidButton")}
+                  />
+                  <button
+                    type="button"
+                    className={styles.stepBtn}
+                    aria-label={t("battle.increase")}
+                    onClick={() => nudge(AUCTION_BID_INCREMENT_M)}
+                  >
+                    +
+                  </button>
+                </div>
+                <div className={styles.quick}>
+                  {[5, 10, 25].map((n) => (
+                    <button key={n} type="button" className={styles.quickBtn} onClick={() => nudge(n)}>
+                      +{n}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className={styles.status}>{t("battle.noEligibleSlot")}</p>
+            )}
+
+            {bidError && <p className={styles.error}>{t(`battle.error.${bidError}`)}</p>}
+
+            <div className={styles.actions}>
+              <Button variant="ghost" className={styles.passBtn} onClick={pass} disabled={iPassed}>
+                {t("battle.passButton")}
+              </Button>
+              <Button
+                variant="primary"
+                className={styles.bidBtn}
+                onClick={handleBid}
+                disabled={!canBid || iAmHighest || !selectedSlotId}
+              >
+                {t("battle.bidButton")} · ${bidAmount}M
+              </Button>
+            </div>
+          </section>
+        </>
+      )}
 
       {finalState && (
         <section className={styles.result}>
           <h2 className={styles.resultTitle}>{t("battle.auctionComplete")}</h2>
 
-          <h3 className={styles.pitchLabel}>{myName}</h3>
-          <Pitch
-            formation={finalState.formation}
-            slots={finalState.slots}
-            assignments={finalState.sides[mySide].assignments}
-            getPlayer={(id) => PLAYERS_BY_ID.get(id)}
-          />
-
-          <h3 className={styles.pitchLabel}>{opponentName}</h3>
-          <Pitch
-            formation={finalState.formation}
-            slots={finalState.slots}
-            assignments={finalState.sides[otherSide].assignments}
-            getPlayer={(id) => PLAYERS_BY_ID.get(id)}
-          />
-
-          {!myResult ? (
-            <Button variant="primary" onClick={revealMatch}>
-              {t("battle.revealMatch")}
-            </Button>
-          ) : (
+          {myResult && (
             <div className={styles.finalScore}>
               <span className={styles.scoreLine}>
                 {myResult.myGoals} - {myResult.opponentGoals}
               </span>
               {opponentHashMismatch && <p className={styles.error}>{t("battle.hashMismatch")}</p>}
+            </div>
+          )}
+
+          <div className={styles.tabs} role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={pitchTab === "mine"}
+              className={`${styles.tab} ${pitchTab === "mine" ? styles.tabActive : ""}`}
+              onClick={() => setPitchTab("mine")}
+            >
+              {myName}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={pitchTab === "opponent"}
+              className={`${styles.tab} ${pitchTab === "opponent" ? styles.tabActive : ""}`}
+              onClick={() => setPitchTab("opponent")}
+            >
+              {opponentName}
+            </button>
+          </div>
+
+          <Pitch
+            formation={finalState.formation}
+            slots={finalState.slots}
+            assignments={finalState.sides[pitchTab === "mine" ? mySide : otherSide].assignments}
+            getPlayer={(id) => PLAYERS_BY_ID.get(id)}
+          />
+
+          {!myResult && (
+            <div className={styles.dock}>
+              <Button variant="primary" className={styles.bidBtn} onClick={revealMatch}>
+                {t("battle.revealMatch")}
+              </Button>
             </div>
           )}
         </section>
