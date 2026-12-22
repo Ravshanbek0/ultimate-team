@@ -4,6 +4,7 @@ import { createRng } from "./rng";
 import {
   buildSquadTierPools,
   nextNoEliteStreak,
+  buildOffer,
   pickSquadFromPool,
   pickSquadWithOffer,
   playerTier,
@@ -145,5 +146,29 @@ describe("pickSquadWithOffer", () => {
       BRONZE: [makeSquad("B", ["b"])],
     };
     expect(pickSquadWithOffer(createRng("pick-with-offer-b"), pools, "BRONZE", (s) => s.id === "E").id).toBe("E");
+  });
+});
+
+describe("buildOffer", () => {
+  const mk = (id: string, rating: number, pos: Player["positions"][number] = "CM"): Player => ({
+    ...makePlayer(id, rating),
+    positions: [pos],
+  });
+
+  it("never offers a player below the rating floor, even if that leaves the offer short", () => {
+    const players = [mk("a", 90), mk("b", 69), mk("c", 64), mk("d", 70)];
+    expect(buildOffer(players, "CM", new Set()).map((p) => p.id)).toEqual(["a", "d"]);
+  });
+
+  it("skips drafted players, sorts best-first, caps at the offer size and keeps to the slot line", () => {
+    const players = [
+      mk("m1", 80), mk("m2", 85), mk("m3", 75), mk("m4", 72), mk("m5", 71), mk("m6", 90),
+      mk("d1", 95, "CB"),
+    ];
+    expect(buildOffer(players, "CM", new Set(["m6"])).map((p) => p.id)).toEqual(["m2", "m1", "m3", "m4"]);
+  });
+
+  it("returns an empty offer when nobody eligible clears the floor", () => {
+    expect(buildOffer([mk("x", 60)], "CM", new Set())).toEqual([]);
   });
 });

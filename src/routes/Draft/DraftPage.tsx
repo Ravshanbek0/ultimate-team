@@ -6,8 +6,7 @@ import { Pitch } from "../../components/Pitch/Pitch";
 import { SlotReel } from "../../components/SlotReel/SlotReel";
 import { PlayerCard } from "../../components/PlayerCard/PlayerCard";
 import { getPlayer, getSquadPlayers, isDraftComplete, useDraftStore } from "../../stores/draftStore";
-import { effectiveRating, positionPenalty } from "../../engine/strength";
-import { POSITION_PENALTY, SPIN_OFFER_SIZE } from "../../engine/config";
+import { buildOffer } from "../../engine/draftTiers";
 import { TierBadge } from "../../components/TierBadge/TierBadge";
 import styles from "./DraftPage.module.css";
 
@@ -28,18 +27,14 @@ export function DraftPage() {
   const filledCount = Object.values(assignments).filter((v) => v !== null).length;
   const complete = isDraftComplete(assignments);
 
-  const squadPlayers = useMemo(() => {
-    if (!currentSpin) return [];
-    const targetPosition = currentSpin.slot.position;
-    return getSquadPlayers(currentSpin.squad)
-      .filter((p) => positionPenalty(targetPosition, p.positions) >= POSITION_PENALTY.SAME_LINE)
-      .sort((a, b) => effectiveRating(b, targetPosition) - effectiveRating(a, targetPosition))
-      .slice(0, SPIN_OFFER_SIZE);
-  }, [currentSpin]);
-
   const usedPlayerIds = useMemo(
     () => new Set(Object.values(assignments).filter((v): v is string => v !== null)),
     [assignments],
+  );
+
+  const squadPlayers = useMemo(
+    () => (currentSpin ? buildOffer(getSquadPlayers(currentSpin.squad), currentSpin.slot.position, usedPlayerIds) : []),
+    [currentSpin, usedPlayerIds],
   );
 
   const handleSlotClick = (slotId: string) => {

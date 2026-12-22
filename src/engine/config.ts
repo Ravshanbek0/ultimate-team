@@ -108,6 +108,14 @@ export const PLAYER_TIER_THRESHOLDS = {
 export const SPIN_OFFER_SIZE = 4;
 
 /**
+ * A spin never offers a player whose effective rating for the spun slot is below this, so the
+ * user is never forced to put a clearly weak player (e.g. a 64) in their XI just because the
+ * spun squad happened to have nothing better on that line. A squad with no undrafted player at
+ * or above the floor for the spun slot is redrawn (see `pickSquadWithOffer`).
+ */
+export const MIN_OFFER_RATING = 70;
+
+/**
  * 1v1 Auction (budget duel) constants. Lots are offered one at a time from a seeded order;
  * both sides may bid on a lot if they have an open slot the player is eligible for (same
  * line-eligibility rule as Draft/Budget mode). Highest bid when the lot closes wins the player.

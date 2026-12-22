@@ -1,6 +1,16 @@
 import type { Player, Squad } from "./types";
 import type { RNG } from "./rng";
-import { PITY_NO_ELITE_STREAK, PLAYER_TIER_THRESHOLDS, SPIN_TIER_PROBS, SQUAD_TIER_POOL_FRACTIONS } from "./config";
+import type { Position } from "./types";
+import { effectiveRating, positionPenalty } from "./strength";
+import {
+  MIN_OFFER_RATING,
+  PITY_NO_ELITE_STREAK,
+  PLAYER_TIER_THRESHOLDS,
+  POSITION_PENALTY,
+  SPIN_OFFER_SIZE,
+  SPIN_TIER_PROBS,
+  SQUAD_TIER_POOL_FRACTIONS,
+} from "./config";
 
 export type Tier = "ELITE" | "GOLD" | "SILVER" | "BRONZE";
 
@@ -90,4 +100,21 @@ export function pickSquadWithOffer(
   }
   const anyWithOffer = [...pools.ELITE, ...pools.GOLD, ...pools.SILVER, ...pools.BRONZE].find(hasOffer);
   return anyWithOffer ?? pickSquadFromPool(rng, pools[tier], pools, tier);
+}
+
+/**
+ * The players a spin offers for `slotPosition`: same broad line, not already drafted, effective
+ * rating at or above `MIN_OFFER_RATING`, best first, at most `SPIN_OFFER_SIZE`.
+ */
+export function buildOffer(
+  squadPlayers: Player[],
+  slotPosition: Position,
+  usedIds: ReadonlySet<string>,
+): Player[] {
+  return squadPlayers
+    .filter((p) => !usedIds.has(p.id))
+    .filter((p) => positionPenalty(slotPosition, p.positions) >= POSITION_PENALTY.SAME_LINE)
+    .filter((p) => effectiveRating(p, slotPosition) >= MIN_OFFER_RATING)
+    .sort((a, b) => effectiveRating(b, slotPosition) - effectiveRating(a, slotPosition))
+    .slice(0, SPIN_OFFER_SIZE);
 }

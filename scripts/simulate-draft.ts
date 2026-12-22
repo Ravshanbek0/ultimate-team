@@ -2,9 +2,8 @@ import playersData from "../src/data/players.json" with { type: "json" };
 import squadsData from "../src/data/squads.json" with { type: "json" };
 import type { Player, Squad } from "../src/engine/types.ts";
 import { FORMATIONS, type FormationName } from "../src/engine/formations.ts";
-import { effectiveRating, positionPenalty } from "../src/engine/strength.ts";
-import { POSITION_PENALTY } from "../src/engine/config.ts";
 import {
+  buildOffer,
   buildSquadTierPools,
   nextNoEliteStreak,
   pickSquadWithOffer,
@@ -12,6 +11,7 @@ import {
   rollSpinTier,
   type Tier,
 } from "../src/engine/draftTiers.ts";
+import { MIN_OFFER_RATING } from "../src/engine/config.ts";
 import { mulberry32 } from "../src/engine/rng.ts";
 
 /**
@@ -41,6 +41,8 @@ const TRIALS_PER_FORMATION = 5000;
 const TARGET_MIN_AVG_RATING = 78;
 const TARGET_ELITE_RANGE: [number, number] = [1.2, 2.5];
 const TARGET_MAX_ZERO_ELITE_PCT = 20;
+/** Informational only: a player rated below this counts as "weak" in the per-XI report. */
+const WEAK_RATING = 74;
 
 function getSquadPlayers(squad: Squad): Player[] {
   return squad.playerIds.map((id) => PLAYERS_BY_ID.get(id)).filter((p): p is Player => p !== undefined);
@@ -55,15 +57,10 @@ function simulateOneDraft(rng: () => number, formation: FormationName): Player[]
   for (const slot of slots) {
     const tier = rollSpinTier(rng, noEliteStreak);
     noEliteStreak = nextNoEliteStreak(noEliteStreak, tier);
-    const eligible = (candidate: Squad): Player[] =>
-      getSquadPlayers(candidate)
-        .filter((p) => !usedIds.has(p.id))
-        .filter((p) => positionPenalty(slot.position, p.positions) >= POSITION_PENALTY.SAME_LINE);
-    const squad = pickSquadWithOffer(rng, SQUAD_TIER_POOLS, tier, (candidate) => eligible(candidate).length > 0);
+    const offerOf = (candidate: Squad): Player[] => buildOffer(getSquadPlayers(candidate), slot.position, usedIds);
+    const squad = pickSquadWithOffer(rng, SQUAD_TIER_POOLS, tier, (candidate) => offerOf(candidate).length > 0);
 
-    const offer = eligible(squad).sort(
-      (a, b) => effectiveRating(b, slot.position) - effectiveRating(a, slot.position),
-    );
+    const offer = offerOf(squad);
 
     const picked = offer[0];
     if (!picked) continue;
@@ -98,6 +95,8 @@ for (const formation of Object.keys(FORMATIONS) as FormationName[]) {
   let eliteSum = 0;
   let zeroEliteCount = 0;
   let completeTrials = 0;
+  let weakSum = 0;
+  let minRating = 99;
 
   for (let i = 0; i < TRIALS_PER_FORMATION; i++) {
     const xi = simulateOneDraft(rng, formation);
@@ -106,6 +105,8 @@ for (const formation of Object.keys(FORMATIONS) as FormationName[]) {
     const avgRating = xi.reduce((sum, p) => sum + p.rating, 0) / xi.length;
     const eliteCount = xi.filter((p) => playerTier(p.rating) === "ELITE").length;
     ratingSum += avgRating;
+    weakSum += xi.filter((p) => p.rating < WEAK_RATING).length;
+    minRating = Math.min(minRating, ...xi.map((p) => p.rating));
     eliteSum += eliteCount;
     if (eliteCount === 0) zeroEliteCount++;
   }
@@ -115,9 +116,12 @@ for (const formation of Object.keys(FORMATIONS) as FormationName[]) {
   const zeroElitePct = (zeroEliteCount / completeTrials) * 100;
 
   console.log(
-    `${formation}: avg XI rating ${avgXIRating.toFixed(2)}, avg ELITE/XI ${avgElitePerXI.toFixed(2)}, zero-ELITE ${zeroElitePct.toFixed(2)}% (${completeTrials} complete drafts)`,
+    `${formation}: avg XI rating ${avgXIRating.toFixed(2)}, avg ELITE/XI ${avgElitePerXI.toFixed(2)}, zero-ELITE ${zeroElitePct.toFixed(2)}% (${completeTrials} complete drafts), weakest player in any XI ${minRating}, avg players rated <${WEAK_RATING} per XI ${(weakSum / completeTrials).toFixed(2)}`,
   );
 
+  if (minRating < MIN_OFFER_RATING) {
+    fail(`${formation}: an XI contains a player rated ${minRating}, below the offer floor ${MIN_OFFER_RATING}`);
+  }
   if (avgXIRating < TARGET_MIN_AVG_RATING) {
     fail(`${formation}: avg XI rating ${avgXIRating.toFixed(2)} is below target ${TARGET_MIN_AVG_RATING}`);
   }
