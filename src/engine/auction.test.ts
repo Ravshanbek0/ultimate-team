@@ -333,9 +333,7 @@ describe("replayAuctionEvents", () => {
 });
 
 describe("autoFillRemaining", () => {
-  it("fills every open slot with the cheapest affordable, eligible, unclaimed player", () => {
-    // Enough cheap depth (price floor $0.5M at rating 50) for both sides' GK/CB1/CB2/ST, plus
-    // one expensive CB that neither side needs to touch since a cheap alternative always exists.
+  it("fills every open slot, never assigns a player to both sides, and respects budgets", () => {
     const pool = [
       makePlayer("gk-1", 50, ["GK"]),
       makePlayer("gk-2", 50, ["GK"]),
@@ -345,7 +343,6 @@ describe("autoFillRemaining", () => {
       makePlayer("cb-4", 50, ["CB"]),
       makePlayer("st-1", 50, ["ST"]),
       makePlayer("st-2", 50, ["ST"]),
-      makePlayer("pricey-cb", 94, ["CB"]),
     ];
     const state = makeState({
       sides: {
@@ -359,18 +356,74 @@ describe("autoFillRemaining", () => {
     const result = autoFillRemaining(state, pool);
     expect(Object.values(result.sides.A.assignments).every((v) => v !== null)).toBe(true);
     expect(Object.values(result.sides.B.assignments).every((v) => v !== null)).toBe(true);
-
-    // No player is assigned to both sides.
     const allAssigned = [...Object.values(result.sides.A.assignments), ...Object.values(result.sides.B.assignments)];
     expect(new Set(allAssigned).size).toBe(allAssigned.length);
-
-    // The expensive CB was never needed, since cheap alternatives covered every CB slot.
-    expect(allAssigned).not.toContain("pricey-cb");
-
-    // Side A only had a $3M budget, so it must have ended up with the cheap players (price floor $0.5M)
-    // and spent no more than it had.
     expect(result.sides.A.budgetRemaining).toBeGreaterThanOrEqual(0);
     expect(result.sides.A.budgetRemaining).toBeLessThanOrEqual(3);
+  });
+
+  it("prefers the best-rated affordable player over the cheapest", () => {
+    const pool = [
+      makePlayer("cheap-cb", 50, ["CB"]),
+      makePlayer("good-cb", 80, ["CB"]),
+      makePlayer("gk-1", 50, ["GK"]),
+    ];
+    const state = makeState({
+      slots: [{ id: "CB1", position: "CB" }],
+      sides: { A: { budgetRemaining: 500, assignments: { CB1: null } }, B: { budgetRemaining: 0, assignments: { CB1: "x" } } },
+      status: "complete",
+      currentLot: null,
+    });
+    const result = autoFillRemaining(state, pool);
+    expect(result.sides.A.assignments.CB1).toBe("good-cb");
+  });
+
+  it("alternates which side gets first choice instead of always serving A first", () => {
+    // Two identical CB slots per side, two equally strong top CBs and two weak ones. With "A first
+    // every round" A would take both strong CBs; with snake order each side gets one.
+    const pool = [
+      makePlayer("top-1", 80, ["CB"]),
+      makePlayer("top-2", 80, ["CB"]),
+      makePlayer("weak-1", 50, ["CB"]),
+      makePlayer("weak-2", 50, ["CB"]),
+    ];
+    const slots = [
+      { id: "CB1", position: "CB" as const },
+      { id: "CB2", position: "CB" as const },
+    ];
+    const state = makeState({
+      slots,
+      sides: {
+        A: { budgetRemaining: 500, assignments: { CB1: null, CB2: null } },
+        B: { budgetRemaining: 500, assignments: { CB1: null, CB2: null } },
+      },
+      status: "complete",
+      currentLot: null,
+    });
+    const result = autoFillRemaining(state, pool);
+    const strong = (ids: (string | null)[]) => ids.filter((id) => id?.startsWith("top")).length;
+    expect(strong(Object.values(result.sides.A.assignments))).toBe(1);
+    expect(strong(Object.values(result.sides.B.assignments))).toBe(1);
+  });
+
+  it("keeps a reserve so one expensive pick can't leave another open slot empty", () => {
+    const pool = [
+      makePlayer("star-cb", 94, ["CB"]),
+      makePlayer("cheap-cb", 50, ["CB"]),
+      makePlayer("cheap-st", 50, ["ST"]),
+    ];
+    const state = makeState({
+      slots: [
+        { id: "CB1", position: "CB" },
+        { id: "ST", position: "ST" },
+      ],
+      sides: { A: { budgetRemaining: 500, assignments: { CB1: null, ST: null } }, B: { budgetRemaining: 0, assignments: { CB1: "x", ST: "y" } } },
+      status: "complete",
+      currentLot: null,
+    });
+    const result = autoFillRemaining(state, pool);
+    expect(result.sides.A.assignments.CB1).toBe("star-cb");
+    expect(result.sides.A.assignments.ST).toBe("cheap-st");
   });
 
   it("leaves a slot null rather than throwing when nothing affordable/eligible remains", () => {

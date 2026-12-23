@@ -300,10 +300,21 @@ export function replayAuctionEvents(
 }
 
 /**
- * Greedily fills every side's remaining open slots with the cheapest eligible, unclaimed,
- * still-affordable player from `pool`, so both XIs end up complete for the match simulation.
- * Call once `state.status` is "complete". A slot is left `null` only if no eligible, affordable,
- * unclaimed player exists for it -- a rare, non-fatal edge case the UI should surface, not throw.
+ * Fills every side's still-open slots from `pool` so both XIs end up complete for the match
+ * simulation. Call once `state.status` is "complete".
+ *
+ * Fairness rules (this used to pick the *cheapest* player, side A first, which left auto-filled
+ * slots at roughly 61-65 rating and gave side B whatever A left behind):
+ * - each pick is the best-rated eligible, unclaimed player a side can afford for any of its open
+ *   slots (rating after the position penalty; the cheaper one wins a tie);
+ * - a side never spends more on one slot than an even share of its remaining budget across its
+ *   open slots, and always keeps `PRICE_MIN_M` for each of its other open slots, so one pick can't
+ *   starve the rest;
+ * - the two sides alternate one pick at a time, and the side that goes first flips every round
+ *   (A,B then B,A then A,B ...), so neither side systematically gets first choice.
+ *
+ * A slot is left `null` only if no eligible, affordable, unclaimed player exists for it -- a rare,
+ * non-fatal edge case the UI should surface, not throw.
  */
 export function autoFillRemaining(state: AuctionState, pool: Player[]): AuctionState {
   const taken = new Set<string>();
@@ -313,26 +324,52 @@ export function autoFillRemaining(state: AuctionState, pool: Player[]): AuctionS
     }
   }
 
-  const sortedByPrice = [...pool].sort((a, b) => priceFor(a) - priceFor(b));
   let sides = state.sides;
 
-  for (const side of SIDES) {
-    let sideState = sides[side];
-    for (const slot of openSlots(state.slots, sideState.assignments)) {
-      const pick = sortedByPrice.find(
-        (p) =>
-          !taken.has(p.id) &&
-          positionPenalty(slot.position, p.positions) >= POSITION_PENALTY.SAME_LINE &&
-          priceFor(p) <= sideState.budgetRemaining,
-      );
-      if (!pick) continue;
-      taken.add(pick.id);
-      sideState = {
-        budgetRemaining: sideState.budgetRemaining - priceFor(pick),
-        assignments: { ...sideState.assignments, [slot.id]: pick.id },
-      };
+  const pickFor = (side: AuctionSide): boolean => {
+    const sideState = sides[side];
+    const open = openSlots(state.slots, sideState.assignments);
+    if (open.length === 0) return false;
+
+    const reserve = (open.length - 1) * PRICE_MIN_M;
+    const hardCap = sideState.budgetRemaining - reserve >= PRICE_MIN_M ? sideState.budgetRemaining - reserve : sideState.budgetRemaining;
+    const maxPrice = Math.min(hardCap, Math.max(sideState.budgetRemaining / open.length, PRICE_MIN_M));
+
+    let best: { slotId: string; player: Player; value: number; price: number } | null = null;
+    for (const slot of open) {
+      for (const p of pool) {
+        if (taken.has(p.id)) continue;
+        const penalty = positionPenalty(slot.position, p.positions);
+        if (penalty < POSITION_PENALTY.SAME_LINE) continue;
+        const price = priceFor(p);
+        if (price > maxPrice + 1e-9) continue;
+        const value = p.rating * penalty;
+        if (!best || value > best.value || (value === best.value && price < best.price)) {
+          best = { slotId: slot.id, player: p, value, price };
+        }
+      }
     }
-    sides = { ...sides, [side]: sideState };
+    if (!best) return false;
+
+    taken.add(best.player.id);
+    sides = {
+      ...sides,
+      [side]: {
+        budgetRemaining: sideState.budgetRemaining - best.price,
+        assignments: { ...sideState.assignments, [best.slotId]: best.player.id },
+      },
+    };
+    return true;
+  };
+
+  // A side that can't fill any slot (nothing eligible/affordable) is dropped so the loop ends.
+  const stuck = new Set<AuctionSide>();
+  for (let round = 0; stuck.size < SIDES.length; round++) {
+    const order = round % 2 === 0 ? SIDES : [...SIDES].reverse();
+    for (const side of order) {
+      if (stuck.has(side)) continue;
+      if (!pickFor(side)) stuck.add(side);
+    }
   }
 
   return { ...state, sides };
