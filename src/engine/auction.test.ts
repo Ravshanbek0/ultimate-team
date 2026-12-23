@@ -165,10 +165,15 @@ describe("placeBid", () => {
     if (!early.ok) throw new Error("expected bid to succeed");
     expect(early.state.currentLot!.deadlineMs).toBe(20_000);
 
-    // Late bid inside the anti-snipe window (5_000ms before deadline): pushes deadline to now + extension.
+    // Late bid inside the window (15s before the deadline): the other side gets a fresh 15s.
     const late = placeBid(early.state, byId, "B", "ST", 11, 16_000);
     if (!late.ok) throw new Error("expected bid to succeed");
-    expect(late.state.currentLot!.deadlineMs).toBe(16_000 + 10_000);
+    expect(late.state.currentLot!.deadlineMs).toBe(16_000 + 15_000);
+
+    // A bid with exactly the window left also counts, so the answering side never has less than 15s.
+    const edge = placeBid(early.state, byId, "B", "ST", 11, 5_000);
+    if (!edge.ok) throw new Error("expected bid to succeed");
+    expect(edge.state.currentLot!.deadlineMs).toBe(5_000 + 15_000);
   });
 });
 

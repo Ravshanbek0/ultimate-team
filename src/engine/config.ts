@@ -134,11 +134,15 @@ export const AUCTION_BID_INCREMENT_M = 1;
 /** How long a lot stays open with no bidding activity, in ms (mirrors the 20s-per-pick snake-draft default in section 6). */
 export const AUCTION_LOT_DURATION_MS = 20_000;
 
-/** A bid placed inside this many ms of the deadline triggers anti-snipe. */
-export const AUCTION_ANTI_SNIPE_WINDOW_MS = 5_000;
+/**
+ * Think time: a bid placed with less than this left on the clock gives the other side a fresh
+ * window of the same length (see the extension below), so they always get 15s to answer a bid.
+ * A bid in the first 5s of a 20s lot leaves the deadline untouched.
+ */
+export const AUCTION_ANTI_SNIPE_WINDOW_MS = 15_000;
 
-/** Anti-snipe pushes the deadline this many ms past the triggering bid, rather than resetting the full duration. */
-export const AUCTION_ANTI_SNIPE_EXTENSION_MS = 10_000;
+/** After such a bid the deadline becomes `now` plus this, rather than resetting the full lot duration. */
+export const AUCTION_ANTI_SNIPE_EXTENSION_MS = 15_000;
 
 /**
  * Presentation-layer models for the detailed tournament report. None of these feed back into who
