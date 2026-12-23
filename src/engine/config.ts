@@ -133,3 +133,44 @@ export const AUCTION_ANTI_SNIPE_WINDOW_MS = 5_000;
 
 /** Anti-snipe pushes the deadline this many ms past the triggering bid, rather than resetting the full duration. */
 export const AUCTION_ANTI_SNIPE_EXTENSION_MS = 10_000;
+
+/**
+ * Presentation-layer models for the detailed tournament report. None of these feed back into who
+ * wins a match (that is decided only by the Poisson model above); they just turn a simulated
+ * score into the extra detail a match centre shows: goal minutes, shots, possession, ratings.
+ */
+export const MATCH_STATS_MODEL = {
+  /** Chance a goal had a credited assist. */
+  ASSIST_PROBABILITY: 0.72,
+  /** Shots ~ SHOTS_BASE + xG * SHOTS_PER_XG (+ up to SHOTS_NOISE). */
+  SHOTS_BASE: 4,
+  SHOTS_PER_XG: 4.5,
+  SHOTS_NOISE: 4,
+  /** Share of non-goal shots that are still on target. */
+  ON_TARGET_SHARE: 0.3,
+  /** Possession = 50 + (power gap) * POSSESSION_PER_POWER, clamped, plus small noise. */
+  POSSESSION_PER_POWER: 0.7,
+  POSSESSION_MIN: 33,
+  POSSESSION_MAX: 67,
+  POSSESSION_NOISE: 3,
+  /** Upper bound on yellow cards shown per team per match. */
+  MAX_YELLOW_CARDS: 4,
+} as const;
+
+/** Per-match player rating model (0-10 scale, like a match-centre "player rating"). */
+export const PLAYER_RATING_MODEL = {
+  BASE: 6.0,
+  PER_QUALITY_POINT: 0.03,
+  QUALITY_ANCHOR: 60,
+  GOAL: 1.1,
+  ASSIST: 0.7,
+  WIN: 0.4,
+  LOSS: -0.3,
+  CLEAN_SHEET_GK: 0.6,
+  CLEAN_SHEET_DEF: 0.35,
+  CLEAN_SHEET_MID: 0.1,
+  CONCEDED_GK: -0.2,
+  NOISE: 0.3,
+  MIN: 4.5,
+  MAX: 10,
+} as const;

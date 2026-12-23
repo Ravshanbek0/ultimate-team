@@ -5,19 +5,22 @@ import { Button } from "../../components/Button/Button";
 import { getPlayer, isDraftComplete, useDraftStore } from "../../stores/draftStore";
 import { useBudgetStore } from "../../stores/budgetStore";
 import type { XIEntry } from "../../engine/strength";
-import type { WorldCupMonteCarloResult } from "../../engine/montecarlo";
-import type { UserMatchLog } from "../../engine/worldcup";
+import type { ScenarioKind, WorldCupMonteCarloResult } from "../../engine/montecarlo";
 import type { SimWorkerMessage, SimWorkerRequest } from "../../workers/sim.worker";
+import type { ReportView } from "./resultsUtils";
+import { OverviewTab } from "./tabs/OverviewTab";
+import { TournamentTab } from "./tabs/TournamentTab";
+import { MatchesTab } from "./tabs/MatchesTab";
+import { PlayersTab } from "./tabs/PlayersTab";
+import { TeamTab } from "./tabs/TeamTab";
 import styles from "./ResultsPage.module.css";
 
 type Mode = "draft" | "budget";
+type TabKey = "overview" | "tournament" | "matches" | "players" | "team";
 
-function matchOutcome(match: UserMatchLog): "win" | "loss" | "draw" {
-  if (match.wentToPenalties) return match.wonShootout ? "win" : "loss";
-  if (match.goalsFor > match.goalsAgainst) return "win";
-  if (match.goalsFor < match.goalsAgainst) return "loss";
-  return "draw";
-}
+const TABS: TabKey[] = ["overview", "tournament", "matches", "players", "team"];
+/** Tabs that show one concrete simulated tournament (and so need the scenario switch). */
+const SCENARIO_TABS: TabKey[] = ["tournament", "matches", "players"];
 
 interface Progress {
   done: number;
@@ -46,6 +49,8 @@ export function ResultsPage() {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [result, setResult] = useState<WorldCupMonteCarloResult | null>(null);
   const [runToken, setRunToken] = useState(0);
+  const [tab, setTab] = useState<TabKey>("overview");
+  const [scenarioKind, setScenarioKind] = useState<ScenarioKind>("likely");
   const workerRef = useRef<Worker | null>(null);
 
   const xi: XIEntry[] = useMemo(() => {
@@ -67,6 +72,7 @@ export function ResultsPage() {
     }
 
     setResult(null);
+    setScenarioKind("likely");
     setProgress({ done: 0, total: 0 });
 
     const worker = new Worker(new URL("../../workers/sim.worker.ts", import.meta.url), { type: "module" });
@@ -95,9 +101,20 @@ export function ResultsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runToken, complete]);
 
-  if (!complete) return null;
+  const view: ReportView | null = useMemo(() => {
+    if (!result) return null;
+    const scenario = result.scenarios.find((s) => s.kind === scenarioKind) ?? result.scenarios[0];
+    const names = new Map(result.teams.map((team) => [team.id, team.name]));
+    return {
+      result,
+      scenario,
+      xi,
+      teamName: (id) => names.get(id) ?? id,
+      playerName: (id) => getPlayer(id)?.name ?? id,
+    };
+  }, [result, scenarioKind, xi]);
 
-  const percent = (value: number) => `${Math.round(value * 100)}%`;
+  if (!complete) return null;
 
   return (
     <main className={styles.results}>
@@ -108,7 +125,7 @@ export function ResultsPage() {
         <h1 className={styles.title}>{t("results.title")}</h1>
       </header>
 
-      {!result ? (
+      {!view ? (
         <section className={styles.progressSection}>
           <p className={styles.simulating}>{t("results.simulating")}</p>
           {progress && progress.total > 0 && (
@@ -124,75 +141,48 @@ export function ResultsPage() {
         </section>
       ) : (
         <>
-          <section className={styles.matchLog}>
-            <h2 className={styles.matchLogTitle}>{t("results.matchLog.title")}</h2>
-            <ul className={styles.matchLogList}>
-              {result.sampleMatches.map((match, index) => {
-                const outcome = matchOutcome(match);
-                const note = match.wentToPenalties
-                  ? t("results.matchLog.penalties")
-                  : match.wentToExtraTime
-                    ? t("results.matchLog.extraTime")
-                    : null;
-                return (
-                  <li key={index} className={styles.matchRow}>
-                    <span className={styles.matchRound}>{t(`results.matchLog.round.${match.round}`)}</span>
-                    <span className={styles.matchOpponent}>{match.opponentName}</span>
-                    <span className={`${styles.matchScore} ${styles[`matchScore_${outcome}`]}`}>
-                      {match.goalsFor}:{match.goalsAgainst}
-                      {note && <span className={styles.matchNote}> {note}</span>}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            {result.sampleMatches.length > 0 && (
-              <p className={styles.matchLogEnd}>
-                {(() => {
-                  const last = result.sampleMatches[result.sampleMatches.length - 1];
-                  return last.round === "final" && matchOutcome(last) === "win"
-                    ? t("results.matchLog.championEnd")
-                    : t("results.matchLog.eliminatedAfter");
-                })()}
+          <nav className={styles.tabs} role="tablist">
+            {TABS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={tab === key}
+                className={`${styles.tab} ${tab === key ? styles.tabActive : ""}`}
+                onClick={() => setTab(key)}
+              >
+                {t(`results.tab.${key}`)}
+              </button>
+            ))}
+          </nav>
+
+          {SCENARIO_TABS.includes(tab) && view.result.scenarios.length > 1 && (
+            <div className={styles.scenarioBar}>
+              <div className={styles.segment} role="group">
+                {view.result.scenarios.map((s) => (
+                  <button
+                    key={s.kind}
+                    type="button"
+                    aria-pressed={view.scenario.kind === s.kind}
+                    className={`${styles.segmentBtn} ${view.scenario.kind === s.kind ? styles.segmentActive : ""}`}
+                    onClick={() => setScenarioKind(s.kind)}
+                  >
+                    {t(`results.scenario.${s.kind}`)}
+                  </button>
+                ))}
+              </div>
+              <p className={styles.scenarioNote}>
+                {t("results.scenario.note", { runs: view.result.runs, kind: t(`results.scenario.${view.scenario.kind}`) })}{" "}
+                {t(`results.finish.${view.scenario.finish}`)}.
               </p>
-            )}
-          </section>
-
-          <section className={styles.stageGrid}>
-            <StatRow label={t("results.champion")} value={percent(result.stageProbabilities.champion)} highlight />
-            <StatRow label={t("results.final")} value={percent(result.stageProbabilities.final)} />
-            <StatRow label={t("results.semifinal")} value={percent(result.stageProbabilities.semifinal)} />
-            <StatRow label={t("results.quarterfinal")} value={percent(result.stageProbabilities.quarterfinal)} />
-            <StatRow label={t("results.roundOf16")} value={percent(result.stageProbabilities.roundOf16)} />
-            <StatRow label={t("results.roundOf32")} value={percent(result.stageProbabilities.roundOf32)} />
-            <StatRow label={t("results.thirdPlace")} value={percent(result.stageProbabilities.thirdPlace)} />
-          </section>
-
-          <section className={styles.goalsRow}>
-            <div className={styles.goalStat}>
-              <span className={styles.goalValue}>{result.avgGoalsFor.toFixed(2)}</span>
-              <span className={styles.goalLabel}>{t("results.avgGoalsFor")}</span>
             </div>
-            <div className={styles.goalStat}>
-              <span className={styles.goalValue}>{result.avgGoalsAgainst.toFixed(2)}</span>
-              <span className={styles.goalLabel}>{t("results.avgGoalsAgainst")}</span>
-            </div>
-          </section>
+          )}
 
-          <section className={styles.scorers}>
-            <h2 className={styles.scorersTitle}>{t("results.topScorers")}</h2>
-            <ul className={styles.scorersList}>
-              {result.topScorers.slice(0, 5).map(({ playerId, avgGoals }) => {
-                const player = getPlayer(playerId);
-                return (
-                  <li key={playerId} className={styles.scorerRow}>
-                    <span>{player?.name ?? playerId}</span>
-                    <span className={styles.scorerGoals}>{avgGoals.toFixed(2)}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+          {tab === "overview" && <OverviewTab view={view} />}
+          {tab === "tournament" && <TournamentTab view={view} />}
+          {tab === "matches" && <MatchesTab view={view} />}
+          {tab === "players" && <PlayersTab view={view} />}
+          {tab === "team" && <TeamTab view={view} />}
 
           <div className={styles.actions}>
             <Button variant="secondary" onClick={() => setRunToken((n) => n + 1)}>
@@ -205,14 +195,5 @@ export function ResultsPage() {
         </>
       )}
     </main>
-  );
-}
-
-function StatRow({ label, value, highlight = false }: { label: string; value: string; highlight?: boolean }) {
-  return (
-    <div className={`${styles.statRow} ${highlight ? styles.statRowHighlight : ""}`}>
-      <span className={styles.statLabel}>{label}</span>
-      <span className={styles.statValue}>{value}</span>
-    </div>
   );
 }

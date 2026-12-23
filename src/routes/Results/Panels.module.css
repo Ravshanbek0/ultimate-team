@@ -1,0 +1,246 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+}
+
+.cardTitle {
+  font-size: 0.85rem;
+  color: var(--color-text-dim);
+  letter-spacing: 0.06em;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.note {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+/* Hero */
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, rgba(29, 185, 84, 0.22), var(--color-bg-elevated) 60%);
+  border: 1px solid var(--color-border);
+}
+
+.heroLabel {
+  font-size: 0.72rem;
+  color: var(--color-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.heroFinish {
+  font-family: var(--font-heading);
+  font-size: 1.9rem;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.heroFinish_champion {
+  color: var(--color-gold-strong);
+}
+
+.heroChance {
+  font-size: 0.85rem;
+  color: var(--color-text-dim);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tileValue {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.tileLabel {
+  font-size: 0.68rem;
+  color: var(--color-text-dim);
+  line-height: 1.2;
+}
+
+/* Horizontal bars */
+.barRow {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 2.6rem;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.8rem;
+}
+
+.barLabel {
+  color: var(--color-text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barTrack {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-accent);
+}
+
+.barFill_gold {
+  background: var(--color-gold);
+}
+
+.barFill_blue {
+  background: var(--color-blue-accent);
+}
+
+.barFill_dim {
+  background: var(--color-text-muted);
+}
+
+.barValue {
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tables (CSS grid so columns line up on a phone without horizontal scroll) */
+.table {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: grid;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 8px var(--space-1);
+  min-height: 40px;
+  font-size: 0.82rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-variant-numeric: tabular-nums;
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.rowHead {
+  font-size: 0.68rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  min-height: 28px;
+}
+
+.rowMine {
+  background: rgba(29, 185, 84, 0.14);
+  border-radius: var(--radius-sm);
+}
+
+.rowOut {
+  opacity: 0.55;
+}
+
+.cellName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.cellNum {
+  text-align: right;
+}
+
+.cellStrong {
+  font-weight: 800;
+}
+
+.dotQualified {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: var(--color-surface);
+}
+
+.chip_win {
+  background: rgba(62, 207, 142, 0.2);
+  color: var(--color-success);
+}
+
+.chip_loss {
+  background: rgba(226, 86, 79, 0.2);
+  color: var(--color-danger);
+}
+
+.chip_draw {
+  color: var(--color-text-dim);
+}
+
+.rating {
+  display: inline-block;
+  min-width: 2.2rem;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  text-align: center;
+  font-weight: 800;
+  color: #07101d;
+  background: var(--color-text-muted);
+}
+
+.rating_high {
+  background: var(--color-accent);
+}
+
+.rating_mid {
+  background: var(--color-gold);
+}
+
+.rating_low {
+  background: var(--color-bronze-strong);
+}

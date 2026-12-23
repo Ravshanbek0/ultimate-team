@@ -57,170 +57,73 @@
   color: var(--color-text-dim);
 }
 
-.matchLog {
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.matchLogTitle {
-  font-size: 0.9rem;
-  color: var(--color-text-dim);
-}
-
-.matchLogList {
-  display: flex;
-  flex-direction: column;
   gap: var(--space-1);
-}
-
-.matchRow {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
+  margin: 0 calc(var(--space-3) * -1);
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
+  background: rgba(9, 14, 24, 0.92);
+  backdrop-filter: blur(8px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  flex: 1 0 auto;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-text-dim);
   background: var(--color-surface);
-}
-
-.matchRound {
-  font-size: 0.7rem;
-  color: var(--color-text-muted);
-  flex: 0 0 auto;
-  width: 5.5rem;
-}
-
-.matchOpponent {
-  flex: 1;
-  font-size: 0.85rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.matchScore {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  flex: 0 0 auto;
+.tabActive {
+  color: #07101d;
+  background: var(--color-accent);
 }
 
-.matchScore_win {
-  color: var(--color-success);
-}
-
-.matchScore_loss {
-  color: var(--color-danger);
-}
-
-.matchScore_draw {
-  color: var(--color-text-dim);
-}
-
-.matchNote {
-  font-family: var(--font-body, inherit);
-  font-weight: 400;
-  font-size: 0.65rem;
-  color: var(--color-text-muted);
-}
-
-.matchLogEnd {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--color-gold-strong);
-  text-align: center;
-  padding-top: var(--space-1);
-}
-
-.stageGrid {
+.scenarioBar {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
 
-.statRow {
+.segment {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
+  padding: 3px;
+  border-radius: 999px;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
 }
 
-.statRowHighlight {
-  border-color: var(--color-gold);
-  background: var(--color-surface-hover);
-}
-
-.statLabel {
-  font-size: 0.85rem;
-  color: var(--color-text-dim);
-}
-
-.statValue {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  color: var(--color-gold-strong);
-}
-
-.goalsRow {
-  display: flex;
-  gap: var(--space-3);
-}
-
-.goalStat {
+.segmentBtn {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-elevated);
-}
-
-.goalValue {
-  font-family: var(--font-heading);
+  min-height: 36px;
+  border-radius: 999px;
+  font-size: 0.78rem;
   font-weight: 700;
-  font-size: 1.4rem;
-  color: var(--color-blue-strong);
-}
-
-.goalLabel {
-  font-size: 0.7rem;
-  color: var(--color-text-dim);
-  text-align: center;
-}
-
-.scorers {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.scorersTitle {
-  font-size: 0.9rem;
   color: var(--color-text-dim);
 }
 
-.scorersList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+.segmentActive {
+  color: var(--color-text);
+  background: var(--color-surface-hover);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
-.scorerRow {
-  display: flex;
-  justify-content: space-between;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-}
-
-.scorerGoals {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  color: var(--color-gold-strong);
+.scenarioNote {
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--color-text-muted);
 }
 
 .actions {

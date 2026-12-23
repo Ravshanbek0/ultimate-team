@@ -3,13 +3,27 @@ import { createRng } from "./rng";
 import type { XIEntry, TeamStrength } from "./strength";
 import { computeTeamStrength } from "./strength";
 import {
+  FINISH_ORDER,
+  USER_TEAM_ID,
+  type Finish,
   type Group,
-  type UserMatchLog,
+  type TournamentRecord,
   buildCompetitionTeams,
   buildFixedGroups,
+  emptyRecord,
   pickRandomReplacedSquadId,
   simulateWorldCupOnce,
 } from "./worldcup";
+import {
+  type GoldenBootEntry,
+  type LineStrength,
+  type PlayerReport,
+  type TeamSummary,
+  buildGoldenBoot,
+  buildPlayerReport,
+  lineStrengths,
+  summarizeTeams,
+} from "./report";
 import { MONTE_CARLO_RUNS } from "./config";
 
 export interface WorldCupMonteCarloInput {
@@ -39,6 +53,25 @@ export interface TopScorer {
   avgGoals: number;
 }
 
+export interface GroupForecastRow {
+  teamId: string;
+  avgPoints: number;
+  advanceProbability: number;
+  /** Probability of finishing 1st, 2nd, 3rd, 4th in the group. */
+  positionProbabilities: [number, number, number, number];
+}
+
+export type ScenarioKind = "likely" | "best" | "worst";
+
+/** One fully played-out tournament, chosen to illustrate a kind of outcome. */
+export interface Scenario {
+  kind: ScenarioKind;
+  finish: Finish;
+  record: TournamentRecord;
+  playerReport: PlayerReport;
+  goldenBoot: GoldenBootEntry[];
+}
+
 export interface WorldCupMonteCarloResult {
   runs: number;
   groups: Group[];
@@ -47,13 +80,31 @@ export interface WorldCupMonteCarloResult {
   avgGoalsFor: number;
   avgGoalsAgainst: number;
   topScorers: TopScorer[];
-  /** One concrete, played-out tournament (same fixed group draw), shown as a sample story. */
-  sampleMatches: UserMatchLog[];
+  /** Probability the user's tournament ends at each stage; sums to 1. */
+  finishProbabilities: Record<Finish, number>;
+  /** The single most likely place for the user's tournament to end. */
+  expectedFinish: Finish;
+  /** Average per tournament. */
+  avgWins: number;
+  avgDraws: number;
+  avgLosses: number;
+  avgCleanSheets: number;
+  avgGroupPoints: number;
+  groupForecast: GroupForecastRow[];
+  /** Everyone's chance to win the cup, strongest first (teams that never won are omitted). */
+  titleOdds: { teamId: string; probability: number }[];
+  teams: TeamSummary[];
+  lines: LineStrength[];
+  /** Distinct, fully-played tournaments: most likely, best and worst case seen. */
+  scenarios: Scenario[];
 }
+
+const runSeed = (seed: string, i: number) => `${seed}#run${i}`;
+const detailSeed = (seed: string, i: number) => `${seed}#detail${i}`;
 
 export function runWorldCupMonteCarlo(input: WorldCupMonteCarloInput): WorldCupMonteCarloResult {
   const runs = input.runs ?? MONTE_CARLO_RUNS;
-  const rng = createRng(input.seed);
+  const setupRng = createRng(input.seed);
 
   const playersById = new Map(input.players.map((p) => [p.id, p]));
   const playersBySquad = new Map(
@@ -68,8 +119,16 @@ export function runWorldCupMonteCarlo(input: WorldCupMonteCarloInput): WorldCupM
   }
 
   const userStrength: TeamStrength = computeTeamStrength(input.xi);
-  const replacedTeamId = input.replacedTeamId ?? pickRandomReplacedSquadId(rng, input.squads);
-  const teams = buildCompetitionTeams(input.squads, playersBySquad, groupOf, userStrength, input.userTeamName, replacedTeamId);
+  const replacedTeamId = input.replacedTeamId ?? pickRandomReplacedSquadId(setupRng, input.squads);
+  const teams = buildCompetitionTeams(
+    input.squads,
+    playersBySquad,
+    groupOf,
+    userStrength,
+    input.userTeamName,
+    replacedTeamId,
+    input.xi,
+  );
   const groups = buildFixedGroups(teams);
 
   let r32 = 0;
@@ -81,13 +140,22 @@ export function runWorldCupMonteCarlo(input: WorldCupMonteCarloInput): WorldCupM
   let thirdPlace = 0;
   let goalsFor = 0;
   let goalsAgainst = 0;
+  let wins = 0;
+  let draws = 0;
+  let losses = 0;
+  let cleanSheets = 0;
+  const finishCounts = Object.fromEntries(FINISH_ORDER.map((f) => [f, 0])) as Record<Finish, number>;
+  const firstRunByFinish: Partial<Record<Finish, number>> = {};
+  const championCounts = new Map<string, number>();
   const scorerTotals = new Map<string, number>();
-  const sampleMatches: UserMatchLog[] = [];
+  const groupTally = new Map<string, { points: number; advanced: number; positions: [number, number, number, number] }>();
 
   const progressStep = Math.max(1, Math.floor(runs / 10));
 
   for (let i = 0; i < runs; i++) {
-    const run = simulateWorldCupOnce(rng, groups, input.xi, i === 0 ? (log) => sampleMatches.push(log) : undefined);
+    const run = simulateWorldCupOnce(createRng(runSeed(input.seed, i)), groups, input.xi, {
+      detailRng: createRng(detailSeed(input.seed, i)),
+    });
     if (run.reachedR32) r32++;
     if (run.reachedR16) r16++;
     if (run.reachedQF) qf++;
@@ -97,8 +165,25 @@ export function runWorldCupMonteCarlo(input: WorldCupMonteCarloInput): WorldCupM
     if (run.thirdPlace) thirdPlace++;
     goalsFor += run.goalsFor;
     goalsAgainst += run.goalsAgainst;
+    wins += run.wins;
+    draws += run.draws;
+    losses += run.losses;
+    cleanSheets += run.cleanSheets;
+    finishCounts[run.finish]++;
+    if (firstRunByFinish[run.finish] === undefined) firstRunByFinish[run.finish] = i;
+    championCounts.set(run.championId, (championCounts.get(run.championId) ?? 0) + 1);
     for (const [playerId, goals] of Object.entries(run.scorerGoals)) {
       scorerTotals.set(playerId, (scorerTotals.get(playerId) ?? 0) + goals);
+    }
+    for (const row of run.userGroup) {
+      let tally = groupTally.get(row.teamId);
+      if (!tally) {
+        tally = { points: 0, advanced: 0, positions: [0, 0, 0, 0] };
+        groupTally.set(row.teamId, tally);
+      }
+      tally.points += row.points;
+      if (row.qualified) tally.advanced++;
+      tally.positions[row.position - 1]++;
     }
 
     if (input.onProgress && ((i + 1) % progressStep === 0 || i === runs - 1)) {
@@ -109,6 +194,50 @@ export function runWorldCupMonteCarlo(input: WorldCupMonteCarloInput): WorldCupM
   const topScorers: TopScorer[] = Array.from(scorerTotals.entries())
     .map(([playerId, total]) => ({ playerId, avgGoals: total / runs }))
     .sort((a, b) => b.avgGoals - a.avgGoals);
+
+  const finishProbabilities = Object.fromEntries(FINISH_ORDER.map((f) => [f, finishCounts[f] / runs])) as Record<Finish, number>;
+  // Mode of the finish distribution; a tie goes to the deeper run.
+  const expectedFinish = FINISH_ORDER.reduce((best, f) => (finishCounts[f] >= finishCounts[best] ? f : best), FINISH_ORDER[0]);
+
+  const groupForecast: GroupForecastRow[] = Array.from(groupTally.entries())
+    .map(([teamId, t]) => ({
+      teamId,
+      avgPoints: t.points / runs,
+      advanceProbability: t.advanced / runs,
+      positionProbabilities: t.positions.map((n) => n / runs) as [number, number, number, number],
+    }))
+    .sort((a, b) => b.avgPoints - a.avgPoints);
+
+  const titleOdds = Array.from(championCounts.entries())
+    .map(([teamId, n]) => ({ teamId, probability: n / runs }))
+    .sort((a, b) => b.probability - a.probability);
+
+  const played = FINISH_ORDER.filter((f) => finishCounts[f] > 0);
+  const picks: { kind: ScenarioKind; finish: Finish }[] = [
+    { kind: "likely", finish: expectedFinish },
+    { kind: "best", finish: played[played.length - 1] },
+    { kind: "worst", finish: played[0] },
+  ];
+  const seen = new Set<number>();
+  const scenarios: Scenario[] = [];
+  for (const { kind, finish } of picks) {
+    const runIndex = firstRunByFinish[finish]!;
+    if (seen.has(runIndex)) continue;
+    seen.add(runIndex);
+    // Replay that exact run (same outcome rng), this time writing the whole tournament down.
+    const record = emptyRecord();
+    simulateWorldCupOnce(createRng(runSeed(input.seed, runIndex)), groups, input.xi, {
+      detailRng: createRng(detailSeed(input.seed, runIndex)),
+      record,
+    });
+    scenarios.push({
+      kind,
+      finish,
+      record,
+      playerReport: buildPlayerReport(`${input.seed}#${kind}`, input.xi, record),
+      goldenBoot: buildGoldenBoot(record),
+    });
+  }
 
   return {
     runs,
@@ -126,6 +255,17 @@ export function runWorldCupMonteCarlo(input: WorldCupMonteCarloInput): WorldCupM
     avgGoalsFor: goalsFor / runs,
     avgGoalsAgainst: goalsAgainst / runs,
     topScorers,
-    sampleMatches,
+    finishProbabilities,
+    expectedFinish,
+    avgWins: wins / runs,
+    avgDraws: draws / runs,
+    avgLosses: losses / runs,
+    avgCleanSheets: cleanSheets / runs,
+    avgGroupPoints: (groupTally.get(USER_TEAM_ID)?.points ?? 0) / runs,
+    groupForecast,
+    titleOdds,
+    teams: summarizeTeams(teams),
+    lines: lineStrengths(input.xi, teams),
+    scenarios,
   };
 }

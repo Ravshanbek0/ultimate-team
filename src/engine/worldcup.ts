@@ -1,6 +1,13 @@
 import type { Player, Squad } from "./types";
-import { type RNG } from "./rng";
-import { simulateMatch, simulateKnockout } from "./match";
+import { type RNG, mulberry32 } from "./rng";
+import { simulateMatch, simulateKnockout, computeLambda } from "./match";
+import {
+  type GoalEvent,
+  type MatchStats,
+  generateGoalEvents,
+  generateMatchStats,
+  generateShootoutScore,
+} from "./matchEvents";
 import {
   type XIEntry,
   type TeamStrength,
@@ -21,6 +28,8 @@ export interface CompetitionTeam {
   gk: number;
   groupId: string;
   isUser: boolean;
+  /** The lineup this team plays with: an NPC's best XI from its real roster, or the user's XI. */
+  xi: XIEntry[];
 }
 
 export interface Group {
@@ -31,6 +40,9 @@ export interface Group {
 export interface GroupStanding {
   team: CompetitionTeam;
   played: number;
+  won: number;
+  drawn: number;
+  lost: number;
   points: number;
   goalsFor: number;
   goalsAgainst: number;
@@ -85,6 +97,7 @@ export function buildCompetitionTeams(
   userStrength: TeamStrength,
   userTeamName: string,
   replacedSquadId: string,
+  userXi: XIEntry[] = [],
 ): CompetitionTeam[] {
   const replaced = squads.find((s) => s.id === replacedSquadId);
   if (!replaced) throw new Error(`Unknown replacedSquadId: ${replacedSquadId}`);
@@ -92,7 +105,8 @@ export function buildCompetitionTeams(
   const teams: CompetitionTeam[] = squads
     .filter((s) => s.id !== replacedSquadId)
     .map((s) => {
-      const strength = computeNpcStrength(playersBySquad.get(s.id) ?? []);
+      const xi = pickBestXI(playersBySquad.get(s.id) ?? []);
+      const strength = computeTeamStrength(xi);
       return {
         id: s.id,
         name: s.name,
@@ -101,6 +115,7 @@ export function buildCompetitionTeams(
         gk: strength.gk,
         groupId: groupOf.get(s.id) ?? "?",
         isUser: false,
+        xi,
       };
     });
 
@@ -112,6 +127,7 @@ export function buildCompetitionTeams(
     gk: userStrength.gk,
     groupId: groupOf.get(replacedSquadId) ?? "?",
     isUser: true,
+    xi: userXi,
   });
 
   return teams;
@@ -152,6 +168,51 @@ function pairBracket<T>(ranked: T[]): [T, T][] {
   return pairs;
 }
 
+export type MatchRound = "group" | "r32" | "r16" | "qf" | "sf" | "final" | "thirdPlace";
+
+/** Where the user's team's tournament ended. `sf` = lost the semi-final (then played for 3rd). */
+export type Finish = "group" | "r32" | "r16" | "qf" | "sf" | "final" | "champion";
+
+export const FINISH_ORDER: Finish[] = ["group", "r32", "r16", "qf", "sf", "final", "champion"];
+
+export interface GroupTableRow extends Omit<GroupStanding, "team"> {
+  teamId: string;
+  /** Advanced to the Round of 32 (top two, or one of the best third-placed teams). */
+  qualified: boolean;
+}
+
+export interface PlayedMatch {
+  round: MatchRound;
+  groupId: string | null;
+  teamA: string;
+  teamB: string;
+  /** Final goal totals, extra time included (a shootout is not counted in these). */
+  goalsA: number;
+  goalsB: number;
+  goals: GoalEvent[];
+  wentToExtraTime: boolean;
+  wentToPenalties: boolean;
+  shootout: { a: number; b: number } | null;
+  /** `null` for a drawn group match. */
+  winnerId: string | null;
+  stats: MatchStats;
+}
+
+export interface TournamentRecord {
+  matches: PlayedMatch[];
+  groupTables: { groupId: string; rows: GroupTableRow[] }[];
+  championId: string;
+  runnerUpId: string;
+  thirdPlaceId: string | null;
+}
+
+export interface UserGroupRow {
+  teamId: string;
+  position: number;
+  points: number;
+  qualified: boolean;
+}
+
 export interface WorldCupRunResult {
   reachedR32: boolean;
   reachedR16: boolean;
@@ -160,26 +221,56 @@ export interface WorldCupRunResult {
   reachedFinal: boolean;
   champion: boolean;
   thirdPlace: boolean;
+  finish: Finish;
+  championId: string;
   goalsFor: number;
   goalsAgainst: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  cleanSheets: number;
   scorerGoals: Record<string, number>;
+  /** Final table of the user's own group (1-based `position`). */
+  userGroup: UserGroupRow[];
 }
 
-export type MatchRound = "group" | "r32" | "r16" | "qf" | "sf" | "final" | "thirdPlace";
-
-export interface UserMatchLog {
-  round: MatchRound;
-  opponentName: string;
-  goalsFor: number;
-  goalsAgainst: number;
-  wentToExtraTime: boolean;
-  wentToPenalties: boolean;
-  /** Only meaningful when `wentToPenalties`: did the user's team win the shootout? */
-  wonShootout: boolean;
+export interface RunOptions {
+  /**
+   * RNG for everything that is only *presentation* (scorers, minutes, shots, shootout scores).
+   * Kept separate from the outcome `rng` so a recorded replay of a run has exactly the same
+   * results as the unrecorded run it replays.
+   */
+  detailRng?: RNG;
+  /** When given, the whole tournament is written into it. */
+  record?: TournamentRecord;
 }
 
-function emptyResult(): WorldCupRunResult {
-  return {
+export function emptyRecord(): TournamentRecord {
+  return { matches: [], groupTables: [], championId: "", runnerUpId: "", thirdPlaceId: null };
+}
+
+function power(team: CompetitionTeam): number {
+  return (team.attack + team.defense) / 2;
+}
+
+/**
+ * Simulates one full World Cup from a fixed group draw. Random per call via `rng`. The whole
+ * bracket is always played out, even after the user is knocked out, so the champion of every run is
+ * known (that is what powers the "title favourites" table).
+ */
+export function simulateWorldCupOnce(
+  rng: RNG,
+  groups: Group[],
+  userXi: XIEntry[],
+  options: RunOptions = {},
+): WorldCupRunResult {
+  const detailRng = options.detailRng ?? mulberry32(1);
+  const record = options.record;
+
+  const userTeam = groups.flatMap((g) => g.teams).find((t) => t.isUser);
+  const userGroupId = userTeam?.groupId;
+
+  const result: WorldCupRunResult = {
     reachedR32: false,
     reachedR16: false,
     reachedQF: false,
@@ -187,64 +278,120 @@ function emptyResult(): WorldCupRunResult {
     reachedFinal: false,
     champion: false,
     thirdPlace: false,
+    finish: "group",
+    championId: "",
     goalsFor: 0,
     goalsAgainst: 0,
+    wins: 0,
+    draws: 0,
+    losses: 0,
+    cleanSheets: 0,
     scorerGoals: {},
+    userGroup: [],
   };
-}
 
-/** Simulates one full World Cup from a fixed group draw. Random per call via `rng`. */
-export function simulateWorldCupOnce(
-  rng: RNG,
-  groups: Group[],
-  userXi: XIEntry[],
-  onUserMatch?: (log: UserMatchLog) => void,
-): WorldCupRunResult {
-  const result = emptyResult();
+  const teamXi = (team: CompetitionTeam): XIEntry[] => (team.isUser ? userXi : team.xi);
 
-  const recordUserGoals = (
-    team: CompetitionTeam,
-    opponent: CompetitionTeam,
-    goalsFor: number,
-    goalsAgainst: number,
+  /** Books one finished match: user totals always, the full record only when recording. */
+  const settle = (
+    a: CompetitionTeam,
+    b: CompetitionTeam,
     round: MatchRound,
-    wentToExtraTime = false,
-    wentToPenalties = false,
-    wonShootout = false,
+    goalsA: number,
+    goalsB: number,
+    regulation: { a: number; b: number },
+    knockout: { extraTime: boolean; penalties: boolean; winnerIsA: boolean } | null,
   ) => {
-    if (!team.isUser) return;
-    result.goalsFor += goalsFor;
-    result.goalsAgainst += goalsAgainst;
-    for (let i = 0; i < goalsFor; i++) {
-      const scorerId = pickScorer(rng, userXi);
-      result.scorerGoals[scorerId] = (result.scorerGoals[scorerId] ?? 0) + 1;
+    for (const [team, gf, ga] of [
+      [a, goalsA, goalsB],
+      [b, goalsB, goalsA],
+    ] as const) {
+      if (!team.isUser) continue;
+      result.goalsFor += gf;
+      result.goalsAgainst += ga;
+      if (ga === 0) result.cleanSheets += 1;
+      if (gf > ga) result.wins += 1;
+      else if (gf < ga) result.losses += 1;
+      else if (knockout) {
+        // Level after extra time: the shootout decides it.
+        if (knockout.winnerIsA === (team === a)) result.wins += 1;
+        else result.losses += 1;
+      } else result.draws += 1;
+      if (!record) {
+        for (let i = 0; i < gf; i++) {
+          const scorerId = pickScorer(detailRng, userXi);
+          result.scorerGoals[scorerId] = (result.scorerGoals[scorerId] ?? 0) + 1;
+        }
+      }
     }
-    onUserMatch?.({ round, opponentName: opponent.name, goalsFor, goalsAgainst, wentToExtraTime, wentToPenalties, wonShootout });
+    if (!record) return;
+
+    const goals = [
+      ...generateGoalEvents(detailRng, a.id, teamXi(a), regulation.a, goalsA - regulation.a),
+      ...generateGoalEvents(detailRng, b.id, teamXi(b), regulation.b, goalsB - regulation.b),
+    ].sort((x, y) => x.minute - y.minute);
+    for (const goal of goals) {
+      if (goal.teamId === USER_TEAM_ID) result.scorerGoals[goal.scorerId] = (result.scorerGoals[goal.scorerId] ?? 0) + 1;
+    }
+    const level = goalsA === goalsB;
+    record.matches.push({
+      round,
+      groupId: round === "group" ? a.groupId : null,
+      teamA: a.id,
+      teamB: b.id,
+      goalsA,
+      goalsB,
+      goals,
+      wentToExtraTime: knockout?.extraTime ?? false,
+      wentToPenalties: knockout?.penalties ?? false,
+      shootout: knockout?.penalties ? generateShootoutScore(detailRng, knockout.winnerIsA) : null,
+      winnerId: knockout ? (knockout.winnerIsA ? a.id : b.id) : level ? null : goalsA > goalsB ? a.id : b.id,
+      stats: generateMatchStats(detailRng, {
+        xgA: computeLambda(a.attack, b.defense, false),
+        xgB: computeLambda(b.attack, a.defense, false),
+        goalsA,
+        goalsB,
+        powerA: power(a),
+        powerB: power(b),
+      }),
+    });
   };
 
   const standings: GroupStanding[][] = groups.map((group) => {
     const table = new Map<string, GroupStanding>();
-    for (const team of group.teams) table.set(team.id, { team, played: 0, points: 0, goalsFor: 0, goalsAgainst: 0 });
+    for (const team of group.teams) {
+      table.set(team.id, { team, played: 0, won: 0, drawn: 0, lost: 0, points: 0, goalsFor: 0, goalsAgainst: 0 });
+    }
 
     for (let i = 0; i < group.teams.length; i++) {
       for (let j = i + 1; j < group.teams.length; j++) {
         const a = group.teams[i];
         const b = group.teams[j];
         const { goalsA, goalsB } = simulateMatch(rng, a, b, false, false);
-        recordUserGoals(a, b, goalsA, goalsB, "group");
-        recordUserGoals(b, a, goalsB, goalsA, "group");
+        settle(a, b, "group", goalsA, goalsB, { a: goalsA, b: goalsB }, null);
 
         const rowA = table.get(a.id)!;
+        const rowB = table.get(b.id)!;
         rowA.played += 1;
+        rowB.played += 1;
         rowA.goalsFor += goalsA;
         rowA.goalsAgainst += goalsB;
-        rowA.points += goalsA > goalsB ? 3 : goalsA === goalsB ? 1 : 0;
-
-        const rowB = table.get(b.id)!;
-        rowB.played += 1;
         rowB.goalsFor += goalsB;
         rowB.goalsAgainst += goalsA;
-        rowB.points += goalsB > goalsA ? 3 : goalsB === goalsA ? 1 : 0;
+        if (goalsA > goalsB) {
+          rowA.won += 1;
+          rowA.points += 3;
+          rowB.lost += 1;
+        } else if (goalsA < goalsB) {
+          rowB.won += 1;
+          rowB.points += 3;
+          rowA.lost += 1;
+        } else {
+          rowA.drawn += 1;
+          rowB.drawn += 1;
+          rowA.points += 1;
+          rowB.points += 1;
+        }
       }
     }
 
@@ -255,14 +402,29 @@ export function simulateWorldCupOnce(
   const runnersUp = standings.map((s) => s[1]);
   const thirdsSorted = [...standings.map((s) => s[2])].sort(compareStandings);
   const qualifyingThirds = thirdsSorted.slice(0, WORLDCUP_ADVANCING_THIRDS);
+  const qualifiedIds = new Set(
+    [...winners, ...runnersUp, ...qualifyingThirds].map((row) => row.team.id),
+  );
 
-  const userQualified =
-    winners.some((s) => s.team.isUser) ||
-    runnersUp.some((s) => s.team.isUser) ||
-    qualifyingThirds.some((s) => s.team.isUser);
+  standings.forEach((rows, index) => {
+    const groupId = groups[index].id;
+    if (record) {
+      record.groupTables.push({
+        groupId,
+        rows: rows.map(({ team, ...rest }) => ({ ...rest, teamId: team.id, qualified: qualifiedIds.has(team.id) })),
+      });
+    }
+    if (groupId === userGroupId) {
+      result.userGroup = rows.map((row, position) => ({
+        teamId: row.team.id,
+        position: position + 1,
+        points: row.points,
+        qualified: qualifiedIds.has(row.team.id),
+      }));
+    }
+  });
 
-  result.reachedR32 = userQualified;
-  if (!userQualified) return result;
+  result.reachedR32 = qualifiedIds.has(USER_TEAM_ID);
 
   const seeded = [...[...winners].sort(compareStandings), ...[...runnersUp].sort(compareStandings), ...qualifyingThirds].map(
     (s) => s.team,
@@ -276,58 +438,56 @@ export function simulateWorldCupOnce(
     const roundLosers: CompetitionTeam[] = [];
     for (const [a, b] of pairBracket(teams)) {
       const outcome = simulateKnockout(rng, a, b);
-      recordUserGoals(
+      settle(
         a,
         b,
+        round,
         outcome.goalsA,
         outcome.goalsB,
-        round,
-        outcome.wentToExtraTime,
-        outcome.wentToPenalties,
-        outcome.winner === "A",
+        { a: outcome.regulationA, b: outcome.regulationB },
+        { extraTime: outcome.wentToExtraTime, penalties: outcome.wentToPenalties, winnerIsA: outcome.winner === "A" },
       );
-      recordUserGoals(
-        b,
-        a,
-        outcome.goalsB,
-        outcome.goalsA,
-        round,
-        outcome.wentToExtraTime,
-        outcome.wentToPenalties,
-        outcome.winner === "B",
-      );
-      const winner = outcome.winner === "A" ? a : b;
-      const loser = outcome.winner === "A" ? b : a;
-      roundWinners.push(winner);
-      roundLosers.push(loser);
+      roundWinners.push(outcome.winner === "A" ? a : b);
+      roundLosers.push(outcome.winner === "A" ? b : a);
     }
     return { winners: roundWinners, losers: roundLosers };
   };
 
+  const includesUser = (teams: CompetitionTeam[]) => teams.some((t) => t.isUser);
+
   const r32 = playKnockoutRound(seeded, "r32");
-  if (!r32.winners.some((t) => t.isUser)) return result;
-  result.reachedR16 = true;
-
+  result.reachedR16 = includesUser(r32.winners);
   const r16 = playKnockoutRound(r32.winners, "r16");
-  if (!r16.winners.some((t) => t.isUser)) return result;
-  result.reachedQF = true;
-
+  result.reachedQF = includesUser(r16.winners);
   const qf = playKnockoutRound(r16.winners, "qf");
-  if (!qf.winners.some((t) => t.isUser)) return result;
-  result.reachedSF = true;
-
+  result.reachedSF = includesUser(qf.winners);
   const sf = playKnockoutRound(qf.winners, "sf");
-  if (sf.winners.some((t) => t.isUser)) {
-    result.reachedFinal = true;
-    const final = playKnockoutRound(sf.winners, "final");
-    if (final.winners.some((t) => t.isUser)) result.champion = true;
-    return result;
+  result.reachedFinal = includesUser(sf.winners);
+  const final = playKnockoutRound(sf.winners, "final");
+  result.champion = includesUser(final.winners);
+  const thirdPlaceMatch = playKnockoutRound(sf.losers, "thirdPlace");
+  result.thirdPlace = includesUser(thirdPlaceMatch.winners);
+  result.championId = final.winners[0].id;
+
+  if (record) {
+    record.championId = final.winners[0].id;
+    record.runnerUpId = final.losers[0].id;
+    record.thirdPlaceId = thirdPlaceMatch.winners[0]?.id ?? null;
   }
 
-  if (sf.losers.some((t) => t.isUser)) {
-    const thirdPlaceMatch = playKnockoutRound(sf.losers, "thirdPlace");
-    if (thirdPlaceMatch.winners.some((t) => t.isUser)) result.thirdPlace = true;
-  }
+  result.finish = result.champion
+    ? "champion"
+    : result.reachedFinal
+      ? "final"
+      : result.reachedSF
+        ? "sf"
+        : result.reachedQF
+          ? "qf"
+          : result.reachedR16
+            ? "r16"
+            : result.reachedR32
+              ? "r32"
+              : "group";
 
   return result;
 }

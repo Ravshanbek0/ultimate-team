@@ -3,6 +3,10 @@ import type { Player, Squad } from "./types";
 import { FORMATIONS } from "./formations";
 import type { XIEntry } from "./strength";
 import { runWorldCupMonteCarlo } from "./montecarlo";
+import { createRng } from "./rng";
+import { computeTeamStrength } from "./strength";
+import { USER_TEAM_ID, buildCompetitionTeams, buildFixedGroups, emptyRecord, simulateWorldCupOnce } from "./worldcup";
+import { userMatchesOf } from "./report";
 
 function makePlayer(id: string, overrides: Partial<Player> = {}): Player {
   return {
@@ -135,5 +139,136 @@ describe("runWorldCupMonteCarlo", () => {
     });
     expect(calls.length).toBeGreaterThan(0);
     expect(calls[calls.length - 1]).toEqual([50, result.runs]);
+  });
+});
+
+describe("detailed tournament report", () => {
+  function setup(seed: string, runs = 120) {
+    const { squads, players, groups } = makeWorld(48);
+    const xi = makeXi(80, 75);
+    const result = runWorldCupMonteCarlo({ seed, xi, squads, players, groups, userTeamName: "Test XI", runs });
+    return { xi, result, squads, players, groups };
+  }
+
+  it("replays a run with identical outcomes whether or not it is recorded", () => {
+    const { squads, players, groups } = makeWorld(48);
+    const xi = makeXi(80, 75);
+    const byId = new Map(players.map((p) => [p.id, p]));
+    const bySquad = new Map(squads.map((sq) => [sq.id, sq.playerIds.map((id) => byId.get(id)!)]));
+    const groupOf = new Map<string, string>();
+    for (const g of groups) for (const id of g.teamIds) groupOf.set(id, g.id);
+    const teams = buildCompetitionTeams(squads, bySquad, groupOf, computeTeamStrength(xi), "Test XI", "T40", xi);
+    const fixed = buildFixedGroups(teams);
+
+    for (let i = 0; i < 20; i++) {
+      const plain = simulateWorldCupOnce(createRng(`r${i}`), fixed, xi, { detailRng: createRng(`d${i}`) });
+      const record = emptyRecord();
+      const recorded = simulateWorldCupOnce(createRng(`r${i}`), fixed, xi, { detailRng: createRng(`d${i}`), record });
+      expect(recorded.finish).toBe(plain.finish);
+      expect(recorded.championId).toBe(plain.championId);
+      expect(recorded.goalsFor).toBe(plain.goalsFor);
+      expect(recorded.goalsAgainst).toBe(plain.goalsAgainst);
+      expect(record.championId).toBe(plain.championId);
+    }
+  });
+
+  it("records a complete, internally consistent 104-match tournament", () => {
+    const { result } = setup("report-consistency");
+    for (const scenario of result.scenarios) {
+      const { record } = scenario;
+      // 72 group + 16 R32 + 8 R16 + 4 QF + 2 SF + final + third-place match
+      expect(record.matches).toHaveLength(104);
+      expect(record.groupTables).toHaveLength(12);
+      for (const table of record.groupTables) {
+        expect(table.rows).toHaveLength(4);
+        for (const row of table.rows) expect(row.points).toBe(row.won * 3 + row.drawn);
+      }
+      expect(record.groupTables.flatMap((t) => t.rows).filter((r) => r.qualified)).toHaveLength(32);
+
+      for (const match of record.matches) {
+        const a = match.goals.filter((g) => g.teamId === match.teamA).length;
+        const b = match.goals.filter((g) => g.teamId === match.teamB).length;
+        expect(a).toBe(match.goalsA);
+        expect(b).toBe(match.goalsB);
+        expect(match.stats.onTargetA).toBeGreaterThanOrEqual(match.goalsA);
+        expect(match.stats.shotsA).toBeGreaterThanOrEqual(match.stats.onTargetA);
+        expect(match.stats.possessionA + match.stats.possessionB).toBe(100);
+        if (match.round !== "group") expect(match.winnerId).not.toBeNull();
+        if (match.wentToPenalties) {
+          expect(match.shootout).not.toBeNull();
+          const s = match.shootout!;
+          expect(match.winnerId).toBe(s.a > s.b ? match.teamA : match.teamB);
+        }
+        for (const goal of match.goals) {
+          expect(goal.minute).toBeGreaterThanOrEqual(1);
+          expect(goal.minute).toBeLessThanOrEqual(goal.period === "extra" ? 120 : 90);
+        }
+      }
+      const final = record.matches.find((m) => m.round === "final")!;
+      expect(final.winnerId).toBe(record.championId);
+    }
+  });
+
+  it("makes the scenario's finish agree with where the user's team actually went out", () => {
+    const { result } = setup("report-finish");
+    for (const scenario of result.scenarios) {
+      const mine = userMatchesOf(scenario.record);
+      const rounds = new Set(mine.map((m) => m.round));
+      const lastKnockout = mine.filter((m) => m.round !== "group" && m.round !== "thirdPlace").pop();
+      if (scenario.finish === "group") expect(lastKnockout).toBeUndefined();
+      if (scenario.finish === "champion") expect(scenario.record.championId).toBe(USER_TEAM_ID);
+      if (scenario.finish === "final") expect(rounds.has("final")).toBe(true);
+      if (scenario.finish === "sf") expect(rounds.has("thirdPlace")).toBe(true);
+    }
+  });
+
+  it("produces probability distributions that add up", () => {
+    const { result } = setup("report-probabilities", 200);
+    const finishTotal = Object.values(result.finishProbabilities).reduce((a, b) => a + b, 0);
+    expect(finishTotal).toBeCloseTo(1, 6);
+    expect(result.titleOdds.reduce((a, o) => a + o.probability, 0)).toBeCloseTo(1, 6);
+    expect(result.finishProbabilities[result.expectedFinish]).toBeGreaterThan(0);
+    expect(result.groupForecast).toHaveLength(4);
+    for (const row of result.groupForecast) {
+      expect(row.positionProbabilities.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 6);
+      expect(row.advanceProbability).toBeGreaterThanOrEqual(0);
+      expect(row.advanceProbability).toBeLessThanOrEqual(1);
+    }
+    expect(result.avgWins + result.avgDraws + result.avgLosses).toBeGreaterThanOrEqual(3 - 1e-9);
+    expect(result.teams).toHaveLength(48);
+    expect(result.teams.find((t) => t.isUser)?.rank).toBeGreaterThanOrEqual(1);
+    expect(new Set(result.teams.map((t) => t.rank)).size).toBe(48);
+  });
+
+  it("derives player ratings in range, with goals matching the recorded goal events", () => {
+    const { result } = setup("report-players");
+    for (const scenario of result.scenarios) {
+      const { playerReport, record } = scenario;
+      const mine = userMatchesOf(record);
+      expect(playerReport.matches).toHaveLength(mine.length);
+      const userGoals = mine.flatMap((m) => m.goals).filter((g) => g.teamId === USER_TEAM_ID).length;
+      expect(playerReport.players.reduce((n, p) => n + p.goals, 0)).toBe(userGoals);
+      for (const stat of playerReport.players) {
+        expect(stat.appearances).toBe(mine.length);
+        expect(stat.avgRating).toBeGreaterThanOrEqual(4.5);
+        expect(stat.avgRating).toBeLessThanOrEqual(10);
+      }
+      for (const m of playerReport.matches) {
+        const match = mine[m.matchIndex];
+        const lost = match.winnerId !== null && match.winnerId !== USER_TEAM_ID;
+        if (lost) expect(m.motmId).toBeNull();
+      }
+      // Golden boot is sorted by goals.
+      const goals = scenario.goldenBoot.map((e) => e.goals);
+      expect([...goals].sort((x, y) => y - x)).toEqual(goals);
+    }
+  });
+
+  it("is deterministic end to end, scenarios included", () => {
+    const a = setup("report-deterministic").result;
+    const b = setup("report-deterministic").result;
+    expect(a.scenarios.map((s) => s.finish)).toEqual(b.scenarios.map((s) => s.finish));
+    expect(a.scenarios[0].record.matches[5]).toEqual(b.scenarios[0].record.matches[5]);
+    expect(a.titleOdds).toEqual(b.titleOdds);
   });
 });

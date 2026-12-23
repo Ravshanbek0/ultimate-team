@@ -19,6 +19,9 @@ export interface KnockoutStrength extends MatchStrength {
 export type Side = "A" | "B";
 
 export interface KnockoutResult extends MatchResult {
+  /** Goals after 90 minutes only, before any extra time (`goalsA/goalsB` are the final totals). */
+  regulationA: number;
+  regulationB: number;
   winner: Side;
   wentToExtraTime: boolean;
   wentToPenalties: boolean;
@@ -71,5 +74,13 @@ export function simulateKnockout(rng: RNG, a: KnockoutStrength, b: KnockoutStren
     winner = rng() < winChanceA ? "A" : "B";
   }
 
-  return { goalsA, goalsB, winner, wentToExtraTime, wentToPenalties };
+  return {
+    goalsA,
+    goalsB,
+    regulationA: regulation.goalsA,
+    regulationB: regulation.goalsB,
+    winner,
+    wentToExtraTime,
+    wentToPenalties,
+  };
 }
