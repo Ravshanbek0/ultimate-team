@@ -264,6 +264,43 @@ describe("detailed tournament report", () => {
     }
   });
 
+  it("plays the real FIFA bracket: official match numbers and group-position pairings", () => {
+    const { result } = setup("report-bracket");
+    for (const scenario of result.scenarios) {
+      const { record } = scenario;
+      const numbers = record.matches.filter((m) => m.matchNumber !== null).map((m) => m.matchNumber);
+      expect(numbers).toEqual(Array.from({ length: 32 }, (_, i) => 73 + i));
+      expect(record.matches.filter((m) => m.round === "group").every((m) => m.matchNumber === null)).toBe(true);
+
+      const position = (teamId: string) => {
+        for (const table of record.groupTables) {
+          const index = table.rows.findIndex((r) => r.teamId === teamId);
+          if (index >= 0) return { group: table.groupId, position: index + 1 };
+        }
+        throw new Error("team not in any group");
+      };
+      const match = (n: number) => record.matches.find((m) => m.matchNumber === n)!;
+
+      // Match 73: runner-up of A vs runner-up of B. Match 74: winner of E vs a best third.
+      expect([position(match(73).teamA), position(match(73).teamB)]).toEqual([
+        { group: "A", position: 2 },
+        { group: "B", position: 2 },
+      ]);
+      expect(position(match(74).teamA)).toEqual({ group: "E", position: 1 });
+      const third = position(match(74).teamB);
+      expect(third.position).toBe(3);
+      expect("ABCDF".includes(third.group)).toBe(true);
+
+      // Later rounds are wired by winners: the final is between the winners of the two semi-finals.
+      expect([match(104).teamA, match(104).teamB]).toEqual([match(101).winnerId, match(102).winnerId]);
+      expect(match(89).teamA).toBe(match(74).winnerId);
+      expect(match(89).teamB).toBe(match(77).winnerId);
+      expect([match(103).teamA, match(103).teamB].sort()).toEqual(
+        [match(101), match(102)].map((m) => (m.winnerId === m.teamA ? m.teamB : m.teamA)).sort(),
+      );
+    }
+  });
+
   it("is deterministic end to end, scenarios included", () => {
     const a = setup("report-deterministic").result;
     const b = setup("report-deterministic").result;

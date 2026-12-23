@@ -126,7 +126,10 @@ function MatchLine({ match, teamName }: { match: PlayedMatch; teamName: (id: str
       <span className={`${local.team} ${match.winnerId === match.teamA ? local.winner : ""}`}>{teamName(match.teamA)}</span>
       <span className={local.score}>
         {scoreText(match)}
-        {note && <span className={local.lineNote}>{note}</span>}
+        <span className={local.lineNote}>
+          {match.matchNumber !== null && `#${match.matchNumber}`}
+          {note && ` · ${note}`}
+        </span>
       </span>
       <span className={`${local.team} ${local.teamRight} ${match.winnerId === match.teamB ? local.winner : ""}`}>{teamName(match.teamB)}</span>
     </div>

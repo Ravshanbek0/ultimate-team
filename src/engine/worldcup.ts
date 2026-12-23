@@ -17,6 +17,7 @@ import {
 } from "./strength";
 import { FORMATIONS, DEFAULT_FORMATION } from "./formations";
 import { WORLDCUP_ADVANCING_THIRDS } from "./config";
+import { BRACKET, assignThirdPlaceSlots, type SlotRef } from "./bracket";
 
 export const USER_TEAM_ID = "USER";
 
@@ -160,14 +161,6 @@ function compareStandings(a: GroupStanding, b: GroupStanding): number {
   return b.goalsFor - a.goalsFor;
 }
 
-function pairBracket<T>(ranked: T[]): [T, T][] {
-  const pairs: [T, T][] = [];
-  for (let i = 0; i < ranked.length / 2; i++) {
-    pairs.push([ranked[i], ranked[ranked.length - 1 - i]]);
-  }
-  return pairs;
-}
-
 export type MatchRound = "group" | "r32" | "r16" | "qf" | "sf" | "final" | "thirdPlace";
 
 /** Where the user's team's tournament ended. `sf` = lost the semi-final (then played for 3rd). */
@@ -183,6 +176,8 @@ export interface GroupTableRow extends Omit<GroupStanding, "team"> {
 
 export interface PlayedMatch {
   round: MatchRound;
+  /** Official FIFA match number (73-104) for knockout games, `null` for group games. */
+  matchNumber: number | null;
   groupId: string | null;
   teamA: string;
   teamB: string;
@@ -297,6 +292,7 @@ export function simulateWorldCupOnce(
     a: CompetitionTeam,
     b: CompetitionTeam,
     round: MatchRound,
+    matchNumber: number | null,
     goalsA: number,
     goalsB: number,
     regulation: { a: number; b: number },
@@ -336,6 +332,7 @@ export function simulateWorldCupOnce(
     const level = goalsA === goalsB;
     record.matches.push({
       round,
+      matchNumber,
       groupId: round === "group" ? a.groupId : null,
       teamA: a.id,
       teamB: b.id,
@@ -368,7 +365,7 @@ export function simulateWorldCupOnce(
         const a = group.teams[i];
         const b = group.teams[j];
         const { goalsA, goalsB } = simulateMatch(rng, a, b, false, false);
-        settle(a, b, "group", goalsA, goalsB, { a: goalsA, b: goalsB }, null);
+        settle(a, b, "group", null, goalsA, goalsB, { a: goalsA, b: goalsB }, null);
 
         const rowA = table.get(a.id)!;
         const rowB = table.get(b.id)!;
@@ -426,53 +423,59 @@ export function simulateWorldCupOnce(
 
   result.reachedR32 = qualifiedIds.has(USER_TEAM_ID);
 
-  const seeded = [...[...winners].sort(compareStandings), ...[...runnersUp].sort(compareStandings), ...qualifyingThirds].map(
-    (s) => s.team,
-  );
+  // The real FIFA 2026 bracket: group-position slots, the eight best thirds placed by the
+  // assignment rules, then every later round wired by official match number.
+  const rowsByGroup = new Map(groups.map((group, index) => [group.id, standings[index]]));
+  const thirdAssignment = assignThirdPlaceSlots(qualifyingThirds.map((row) => row.team.groupId));
+  const thirdTeams = new Map(qualifyingThirds.map((row) => [row.team.groupId, row.team]));
 
-  const playKnockoutRound = (
-    teams: CompetitionTeam[],
-    round: MatchRound,
-  ): { winners: CompetitionTeam[]; losers: CompetitionTeam[] } => {
-    const roundWinners: CompetitionTeam[] = [];
-    const roundLosers: CompetitionTeam[] = [];
-    for (const [a, b] of pairBracket(teams)) {
-      const outcome = simulateKnockout(rng, a, b);
-      settle(
-        a,
-        b,
-        round,
-        outcome.goalsA,
-        outcome.goalsB,
-        { a: outcome.regulationA, b: outcome.regulationB },
-        { extraTime: outcome.wentToExtraTime, penalties: outcome.wentToPenalties, winnerIsA: outcome.winner === "A" },
-      );
-      roundWinners.push(outcome.winner === "A" ? a : b);
-      roundLosers.push(outcome.winner === "A" ? b : a);
-    }
-    return { winners: roundWinners, losers: roundLosers };
+  const winnersByMatch = new Map<number, CompetitionTeam>();
+  const losersByMatch = new Map<number, CompetitionTeam>();
+
+  const resolve = (ref: SlotRef, matchNumber: number): CompetitionTeam => {
+    let team: CompetitionTeam | undefined;
+    if (ref.type === "group") team = rowsByGroup.get(ref.group)?.[ref.position - 1]?.team;
+    else if (ref.type === "third") team = thirdTeams.get(thirdAssignment.byMatch.get(matchNumber) ?? "");
+    else if (ref.type === "winner") team = winnersByMatch.get(ref.match);
+    else team = losersByMatch.get(ref.match);
+    if (!team) throw new Error(`Cannot resolve bracket slot for match ${matchNumber}: ${JSON.stringify(ref)}`);
+    return team;
   };
 
-  const includesUser = (teams: CompetitionTeam[]) => teams.some((t) => t.isUser);
+  for (const match of BRACKET) {
+    const a = resolve(match.a, match.number);
+    const b = resolve(match.b, match.number);
+    const outcome = simulateKnockout(rng, a, b);
+    settle(
+      a,
+      b,
+      match.round,
+      match.number,
+      outcome.goalsA,
+      outcome.goalsB,
+      { a: outcome.regulationA, b: outcome.regulationB },
+      { extraTime: outcome.wentToExtraTime, penalties: outcome.wentToPenalties, winnerIsA: outcome.winner === "A" },
+    );
+    winnersByMatch.set(match.number, outcome.winner === "A" ? a : b);
+    losersByMatch.set(match.number, outcome.winner === "A" ? b : a);
+  }
 
-  const r32 = playKnockoutRound(seeded, "r32");
-  result.reachedR16 = includesUser(r32.winners);
-  const r16 = playKnockoutRound(r32.winners, "r16");
-  result.reachedQF = includesUser(r16.winners);
-  const qf = playKnockoutRound(r16.winners, "qf");
-  result.reachedSF = includesUser(qf.winners);
-  const sf = playKnockoutRound(qf.winners, "sf");
-  result.reachedFinal = includesUser(sf.winners);
-  const final = playKnockoutRound(sf.winners, "final");
-  result.champion = includesUser(final.winners);
-  const thirdPlaceMatch = playKnockoutRound(sf.losers, "thirdPlace");
-  result.thirdPlace = includesUser(thirdPlaceMatch.winners);
-  result.championId = final.winners[0].id;
+  const finalTeam = winnersByMatch.get(104)!;
+  const thirdPlaceTeam = winnersByMatch.get(103)!;
+  const playedIn = (matchNumbers: number[]) => matchNumbers.some((n) => winnersByMatch.get(n)?.isUser);
+  // A team "reached" a round if it won the match feeding into it.
+  result.reachedR16 = playedIn(BRACKET.filter((m) => m.round === "r32").map((m) => m.number));
+  result.reachedQF = playedIn(BRACKET.filter((m) => m.round === "r16").map((m) => m.number));
+  result.reachedSF = playedIn(BRACKET.filter((m) => m.round === "qf").map((m) => m.number));
+  result.reachedFinal = playedIn([101, 102]);
+  result.champion = finalTeam.isUser;
+  result.thirdPlace = thirdPlaceTeam.isUser;
+  result.championId = finalTeam.id;
 
   if (record) {
-    record.championId = final.winners[0].id;
-    record.runnerUpId = final.losers[0].id;
-    record.thirdPlaceId = thirdPlaceMatch.winners[0]?.id ?? null;
+    record.championId = finalTeam.id;
+    record.runnerUpId = losersByMatch.get(104)!.id;
+    record.thirdPlaceId = thirdPlaceTeam.id;
   }
 
   result.finish = result.champion

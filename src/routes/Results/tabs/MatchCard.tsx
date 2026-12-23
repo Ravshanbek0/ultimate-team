@@ -39,6 +39,7 @@ export function MatchCard({ match, ratings, view, defaultOpen }: Props) {
         <span className={local.round}>
           {t(`results.matchLog.round.${match.round}`)}
           {match.groupId ? ` · ${match.groupId}` : ""}
+          {match.matchNumber !== null ? ` · #${match.matchNumber}` : ""}
         </span>
         <span className={local.teams}>
           <span className={`${local.teamName} ${mineIsA ? local.mine : ""}`}>{teamName(match.teamA)}</span>
