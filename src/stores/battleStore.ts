@@ -28,6 +28,7 @@ import {
   subscribeToRoom,
   submitAuctionEvent,
   writeFinalTeam,
+  rejoinRoom,
   writeResultHash,
   type JoinRoomError,
   type Room,
@@ -39,6 +40,43 @@ const PLAYERS = playersData as Player[];
 const PLAYERS_BY_ID = new Map(PLAYERS.map((p) => [p.id, p]));
 /** Lots (and auto-fill picks) come only from well-known, high-rated players. */
 const AUCTION_PLAYERS = auctionPool(PLAYERS);
+
+const SAVED_ROOM_KEY = "ultimate-xi.activeRoom";
+
+/** The room this browser was last in, remembered so a page reload can put the player back in it. */
+function loadActiveRoom(): string | null {
+  try {
+    return localStorage.getItem(SAVED_ROOM_KEY);
+  } catch {
+    return null; // storage unavailable (private mode, tests): resuming is simply not offered
+  }
+}
+
+function saveActiveRoom(roomId: string): void {
+  try {
+    localStorage.setItem(SAVED_ROOM_KEY, roomId);
+  } catch {
+    /* ignore: resuming after a reload just won't work */
+  }
+}
+
+function clearActiveRoom(): void {
+  try {
+    localStorage.removeItem(SAVED_ROOM_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * The hash both clients write for the match result. It uses the canonical side-A / side-B goals,
+ * never "my goals / their goals": built from each player's own point of view the two strings are
+ * mirror images, so the hashes of an honest pair differed in every non-drawn match and each game
+ * was wrongly voided.
+ */
+export function matchResultHash(seed: number, goalsA: number, goalsB: number): string {
+  return hashSeed(`${seed}:${goalsA}:${goalsB}`).toString(16);
+}
 
 /** Section 6: "If a player is offline > 30s during building/playing, the other player wins by forfeit." */
 const FORFEIT_TIMEOUT_MS = 30_000;
@@ -99,6 +137,8 @@ interface BattleState {
   opponentHashMismatch: boolean;
   bidError: AuctionErrorCode | null;
   joinError: JoinRoomError | null;
+  /** True while a room saved before a page reload is being re-entered (the Battle page waits instead of bouncing to the lobby). */
+  resuming: boolean;
 
   init: () => void;
   signUp: (email: string, password: string) => Promise<void>;
@@ -141,15 +181,22 @@ export const useBattleStore = create<BattleState>((set, get) => ({
   opponentHashMismatch: false,
   bidError: null,
   joinError: null,
+  resuming: loadActiveRoom() !== null,
 
   init: () => {
     // Resolve any session Firebase Auth already restored (e.g. on reload), then keep listening
-    // for sign-in/out so the UI reacts to signUp/signIn below without a manual refresh.
+    // for sign-in/out so the UI reacts to signUp/signIn below without a manual refresh. Once a
+    // user is known, a room saved before the reload is re-entered.
     const existing = getCurrentUser();
-    if (existing) set({ uid: existing.uid });
+    if (existing) {
+      set({ uid: existing.uid });
+      void resumeSavedRoom(existing.uid, set, get);
+    }
     if (unsubAuth) return;
     unsubAuth = subscribeToAuthUser((user) => {
       set({ uid: user?.uid ?? null });
+      if (user) void resumeSavedRoom(user.uid, set, get);
+      else set({ resuming: false });
     });
   },
 
@@ -187,7 +234,9 @@ export const useBattleStore = create<BattleState>((set, get) => ({
 
   leaveRoom: () => {
     stopSubscriptions();
+    clearActiveRoom();
     set({
+      resuming: false,
       roomId: null,
       room: null,
       mySide: null,
@@ -271,7 +320,7 @@ export const useBattleStore = create<BattleState>((set, get) => ({
     const myGoals = mySide === "A" ? result.goalsA : result.goalsB;
     const opponentGoals = mySide === "A" ? result.goalsB : result.goalsA;
 
-    const hash = hashSeed(`${room.seed}:${myGoals}:${opponentGoals}`).toString(16);
+    const hash = matchResultHash(room.seed, result.goalsA, result.goalsB);
     set({ myResult: { myGoals, opponentGoals, hash } });
     void writeResultHash(get().roomId!, uid, hash);
   },
@@ -288,7 +337,7 @@ function recomputeAndApply(
   const mySide = uid ? sideForUid(room, uid) : null;
 
   const auctionState = deriveAuctionState(room, latestEvents);
-  set({ room, mySide, auctionState });
+  set({ room, mySide, auctionState, resuming: false });
 
   if (auctionState && auctionState.status === "complete" && room.status !== "abandoned") {
     const finalState = autoFillRemaining(auctionState, AUCTION_PLAYERS);
@@ -311,16 +360,45 @@ function recomputeAndApply(
   }
 }
 
+let resumeInFlight = false;
+
+async function resumeSavedRoom(
+  uid: string,
+  set: (partial: Partial<BattleState>) => void,
+  get: () => BattleState,
+): Promise<void> {
+  const savedId = loadActiveRoom();
+  if (!savedId) {
+    set({ resuming: false });
+    return;
+  }
+  if (get().roomId || resumeInFlight) return;
+  resumeInFlight = true;
+  try {
+    if (await rejoinRoom(uid, savedId)) {
+      attachRoom(savedId, set, get); // `resuming` is cleared by the first room snapshot
+      return;
+    }
+    clearActiveRoom(); // the room is gone, over, or not ours
+    set({ resuming: false });
+  } catch {
+    set({ resuming: false }); // network problem: keep the saved room for the next load
+  } finally {
+    resumeInFlight = false;
+  }
+}
+
 function attachRoom(
   roomId: string,
   set: (partial: Partial<BattleState>) => void,
   get: () => BattleState,
 ): void {
   set({ roomId });
+  saveActiveRoom(roomId);
 
   unsubRoom = subscribeToRoom(roomId, (room) => {
     if (!room) {
-      set({ room: null });
+      set({ room: null, resuming: false });
       return;
     }
     recomputeAndApply(roomId, room, set, get);

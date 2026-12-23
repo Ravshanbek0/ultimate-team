@@ -422,3 +422,13 @@
 @media (prefers-reduced-motion: reduce) {
   .notice { animation: none; }
 }
+
+.passNote {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-gold) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold) 55%, transparent);
+  font-size: 0.85rem;
+  font-weight: 600;
+}

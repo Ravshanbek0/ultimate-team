@@ -218,5 +218,7 @@
   "battle.slotEmpty": "Still empty",
   "battle.squadSummary": "{filled}/{total} slots filled · ${budget}M budget left",
   "battle.boughtByYou": "You signed: {name}",
-  "battle.boughtByOpponent": "Opponent signed: {name}"
+  "battle.boughtByOpponent": "Opponent signed: {name}",
+  "battle.opponentPassed": "{name} passed — it's up to you",
+  "battle.youPassed": "You passed — waiting for {name}"
 }

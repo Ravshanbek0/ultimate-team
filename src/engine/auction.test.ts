@@ -12,6 +12,7 @@ import {
   replayAuctionEvents,
   tick,
   type AuctionEvent,
+  type AuctionLotState,
   type AuctionSideState,
   type AuctionState,
 } from "./auction";
@@ -476,5 +477,59 @@ describe("auctionPool and position-aware reserve", () => {
     // The other three open slots (GK, CB, CB) need 30 between them.
     expect(placeBid(state, byId, "A", "ST", 11, 0)).toEqual({ ok: false, error: "INSUFFICIENT_RESERVE" });
     expect(placeBid(state, byId, "A", "ST", 10, 0).ok).toBe(true);
+  });
+});
+
+describe("closing a lot as soon as nothing is left to wait for", () => {
+  const striker = makePlayer("striker", 80, ["ST"]);
+  const next = makePlayer("next", 78, ["CB"]);
+  const byId = new Map([["striker", striker], ["next", next]]);
+  const lot: AuctionLotState = { playerId: "striker", basePrice: 10, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: [], deadlineMs: 20_000 };
+
+  it("a bid wins at once when the other side has already passed", () => {
+    const state = makeState({ lotQueue: ["next"], currentLot: { ...lot, passedBy: ["B"] } });
+    const result = placeBid(state, byId, "A", "ST", 12, 1000);
+    if (!result.ok) throw new Error("expected bid to succeed");
+    expect(result.state.sides.A.assignments.ST).toBe("striker");
+    expect(result.state.sides.A.budgetRemaining).toBe(500 - 12);
+    expect(result.state.currentLot?.playerId).toBe("next"); // moved on without waiting for the deadline
+  });
+
+  it("order does not matter: bid first, other side passes afterwards, same result", () => {
+    const state = makeState({ lotQueue: ["next"], currentLot: { ...lot } });
+    const bid = placeBid(state, byId, "A", "ST", 12, 1000);
+    if (!bid.ok) throw new Error("expected bid to succeed");
+    const passed = passLot(bid.state, byId, "B", 2000);
+    if (!passed.ok) throw new Error("expected pass to succeed");
+    expect(passed.state.sides.A.assignments.ST).toBe("striker");
+    expect(passed.state.currentLot?.playerId).toBe("next");
+  });
+
+  it("the lot stays open while the other side could still outbid", () => {
+    const state = makeState({ lotQueue: ["next"], currentLot: { ...lot } });
+    const result = placeBid(state, byId, "A", "ST", 12, 1000);
+    if (!result.ok) throw new Error("expected bid to succeed");
+    expect(result.state.currentLot?.playerId).toBe("striker");
+    expect(result.state.sides.A.assignments.ST).toBeNull();
+  });
+
+  it("a bid wins at once when the other side cannot afford a higher bid", () => {
+    const state = makeState({
+      sides: { A: emptySide(500), B: emptySide(12) },
+      lotQueue: ["next"],
+      currentLot: { ...lot },
+    });
+    // B's reserve for its 3 other open slots is 1.5 (default floor), so it can bid at most 10.5, below 13.
+    const result = placeBid(state, byId, "A", "ST", 12, 1000);
+    if (!result.ok) throw new Error("expected bid to succeed");
+    expect(result.state.sides.A.assignments.ST).toBe("striker");
+  });
+
+  it("a bid wins at once when the other side has no open slot the player fits", () => {
+    const full: AuctionSideState = { budgetRemaining: 500, assignments: { GK: "x", CB1: "x", CB2: "x", ST: "y" } };
+    const state = makeState({ sides: { A: emptySide(500), B: full }, lotQueue: ["next"], currentLot: { ...lot } });
+    const result = placeBid(state, byId, "A", "ST", 10, 1000);
+    if (!result.ok) throw new Error("expected bid to succeed");
+    expect(result.state.sides.A.assignments.ST).toBe("striker");
   });
 });

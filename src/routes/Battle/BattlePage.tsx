@@ -28,6 +28,7 @@ export function BattlePage() {
 
   const uid = useBattleStore((s) => s.uid);
   const room = useBattleStore((s) => s.room);
+  const resuming = useBattleStore((s) => s.resuming);
   const mySide = useBattleStore((s) => s.mySide);
   const auctionState = useBattleStore((s) => s.auctionState);
   const finalState = useBattleStore((s) => s.finalState);
@@ -51,8 +52,9 @@ export function BattlePage() {
     // Skip this once the user has deliberately left (leaveToHome below): leaveRoom() nulls
     // `room`, and without this guard that would race with the navigate("/") already under
     // way and send the user back to /lobby instead of home.
-    if (!room && !leavingRef.current) navigate("/lobby");
-  }, [room, navigate]);
+    // `resuming`: after a page reload the saved room is still being re-entered; don't bounce yet.
+    if (!room && !resuming && !leavingRef.current) navigate("/lobby");
+  }, [room, resuming, navigate]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -90,7 +92,13 @@ export function BattlePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lot?.playerId, lot?.highestBid]);
 
-  if (!room || !mySide) return null;
+  if (!room || !mySide) {
+    return resuming ? (
+      <main className={styles.battle}>
+        <p className={styles.status}>{t("common.loading")}</p>
+      </main>
+    ) : null;
+  }
 
   const myUid = uid;
   const opponentEntry = Object.entries(room.players ?? {}).find(([id]) => id !== myUid);
@@ -203,6 +211,13 @@ export function BattlePage() {
             <span className={styles.lotBase}>
               {t("battle.basePrice")}: ${lot.basePrice}M
             </span>
+            {(iPassed || lot.passedBy.includes(otherSide)) && (
+              <p className={styles.passNote} role="status">
+                {iPassed
+                  ? t("battle.youPassed", { name: opponentName })
+                  : t("battle.opponentPassed", { name: opponentName })}
+              </p>
+            )}
             <p className={`${styles.lotBid} ${iAmHighest ? styles.lotBidMine : ""}`}>
               {lot.highestBidder
                 ? t("battle.highestBid", {

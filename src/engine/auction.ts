@@ -203,6 +203,26 @@ function minimumBid(lot: AuctionLotState): number {
   return lot.highestBid > 0 ? lot.highestBid + AUCTION_BID_INCREMENT_M : lot.basePrice;
 }
 
+/**
+ * True if `side` could still place a legal bid on the current lot: it has not passed, is not
+ * already the highest bidder, has an open slot the player fits, and can afford the next minimum
+ * bid there while keeping the reserve for its other open slots. When neither side can, the lot
+ * has nothing left to wait for and closes at once instead of running out the clock.
+ */
+function canStillBid(state: AuctionState, playersById: Map<string, Player>, side: AuctionSide): boolean {
+  const lot = state.currentLot;
+  if (!lot || lot.passedBy.includes(side) || lot.highestBidder === side) return false;
+  const player = playersById.get(lot.playerId);
+  if (!player) return false;
+  const sideState = state.sides[side];
+  const minBid = minimumBid(lot);
+  return openSlots(state.slots, sideState.assignments).some((slot) => {
+    if (positionPenalty(slot.position, player.positions) < POSITION_PENALTY.SAME_LINE) return false;
+    const mostItCanBid = sideState.budgetRemaining - reserveForOthers(state, sideState.assignments, slot.id);
+    return mostItCanBid + 1e-9 >= minBid;
+  });
+}
+
 /** Places a bid for `side` on the current lot, targeting `slotId` if they win it. */
 export function placeBid(
   state: AuctionState,
@@ -247,7 +267,13 @@ export function placeBid(
     passedBy: lot.passedBy.filter((s) => s !== side),
     deadlineMs,
   };
-  return { ok: true, state: { ...state, currentLot: nextLot } };
+  const afterBid: AuctionState = { ...state, currentLot: nextLot };
+  // If the other side has already passed (or cannot afford / fit a higher bid), nobody is left who
+  // could outbid: this bid wins now and the next lot opens, instead of waiting for the deadline.
+  if (!canStillBid(afterBid, playersById, otherSide(side))) {
+    return { ok: true, state: resolveLot(afterBid, playersById, now) };
+  }
+  return { ok: true, state: afterBid };
 }
 
 /** `side` passes on the current lot. If no one is left who could still outbid, the lot closes immediately. */
@@ -267,7 +293,8 @@ export function passLot(
   const withPass: AuctionState = { ...state, currentLot: { ...lot, passedBy } };
 
   const other = otherSide(side);
-  const noOneElseCanOutbid = lot.highestBidder === other || passedBy.includes(other);
+  const noOneElseCanOutbid =
+    lot.highestBidder === other || passedBy.includes(other) || !canStillBid(withPass, playersById, other);
   if (noOneElseCanOutbid) {
     return { ok: true, state: resolveLot(withPass, playersById, now) };
   }

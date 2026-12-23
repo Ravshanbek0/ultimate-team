@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { HashRouter, Route, Routes } from "react-router-dom";
 import { I18nProvider } from "./i18n";
 import { HomePage } from "./routes/Home/HomePage";
@@ -6,9 +7,20 @@ import { BudgetPage } from "./routes/Budget/BudgetPage";
 import { ResultsPage } from "./routes/Results/ResultsPage";
 import { LobbyPage } from "./routes/Lobby/LobbyPage";
 import { BattlePage } from "./routes/Battle/BattlePage";
+import { useBattleStore } from "./stores/battleStore";
 import styles from "./App.module.css";
 
 export default function App() {
+  // Start Firebase Auth once for the whole app, so a player who reloads in the middle of a 1v1
+  // (on any page) is put back in their room instead of being dropped.
+  useEffect(() => {
+    try {
+      useBattleStore.getState().init();
+    } catch {
+      useBattleStore.setState({ resuming: false }); // Firebase is not configured: no 1v1, nothing to resume
+    }
+  }, []);
+
   return (
     <I18nProvider>
       <HashRouter>

@@ -90,6 +90,12 @@ export function LobbyPage() {
 
   const effectiveName = name.trim() || t("lobby.defaultName");
 
+  // A room restored after a page reload that is still waiting for its second player goes straight
+  // back to showing its friend code, whatever screen this page would otherwise start on.
+  const waitingRoom = room?.status === "waiting" ? room : null;
+  const shownMode: Mode = waitingRoom ? "hosting" : mode;
+  const shownCode = code ?? waitingRoom?.code ?? null;
+
   const handleHost = async () => {
     setBusy(true);
     setHostError(false);
@@ -179,7 +185,7 @@ export function LobbyPage() {
         </section>
       )}
 
-      {uid && mode === "choice" && (
+      {uid && shownMode === "choice" && (
         <section className={styles.menu}>
           <Button variant="primary" onClick={() => setMode("host")}>
             {t("lobby.createRoom")}
@@ -190,7 +196,7 @@ export function LobbyPage() {
         </section>
       )}
 
-      {uid && mode === "host" && (
+      {uid && shownMode === "host" && (
         <section className={styles.menu}>
           <button type="button" className={styles.switchMode} onClick={() => setMode("choice")}>
             {t("common.back")}
@@ -209,7 +215,7 @@ export function LobbyPage() {
         </section>
       )}
 
-      {uid && mode === "join" && (
+      {uid && shownMode === "join" && (
         <section className={styles.menu}>
           <button type="button" className={styles.switchMode} onClick={() => setMode("choice")}>
             {t("common.back")}
@@ -238,10 +244,10 @@ export function LobbyPage() {
         </section>
       )}
 
-      {mode === "hosting" && code && (
+      {shownMode === "hosting" && shownCode && (
         <section className={styles.waiting}>
           <p className={styles.codeHint}>{t("lobby.shareCode")}</p>
-          <p className={styles.codeDisplay}>{code}</p>
+          <p className={styles.codeDisplay}>{shownCode}</p>
           <p className={styles.status}>{t("lobby.waitingForOpponent")}</p>
         </section>
       )}

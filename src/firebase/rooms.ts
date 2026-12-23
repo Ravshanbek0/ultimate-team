@@ -161,6 +161,22 @@ export async function joinRoomByCode(
   return { roomId: foundId };
 }
 
+/**
+ * Re-enters a room this uid already belongs to, by id (used to resume after a page reload, when the
+ * in-memory room is gone). Returns false if the room no longer exists, the user is not one of its
+ * participants, or it is already over -- the caller then forgets the saved room.
+ */
+export async function rejoinRoom(uid: string, roomId: string): Promise<boolean> {
+  const db = getFirebaseDb();
+  const snapshot = await get(ref(db, `rooms/${roomId}`));
+  if (!snapshot.exists()) return false;
+  const room = snapshot.val() as Room;
+  if (!room.players?.[uid]) return false;
+  if (room.status === "abandoned" || room.status === "finished") return false;
+  setupPresence(roomId, uid);
+  return true;
+}
+
 function setupPresence(roomId: string, uid: string): void {
   const db = getFirebaseDb();
   const playerRef = ref(db, `rooms/${roomId}/players/${uid}`);

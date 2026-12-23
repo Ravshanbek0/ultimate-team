@@ -218,5 +218,7 @@
   "battle.slotEmpty": "Hali bo'sh",
   "battle.squadSummary": "{filled}/{total} o'rin to'ldirildi · qolgan byudjet ${budget}M",
   "battle.boughtByYou": "Siz sotib oldingiz: {name}",
-  "battle.boughtByOpponent": "Raqib sotib oldi: {name}"
+  "battle.boughtByOpponent": "Raqib sotib oldi: {name}",
+  "battle.opponentPassed": "{name} o'tkazib yubordi — endi qaror sizda",
+  "battle.youPassed": "Siz o'tkazib yubordingiz — {name} qarorini kutyapmiz"
 }
