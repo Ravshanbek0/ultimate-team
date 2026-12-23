@@ -115,7 +115,7 @@
   "battle.error.ALREADY_HIGHEST_BIDDER": "Siz allaqachon eng yuqori taklif beruvchisiz.",
   "battle.error.BID_TOO_LOW": "Taklifingiz juda past.",
   "battle.error.INSUFFICIENT_BUDGET": "Bu taklif uchun byudjetingiz yetarli emas.",
-  "battle.error.INSUFFICIENT_RESERVE": "Bu taklif qolgan o'rinlar uchun zarur minimal zaxirani qoldirmaydi (har bir bo'sh o'rin uchun kamida $0.5M).",
+  "battle.error.INSUFFICIENT_RESERVE": "Bu taklif qolgan bo'sh o'rinlar uchun zarur zaxirani qoldirmaydi.",
   "battle.error.INVALID_SLOT": "Bunday joy mavjud emas.",
   "battle.error.SLOT_ALREADY_FILLED": "Bu joy allaqachon to'ldirilgan.",
   "battle.error.PLAYER_NOT_ELIGIBLE_FOR_SLOT": "Bu o'yinchi shu joyga mos kelmaydi.",
@@ -211,5 +211,12 @@
   "results.team.field": "47 jamoa o'rtachasi",
   "results.team.lines": "Chiziqlar bo'yicha",
   "results.team.ranking": "Kuch reytingi (eng yaxshi 8 va siz)",
-  "results.team.rankNote": "Kuch = hujum va himoyaning o'rtachasi."
+  "results.team.rankNote": "Kuch = hujum va himoyaning o'rtachasi.",
+  "battle.squad": "Jamoalar",
+  "battle.squadOpen": "Jamoamni ko'rish",
+  "battle.close": "Yopish",
+  "battle.slotEmpty": "Hali bo'sh",
+  "battle.squadSummary": "{filled}/{total} o'rin to'ldirildi · qolgan byudjet ${budget}M",
+  "battle.boughtByYou": "Siz sotib oldingiz: {name}",
+  "battle.boughtByOpponent": "Raqib sotib oldi: {name}"
 }

@@ -11,6 +11,8 @@ import type { AuctionSide } from "../../engine/auction";
 import type { Player } from "../../engine/types";
 import playersData from "../../data/players.json";
 import { useBattleStore } from "../../stores/battleStore";
+import { SquadSheet } from "./SquadSheet";
+import { usePurchaseNotice } from "./usePurchaseNotice";
 import styles from "./BattlePage.module.css";
 
 const PLAYERS_BY_ID = new Map((playersData as Player[]).map((p) => [p.id, p]));
@@ -41,6 +43,8 @@ export function BattlePage() {
 
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
   const [pitchTab, setPitchTab] = useState<"mine" | "opponent">("mine");
+  const [squadOpen, setSquadOpen] = useState(false);
+  const purchase = usePurchaseNotice(auctionState, mySide);
   const leavingRef = useRef(false);
 
   useEffect(() => {
@@ -164,6 +168,22 @@ export function BattlePage() {
 
       {!auctionState && <p className={styles.status}>{t("common.loading")}</p>}
 
+      {auctionState?.status === "bidding" && (
+        <div className={styles.squadRow}>
+          <button type="button" className={styles.squadBtn} onClick={() => setSquadOpen(true)}>
+            {t("battle.squadOpen")} · {filledOf(mySide)}/{slotTotal}
+          </button>
+        </div>
+      )}
+
+      {purchase && (
+        <p key={purchase.key} role="status" className={`${styles.notice} ${purchase.mine ? styles.noticeMine : ""}`}>
+          {t(purchase.mine ? "battle.boughtByYou" : "battle.boughtByOpponent", {
+            name: PLAYERS_BY_ID.get(purchase.playerId)?.name ?? "",
+          })}
+        </p>
+      )}
+
       {auctionState?.status === "bidding" && lot && lotPlayer && tier && (
         <>
           <section className={`${styles.lot} ${styles[`tier${tier}`]}`}>
@@ -267,6 +287,17 @@ export function BattlePage() {
             </div>
           </section>
         </>
+      )}
+
+      {squadOpen && auctionState && (
+        <SquadSheet
+          state={auctionState}
+          mySide={mySide}
+          myName={myName ?? ""}
+          opponentName={opponentName}
+          getPlayer={(id) => PLAYERS_BY_ID.get(id)}
+          onClose={() => setSquadOpen(false)}
+        />
       )}
 
       {finalState && (

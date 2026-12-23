@@ -115,7 +115,7 @@
   "battle.error.ALREADY_HIGHEST_BIDDER": "You're already the highest bidder.",
   "battle.error.BID_TOO_LOW": "Your bid is too low.",
   "battle.error.INSUFFICIENT_BUDGET": "You don't have enough budget for that bid.",
-  "battle.error.INSUFFICIENT_RESERVE": "This bid would leave too little budget to fill your remaining slots (at least $0.5M per open slot).",
+  "battle.error.INSUFFICIENT_RESERVE": "This bid would leave too little budget to fill your remaining slots.",
   "battle.error.INVALID_SLOT": "That slot doesn't exist.",
   "battle.error.SLOT_ALREADY_FILLED": "That slot is already filled.",
   "battle.error.PLAYER_NOT_ELIGIBLE_FOR_SLOT": "This player can't fill that slot.",
@@ -211,5 +211,12 @@
   "results.team.field": "Average of 47 teams",
   "results.team.lines": "By line",
   "results.team.ranking": "Power ranking (top 8 and you)",
-  "results.team.rankNote": "Power = average of attack and defence."
+  "results.team.rankNote": "Power = average of attack and defence.",
+  "battle.squad": "Squads",
+  "battle.squadOpen": "View my squad",
+  "battle.close": "Close",
+  "battle.slotEmpty": "Still empty",
+  "battle.squadSummary": "{filled}/{total} slots filled · ${budget}M budget left",
+  "battle.boughtByYou": "You signed: {name}",
+  "battle.boughtByOpponent": "Opponent signed: {name}"
 }
