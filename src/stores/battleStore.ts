@@ -4,6 +4,7 @@ import type { Player } from "../engine/types";
 import type { FormationName } from "../engine/formations";
 import {
   autoFillRemaining,
+  auctionPool,
   createAuction,
   passLot,
   placeBid,
@@ -36,6 +37,8 @@ import {
 
 const PLAYERS = playersData as Player[];
 const PLAYERS_BY_ID = new Map(PLAYERS.map((p) => [p.id, p]));
+/** Lots (and auto-fill picks) come only from well-known, high-rated players. */
+const AUCTION_PLAYERS = auctionPool(PLAYERS);
 
 /** Section 6: "If a player is offline > 30s during building/playing, the other player wins by forfeit." */
 const FORFEIT_TIMEOUT_MS = 30_000;
@@ -56,7 +59,7 @@ export function deriveAuctionState(room: Room, events: RoomAuctionEvent[]): Auct
   if (!hostFormation) return null;
 
   const rng = mulberry32(room.seed);
-  const initial = createAuction(rng, PLAYERS, PLAYERS_BY_ID, hostFormation, room.budgetM, room.createdAt);
+  const initial = createAuction(rng, AUCTION_PLAYERS, PLAYERS_BY_ID, hostFormation, room.budgetM, room.createdAt);
 
   const resolvedEvents: AuctionEvent[] = [];
   for (const e of events) {
@@ -288,7 +291,7 @@ function recomputeAndApply(
   set({ room, mySide, auctionState });
 
   if (auctionState && auctionState.status === "complete" && room.status !== "abandoned") {
-    const finalState = autoFillRemaining(auctionState, PLAYERS);
+    const finalState = autoFillRemaining(auctionState, AUCTION_PLAYERS);
     set({ finalState });
 
     if (!finalTeamWritten && mySide && uid) {

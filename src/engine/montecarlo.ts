@@ -82,7 +82,7 @@ export interface WorldCupMonteCarloResult {
   topScorers: TopScorer[];
   /** Probability the user's tournament ends at each stage; sums to 1. */
   finishProbabilities: Record<Finish, number>;
-  /** The single most likely place for the user's tournament to end. */
+  /** The typical (median) place where the user's tournament ends. */
   expectedFinish: Finish;
   /** Average per tournament. */
   avgWins: number;
@@ -196,8 +196,18 @@ export function runWorldCupMonteCarlo(input: WorldCupMonteCarloInput): WorldCupM
     .sort((a, b) => b.avgGoals - a.avgGoals);
 
   const finishProbabilities = Object.fromEntries(FINISH_ORDER.map((f) => [f, finishCounts[f] / runs])) as Record<Finish, number>;
-  // Mode of the finish distribution; a tie goes to the deeper run.
-  const expectedFinish = FINISH_ORDER.reduce((best, f) => (finishCounts[f] >= finishCounts[best] ? f : best), FINISH_ORDER[0]);
+  // The median finish: the first stage at which half of all runs have already ended. This is the
+  // "typical" result. (The mode is misleading here: a team with a 17% title chance still has
+  // "champion" as its single most common finish when its other outcomes are spread over five stages.)
+  let cumulative = 0;
+  let expectedFinish: Finish = FINISH_ORDER[FINISH_ORDER.length - 1];
+  for (const f of FINISH_ORDER) {
+    cumulative += finishCounts[f];
+    if (cumulative >= runs / 2) {
+      expectedFinish = f;
+      break;
+    }
+  }
 
   const groupForecast: GroupForecastRow[] = Array.from(groupTally.entries())
     .map(([teamId, t]) => ({

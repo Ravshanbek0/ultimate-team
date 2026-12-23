@@ -1,4 +1,4 @@
-import type { Player } from "./types";
+import type { Player, Position } from "./types";
 import { FORMATIONS, type FormationName, type FormationSlot } from "./formations";
 import { positionPenalty } from "./strength";
 import { priceFor, PRICE_MIN_M } from "./pricing";
@@ -8,6 +8,7 @@ import {
   AUCTION_ANTI_SNIPE_WINDOW_MS,
   AUCTION_BID_INCREMENT_M,
   AUCTION_LOT_DURATION_MS,
+  AUCTION_MIN_LOT_RATING,
   POSITION_PENALTY,
 } from "./config";
 
@@ -47,6 +48,51 @@ export interface AuctionState {
   lotQueue: string[];
   currentLot: AuctionLotState | null;
   status: AuctionStatus;
+  /**
+   * Cheapest price any lot in this auction's pool can have. Every other open slot of a bidder must
+   * keep this much budget, so a bid can never leave a side unable to complete its XI. Absent in
+   * states built before this field existed (then `PRICE_MIN_M` applies).
+   */
+  reservePerSlotM?: number;
+  /**
+   * Per exact slot position: a safe price to keep back for that slot (a low-but-not-the-lowest
+   * price among the players eligible for it, since the very cheapest get taken). Absent in older states.
+   */
+  reserveByPosition?: Partial<Record<Position, number>>;
+}
+
+/** The players that may come up as lots: well-known, high-rated players only (see `AUCTION_MIN_LOT_RATING`). */
+export function auctionPool(players: Player[]): Player[] {
+  return players.filter((p) => p.rating >= AUCTION_MIN_LOT_RATING);
+}
+
+/** Reserve for one open slot: its position-specific figure, else the pool-wide floor. */
+function reserveFor(state: AuctionState, slot: FormationSlot): number {
+  return state.reserveByPosition?.[slot.position] ?? state.reservePerSlotM ?? PRICE_MIN_M;
+}
+
+/** Budget a side must keep for every open slot except `exceptSlotId`. */
+function reserveForOthers(state: AuctionState, assignments: Record<string, string | null>, exceptSlotId: string | null): number {
+  return openSlots(state.slots, assignments)
+    .filter((s) => s.id !== exceptSlotId)
+    .reduce((sum, s) => sum + reserveFor(state, s), 0);
+}
+
+const POSITIONS_IN_FORMATIONS: Position[] = [...new Set(Object.values(FORMATIONS).flatMap((slots) => slots.map((s) => s.position)))];
+
+/** How many of the cheapest eligible players to skip when sizing a slot's reserve (they get taken first). */
+const RESERVE_RANK = 3;
+
+function buildReserveByPosition(pool: Player[]): Partial<Record<Position, number>> {
+  const result: Partial<Record<Position, number>> = {};
+  for (const position of new Set(POSITIONS_IN_FORMATIONS)) {
+    const prices = pool
+      .filter((p) => positionPenalty(position, p.positions) >= POSITION_PENALTY.SAME_LINE)
+      .map(priceFor)
+      .sort((a, b) => a - b);
+    if (prices.length > 0) result[position] = prices[Math.min(RESERVE_RANK, prices.length - 1)];
+  }
+  return result;
 }
 
 export type AuctionErrorCode =
@@ -147,6 +193,8 @@ export function createAuction(
     lotQueue,
     currentLot: null,
     status: "bidding",
+    reservePerSlotM: pool.length > 0 ? Math.min(...pool.map(priceFor)) : PRICE_MIN_M,
+    reserveByPosition: buildReserveByPosition(pool),
   };
   return openNextLot(initial, playersById, now);
 }
@@ -180,10 +228,9 @@ export function placeBid(
     return { ok: false, error: "PLAYER_NOT_ELIGIBLE_FOR_SLOT" };
   }
   if (amount > sideState.budgetRemaining) return { ok: false, error: "INSUFFICIENT_BUDGET" };
-  // Reserve the cheapest possible price (PRICE_MIN_M) for every OTHER open slot, so a winning bid
+  // Reserve the cheapest price any lot can have for every OTHER open slot, so a winning bid
   // can never strand the bidder with budget too small to ever complete their XI.
-  const otherOpenSlots = openSlots(state.slots, sideState.assignments).length - 1;
-  const reserve = Math.max(0, otherOpenSlots) * PRICE_MIN_M;
+  const reserve = reserveForOthers(state, sideState.assignments, slot.id);
   if (amount > sideState.budgetRemaining - reserve + 1e-9) return { ok: false, error: "INSUFFICIENT_RESERVE" };
   if (amount < minimumBid(lot)) return { ok: false, error: "BID_TOO_LOW" };
 
@@ -308,7 +355,7 @@ export function replayAuctionEvents(
  * - each pick is the best-rated eligible, unclaimed player a side can afford for any of its open
  *   slots (rating after the position penalty; the cheaper one wins a tie);
  * - a side never spends more on one slot than an even share of its remaining budget across its
- *   open slots, and always keeps `PRICE_MIN_M` for each of its other open slots, so one pick can't
+ *   open slots, and always keeps the pool's cheapest price for each of its other open slots, so one pick can't
  *   starve the rest;
  * - the two sides alternate one pick at a time, and the side that goes first flips every round
  *   (A,B then B,A then A,B ...), so neither side systematically gets first choice.
@@ -331,9 +378,12 @@ export function autoFillRemaining(state: AuctionState, pool: Player[]): AuctionS
     const open = openSlots(state.slots, sideState.assignments);
     if (open.length === 0) return false;
 
-    const reserve = (open.length - 1) * PRICE_MIN_M;
-    const hardCap = sideState.budgetRemaining - reserve >= PRICE_MIN_M ? sideState.budgetRemaining - reserve : sideState.budgetRemaining;
-    const maxPrice = Math.min(hardCap, Math.max(sideState.budgetRemaining / open.length, PRICE_MIN_M));
+    const floor = state.reservePerSlotM ?? PRICE_MIN_M;
+    const maxPrice = (slot: FormationSlot): number => {
+      const reserve = reserveForOthers(state, sideState.assignments, slot.id);
+      const hardCap = sideState.budgetRemaining - reserve >= floor ? sideState.budgetRemaining - reserve : sideState.budgetRemaining;
+      return Math.min(hardCap, Math.max(sideState.budgetRemaining / open.length, floor));
+    };
 
     let best: { slotId: string; player: Player; value: number; price: number } | null = null;
     for (const slot of open) {
@@ -342,7 +392,7 @@ export function autoFillRemaining(state: AuctionState, pool: Player[]): AuctionS
         const penalty = positionPenalty(slot.position, p.positions);
         if (penalty < POSITION_PENALTY.SAME_LINE) continue;
         const price = priceFor(p);
-        if (price > maxPrice + 1e-9) continue;
+        if (price > maxPrice(slot) + 1e-9) continue;
         const value = p.rating * penalty;
         if (!best || value > best.value || (value === best.value && price < best.price)) {
           best = { slotId: slot.id, player: p, value, price };

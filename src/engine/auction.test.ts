@@ -4,6 +4,7 @@ import type { Player } from "./types";
 import { createRng } from "./rng";
 import { priceFor } from "./pricing";
 import {
+  auctionPool,
   autoFillRemaining,
   createAuction,
   passLot,
@@ -435,5 +436,40 @@ describe("autoFillRemaining", () => {
     });
     const result = autoFillRemaining(state, pool);
     expect(result.sides.A.assignments.CB1).toBeNull();
+  });
+});
+
+describe("auctionPool and position-aware reserve", () => {
+  it("keeps only players rated at least AUCTION_MIN_LOT_RATING", () => {
+    const players = [makePlayer("low", 74), makePlayer("edge", 75), makePlayer("high", 90)];
+    expect(auctionPool(players).map((p) => p.id)).toEqual(["edge", "high"]);
+  });
+
+  it("createAuction records a reserve per position from the pool's own prices", () => {
+    const pool = [
+      makePlayer("gk1", 76, ["GK"]),
+      makePlayer("cb1", 76, ["CB"]),
+      makePlayer("cb2", 90, ["CB"]),
+      makePlayer("st1", 76, ["ST"]),
+    ];
+    const byId = new Map(pool.map((p) => [p.id, p]));
+    const state = createAuction(createRng("reserve"), pool, byId, "4-3-3", 100, 0);
+    expect(state.reservePerSlotM).toBeCloseTo(Math.min(...pool.map(priceFor)));
+    // Only two eligible CBs: the reserve is the dearer of them, not the cheapest.
+    expect(state.reserveByPosition?.CB).toBeCloseTo(priceFor(pool[2]));
+    expect(state.reserveByPosition?.GK).toBeCloseTo(priceFor(pool[0]));
+  });
+
+  it("a bid must leave each other open slot its own position's reserve", () => {
+    const striker = makePlayer("striker", 80, ["ST"]);
+    const byId = new Map([["striker", striker]]);
+    const state = makeState({
+      sides: { A: emptySide(40), B: emptySide(500) },
+      reserveByPosition: { GK: 10, CB: 10, ST: 1 },
+      currentLot: { playerId: "striker", basePrice: 5, highestBid: 0, highestBidder: null, highestBidderSlotId: null, passedBy: [], deadlineMs: 20_000 },
+    });
+    // The other three open slots (GK, CB, CB) need 30 between them.
+    expect(placeBid(state, byId, "A", "ST", 11, 0)).toEqual({ ok: false, error: "INSUFFICIENT_RESERVE" });
+    expect(placeBid(state, byId, "A", "ST", 10, 0).ok).toBe(true);
   });
 });

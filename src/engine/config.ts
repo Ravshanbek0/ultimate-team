@@ -1,8 +1,8 @@
 import type { Position, PositionLine } from "./types";
 
 /** Match simulation constants. */
-export const BASE_GOALS = 1.35;
-export const SCALE = 12;
+export const BASE_GOALS = 1.4;
+export const SCALE = 22;
 export const HOME_ADV = 1.1;
 export const LAMBDA_MIN = 0.15;
 export const LAMBDA_MAX = 4.5;
@@ -12,7 +12,7 @@ export const EXTRA_TIME_FACTOR = 30 / 90;
 export const MONTE_CARLO_RUNS = 5000;
 
 /** Budget mode defaults. */
-export const BUDGET_DEFAULT_M = 500;
+export const BUDGET_DEFAULT_M = 250;
 
 /** World Cup 2026 format constants. */
 export const WORLDCUP_TEAMS = 48;
@@ -121,6 +121,12 @@ export const MIN_OFFER_RATING = 70;
  * line-eligibility rule as Draft/Budget mode). Highest bid when the lot closes wins the player.
  */
 export const AUCTION_BUDGET_DEFAULT_M = BUDGET_DEFAULT_M;
+
+/**
+ * Only players rated at least this come up as 1v1 lots, so every lot is a recognisable,
+ * high-calibre player (about 140 of the 528 players) and nobody has to bid on a 60-rated name.
+ */
+export const AUCTION_MIN_LOT_RATING = 75;
 
 /** Minimum amount a new bid must exceed the current highest bid by. */
 export const AUCTION_BID_INCREMENT_M = 1;
