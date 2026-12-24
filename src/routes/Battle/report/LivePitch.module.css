@@ -1,0 +1,155 @@
+.wrap {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: #0b4a2a;
+}
+
+.pitch {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 104 / 68;
+}
+
+.grass {
+  fill: #0f5c34;
+}
+
+.stripe {
+  fill: rgba(255, 255, 255, 0.045);
+}
+
+.line {
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 0.35;
+}
+
+.spot {
+  fill: rgba(255, 255, 255, 0.7);
+}
+
+.goal {
+  fill: rgba(255, 255, 255, 0.16);
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 0.3;
+}
+
+/* pieces glide between places; the duration is set per step from the scene */
+.piece {
+  transition: transform var(--move-ms, 500ms) ease-in-out;
+  will-change: transform;
+}
+
+.ball {
+  transition-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+.player {
+  stroke: #fff;
+  stroke-width: 0.45;
+}
+
+.ballDot {
+  fill: #fff;
+  stroke: #1b2a41;
+  stroke-width: 0.3;
+}
+
+.focusRing {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.35;
+  stroke-dasharray: 1.2 0.8;
+  animation: ring 1.2s linear infinite;
+}
+
+.card {
+  fill: #ffd60a;
+  stroke: #1b2a41;
+  stroke-width: 0.15;
+}
+
+@keyframes ring {
+  to {
+    stroke-dashoffset: -4;
+  }
+}
+
+.caption {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 90%;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(7, 14, 26, 0.86);
+  border: 2px solid var(--color-border);
+  text-align: center;
+  white-space: nowrap;
+  animation: captionIn 0.35s ease-out;
+}
+
+.caption strong {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.caption span {
+  font-size: 0.78rem;
+  color: var(--color-text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.captionMine {
+  border-color: #3b82f6;
+}
+
+.captionTheirs {
+  border-color: #ef4444;
+}
+
+.tone_goal {
+  background: rgba(8, 36, 20, 0.92);
+}
+
+.tone_goal strong {
+  color: var(--color-gold-strong);
+  font-size: 1.5rem;
+}
+
+.tone_card strong {
+  color: #ffd60a;
+}
+
+@keyframes captionIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-8px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece {
+    transition-duration: 1ms;
+  }
+
+  .focusRing,
+  .caption {
+    animation: none;
+  }
+}

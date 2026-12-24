@@ -1,0 +1,315 @@
+import type { DuelMoment } from "./duel";
+import type { Side } from "./match";
+import { GOAL_Y_MAX, GOAL_Y_MIN, PITCH_H, PITCH_W, attackGoalX, type Pt } from "./pitchLayout";
+
+/**
+ * Choreography for the live 2D view. A moment of the match report (goal, save, card, foul, corner,
+ * penalty) becomes a short list of steps: where the ball goes, which players step out of formation,
+ * and which caption to show. Pure and deterministic (no randomness, no clock): the view only plays
+ * these steps back, and none of it can change the match result.
+ *
+ * Coordinates: pitch 100 x 64, the user's team attacks to the right (x = 100).
+ */
+
+export type SceneLabelKind = "goal" | "penaltyGoal" | "save" | "card" | "foul" | "corner" | "penalty" | "miss";
+
+export interface SceneStep {
+  /** How long this step lasts (milliseconds at normal speed). */
+  ms: number;
+  ball: Pt;
+  /** Players that leave their normal place for this step (all of them, not a delta). */
+  moves: Record<string, Pt>;
+  label: SceneLabelKind | null;
+  /** A player showing a yellow card. */
+  card: string | null;
+  /** Players to highlight. */
+  focus: string[];
+  /** The moment joins the feed (and the score changes) at this step. */
+  reveal: boolean;
+}
+
+export interface SceneContext {
+  /** Normal position of every player of both teams, already in pitch coordinates. */
+  home: Record<string, Pt>;
+  teamOf: Record<string, Side>;
+  keeperOf: Record<Side, string | null>;
+  mySide: Side;
+}
+
+const other = (side: Side): Side => (side === "A" ? "B" : "A");
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const CENTER_Y = PITCH_H / 2;
+
+export const CENTER_SPOT: Pt = { x: PITCH_W / 2, y: CENTER_Y };
+
+function dirOf(side: Side, ctx: SceneContext): number {
+  return side === ctx.mySide ? 1 : -1;
+}
+
+function playersOf(side: Side, ctx: SceneContext): string[] {
+  return Object.keys(ctx.home)
+    .filter((id) => ctx.teamOf[id] === side)
+    .sort();
+}
+
+function outfield(side: Side, ctx: SceneContext): string[] {
+  return playersOf(side, ctx).filter((id) => id !== ctx.keeperOf[side]);
+}
+
+/** Small helper that builds steps whose `moves` accumulate from one step to the next. */
+function stepper() {
+  const moves: Record<string, Pt> = {};
+  const steps: SceneStep[] = [];
+  return {
+    steps,
+    add(
+      ms: number,
+      ball: Pt,
+      options: {
+        move?: Record<string, Pt>;
+        label?: SceneLabelKind;
+        card?: string;
+        focus?: string[];
+        reveal?: boolean;
+      } = {},
+    ) {
+      Object.assign(moves, options.move ?? {});
+      steps.push({
+        ms,
+        ball,
+        moves: { ...moves },
+        label: options.label ?? null,
+        card: options.card ?? null,
+        focus: options.focus ?? [],
+        reveal: options.reveal ?? false,
+      });
+    },
+  };
+}
+
+type PenaltyResult = "goal" | "saved" | "missed";
+
+function penaltyScene(
+  side: Side,
+  takerId: string,
+  result: PenaltyResult,
+  minute: number,
+  ctx: SceneContext,
+): SceneStep[] {
+  const dir = dirOf(side, ctx);
+  const gx = attackGoalX(side, ctx.mySide);
+  const keeperId = ctx.keeperOf[other(side)];
+  const attackerKeeper = ctx.keeperOf[side];
+  const spot: Pt = { x: gx - dir * 11, y: CENTER_Y };
+  const vs = minute % 2 === 0 ? 1 : -1;
+
+  // everybody else waits outside the box (the arc)
+  const waiting = Object.keys(ctx.home)
+    .filter((id) => id !== takerId && id !== keeperId && id !== attackerKeeper)
+    .sort();
+  const retreat: Record<string, Pt> = {};
+  waiting.forEach((id, i) => {
+    const y = 8 + (i / Math.max(1, waiting.length - 1)) * (PITCH_H - 16);
+    // a shallow arc just outside the box: closest to the goal in the middle, further out at the sides
+    retreat[id] = { x: gx - dir * (19 + 8 * ((y - CENTER_Y) / 24) ** 2 + (i % 2) * 2.5), y };
+  });
+
+  const s = stepper();
+  s.add(900, spot, {
+    move: {
+      ...retreat,
+      [takerId]: { x: gx - dir * 17, y: CENTER_Y },
+      ...(keeperId ? { [keeperId]: { x: gx - dir * 0.8, y: CENTER_Y } } : {}),
+    },
+    label: "penalty",
+    focus: [takerId],
+  });
+  s.add(450, spot, { move: { [takerId]: { x: gx - dir * 12.4, y: CENTER_Y } }, focus: [takerId] });
+
+  const keeperMove = (y: number): Record<string, Pt> => (keeperId ? { [keeperId]: { x: gx - dir * 1.3, y } } : {});
+  if (result === "goal") {
+    s.add(450, { x: gx, y: CENTER_Y + vs * 3.2 }, { move: keeperMove(CENTER_Y - vs * 3), focus: [takerId] });
+    s.add(1300, { x: gx, y: CENTER_Y + vs * 3.2 }, { label: "penaltyGoal", focus: [takerId], reveal: true });
+  } else if (result === "saved") {
+    const y = CENTER_Y + vs * 3;
+    s.add(450, { x: gx - dir * 1.3, y }, { move: keeperMove(y), focus: keeperId ? [keeperId] : [] });
+    s.add(1300, { x: gx - dir * 1.3, y }, { label: "save", focus: keeperId ? [keeperId] : [], reveal: true });
+  } else {
+    const wide = vs > 0 ? GOAL_Y_MAX + 4.5 : GOAL_Y_MIN - 4.5;
+    s.add(450, { x: gx + dir * 2, y: wide }, { move: keeperMove(CENTER_Y - vs * 3), focus: [takerId] });
+    s.add(1300, { x: gx + dir * 2, y: wide }, { label: "miss", focus: [takerId], reveal: true });
+  }
+  return s.steps;
+}
+
+function goalScene(m: Extract<DuelMoment, { kind: "goal" }>, ctx: SceneContext): SceneStep[] {
+  if (m.penalty) return penaltyScene(m.side, m.scorerId, "goal", m.minute, ctx);
+  const dir = dirOf(m.side, ctx);
+  const gx = attackGoalX(m.side, ctx.mySide);
+  const keeperId = ctx.keeperOf[other(m.side)];
+  const scorerHome = ctx.home[m.scorerId] ?? { x: gx - dir * 30, y: CENTER_Y };
+  const assistHome = m.assistId ? ctx.home[m.assistId] : undefined;
+  const start = assistHome ?? { x: gx - dir * 42, y: CENTER_Y };
+  const shotSpot: Pt = { x: gx - dir * 13, y: clamp(scorerHome.y, 20, 44) };
+  const vs = m.minute % 2 === 0 ? 1 : -1;
+  const target: Pt = { x: gx, y: CENTER_Y + vs * 3.4 };
+
+  const s = stepper();
+  s.add(450, start, { focus: m.assistId ? [m.assistId] : [] });
+  s.add(600, shotSpot, { move: { [m.scorerId]: shotSpot }, focus: [m.scorerId] });
+  s.add(450, target, {
+    move: keeperId ? { [keeperId]: { x: gx - dir * 1.5, y: CENTER_Y - vs * 3.4 } } : {},
+    focus: [m.scorerId],
+  });
+  s.add(1300, target, { label: "goal", focus: [m.scorerId], reveal: true });
+  return s.steps;
+}
+
+function saveScene(m: Extract<DuelMoment, { kind: "save" }>, ctx: SceneContext): SceneStep[] {
+  const dir = dirOf(m.side, ctx);
+  const gx = attackGoalX(m.side, ctx.mySide);
+  const shooterHome = ctx.home[m.shooterId] ?? { x: gx - dir * 30, y: CENTER_Y };
+  const shotSpot: Pt = { x: gx - dir * 15, y: clamp(shooterHome.y, 18, 46) };
+  const vs = m.minute % 2 === 0 ? 1 : -1;
+  const stop: Pt = { x: gx - dir * 1.6, y: CENTER_Y + vs * 3 };
+
+  const s = stepper();
+  s.add(500, shotSpot, { move: { [m.shooterId]: shotSpot }, focus: [m.shooterId] });
+  s.add(450, stop, { move: { [m.keeperId]: stop }, focus: [m.keeperId] });
+  s.add(1100, stop, { label: "save", focus: [m.keeperId], reveal: true });
+  return s.steps;
+}
+
+/** The opponent standing closest to a player's usual spot: the one who gets fouled. */
+function nearestOpponent(playerId: string, ctx: SceneContext): string | null {
+  const side = ctx.teamOf[playerId];
+  const from = ctx.home[playerId];
+  if (!side || !from) return null;
+  let best: string | null = null;
+  let bestD = Infinity;
+  for (const id of outfield(other(side), ctx)) {
+    const p = ctx.home[id];
+    const d = (p.x - from.x) ** 2 + (p.y - from.y) ** 2;
+    if (d < bestD) {
+      bestD = d;
+      best = id;
+    }
+  }
+  return best;
+}
+
+function foulScene(
+  m: Extract<DuelMoment, { kind: "foul" | "yellow" }>,
+  victimId: string | null,
+  ctx: SceneContext,
+): SceneStep[] {
+  const offender = ctx.home[m.playerId] ?? CENTER_SPOT;
+  const victim = victimId ? ctx.home[victimId] : undefined;
+  const spot: Pt = victim ? { x: (offender.x + victim.x) / 2, y: (offender.y + victim.y) / 2 } : offender;
+  const dir = dirOf(m.side, ctx);
+  const move: Record<string, Pt> = { [m.playerId]: { x: spot.x - dir * 1.4, y: spot.y + 0.8 } };
+  if (victimId) move[victimId] = { x: spot.x + dir * 1.4, y: spot.y - 0.8 };
+
+  const s = stepper();
+  s.add(500, spot, { move, label: "foul", focus: victimId ? [m.playerId, victimId] : [m.playerId] });
+  if (m.kind === "yellow") s.add(1200, spot, { label: "card", card: m.playerId, focus: [m.playerId], reveal: true });
+  else s.add(700, spot, { label: "foul", focus: [m.playerId], reveal: true });
+  return s.steps;
+}
+
+function cornerScene(m: Extract<DuelMoment, { kind: "corner" }>, ctx: SceneContext): SceneStep[] {
+  const dir = dirOf(m.side, ctx);
+  const gx = attackGoalX(m.side, ctx.mySide);
+  const defending = other(m.side);
+  const flagY = m.minute % 2 === 0 ? 1.5 : PITCH_H - 1.5;
+  const flag: Pt = { x: gx - dir * 0.8, y: flagY };
+
+  const attackers = outfield(m.side, ctx)
+    .filter((id) => id !== m.takerId)
+    .sort((a, b) => dir * (ctx.home[b].x - ctx.home[a].x) || a.localeCompare(b))
+    .slice(0, 5);
+  const attackSpots: Pt[] = [
+    { x: gx - dir * 7, y: 26 },
+    { x: gx - dir * 9, y: 32 },
+    { x: gx - dir * 7, y: 38 },
+    { x: gx - dir * 12, y: 29 },
+    { x: gx - dir * 12, y: 35 },
+  ];
+  const defenders = outfield(defending, ctx)
+    .sort((a, b) => Math.abs(ctx.home[a].x - gx) - Math.abs(ctx.home[b].x - gx) || a.localeCompare(b))
+    .slice(0, 4);
+  const defendSpots: Pt[] = [
+    { x: gx - dir * 5, y: 27 },
+    { x: gx - dir * 5, y: 37 },
+    { x: gx - dir * 8, y: 30 },
+    { x: gx - dir * 8, y: 34 },
+  ];
+  const move: Record<string, Pt> = { [m.takerId]: flag };
+  attackers.forEach((id, i) => (move[id] = attackSpots[i]));
+  defenders.forEach((id, i) => (move[id] = defendSpots[i]));
+
+  const s = stepper();
+  s.add(700, flag, { move, label: "corner", focus: [m.takerId] });
+  s.add(650, { x: gx - dir * 8, y: CENTER_Y }, { focus: [m.takerId] });
+  s.add(550, { x: gx - dir * 26, y: m.minute % 2 === 0 ? 22 : 42 }, { label: "corner", reveal: true });
+  return s.steps;
+}
+
+function penaltyMissScene(m: Extract<DuelMoment, { kind: "penalty" }>, ctx: SceneContext): SceneStep[] {
+  return penaltyScene(m.side, m.takerId, m.result === "saved" ? "saved" : "missed", m.minute, ctx);
+}
+
+/** The steps that play one moment of the match. The last step always has `reveal: true`. */
+export function buildScene(m: DuelMoment, ctx: SceneContext): SceneStep[] {
+  switch (m.kind) {
+    case "goal":
+      return goalScene(m, ctx);
+    case "save":
+      return saveScene(m, ctx);
+    case "yellow":
+      return foulScene(m, nearestOpponent(m.playerId, ctx), ctx);
+    case "foul":
+      return foulScene(m, m.victimId, ctx);
+    case "corner":
+      return cornerScene(m, ctx);
+    case "penalty":
+      return penaltyMissScene(m, ctx);
+  }
+}
+
+export function sceneDuration(steps: SceneStep[]): number {
+  return steps.reduce((sum, step) => sum + step.ms, 0);
+}
+
+/**
+ * Where a player is drawn between scenes: near the usual spot, leaning towards the ball, and the
+ * team with the ball pushes up while the other drops back. Goalkeepers stay near their line.
+ */
+export function displayPosition(
+  playerId: string,
+  ball: Pt,
+  possession: Side,
+  ctx: SceneContext,
+): Pt {
+  const home = ctx.home[playerId];
+  const side = ctx.teamOf[playerId];
+  if (!home || !side) return { x: PITCH_W / 2, y: CENTER_Y };
+  const dir = dirOf(side, ctx);
+  if (ctx.keeperOf[side] === playerId) {
+    return { x: home.x, y: clamp(home.y + (ball.y - CENTER_Y) * 0.12, 24, 40) };
+  }
+  const push = side === possession ? 5 : -4;
+  return {
+    x: clamp(home.x + (ball.x - home.x) * 0.16 + dir * push, 3, PITCH_W - 3),
+    y: clamp(home.y + (ball.y - home.y) * 0.12, 3, PITCH_H - 3),
+  };
+}
+
+/** The ball's next resting place during open play: it drifts towards the goal of the side that has it. */
+export function nextBallPosition(ball: Pt, possession: Side, ctx: SceneContext, rand: () => number): Pt {
+  const dir = dirOf(possession, ctx);
+  return {
+    x: clamp(ball.x + dir * (rand() * 16 - 5), 10, PITCH_W - 10),
+    y: clamp(ball.y + (rand() - 0.5) * 30, 6, PITCH_H - 6),
+  };
+}

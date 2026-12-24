@@ -34,8 +34,8 @@
   --color-success: #3ecf8e;
   --color-danger: #e2564f;
 
-  --font-heading: "Oswald", "Arial Narrow", sans-serif;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Oswald Variable", "Arial Narrow", sans-serif;
+  --font-body: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --radius-sm: 6px;
   --radius-md: 12px;

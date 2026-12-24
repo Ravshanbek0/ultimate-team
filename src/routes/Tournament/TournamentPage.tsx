@@ -60,6 +60,7 @@ export function TournamentPage() {
           report={match.report}
           names={names}
           getPlayer={getPlayer}
+          xi={{ A: match.xiUser, B: match.xiOpp }}
           extraTime={match.extra ? match.extra.moments : null}
           onDone={s.liveFinished}
         />

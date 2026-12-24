@@ -1,0 +1,111 @@
+import type { Side } from "../../../engine/match";
+import { PITCH_H, PITCH_W, type Pt } from "../../../engine/pitchLayout";
+import { displayPosition, type SceneContext, type SceneLabelKind } from "../../../engine/liveScenes";
+import { KIT } from "./liveKit";
+import styles from "./LivePitch.module.css";
+
+/** What the pitch shows right now. */
+export interface LiveView {
+  ball: Pt;
+  /** The team that has the ball in open play. */
+  possession: Side;
+  /** Players out of formation during a scene (all of them, not a delta). */
+  moves: Record<string, Pt>;
+  label: SceneLabelKind | null;
+  card: string | null;
+  focus: string[];
+  /** Milliseconds the pieces take to glide to their new places. */
+  moveMs: number;
+}
+
+interface Props {
+  view: LiveView;
+  ctx: SceneContext;
+  /** Captions by kind, already translated. */
+  labels: Record<SceneLabelKind, string>;
+  nameOf: (id: string) => string;
+  /** Which team the label belongs to (decides its colour). */
+  labelSide: Side | null;
+  mine: string;
+  theirs: string;
+}
+
+const TEXT_BY_LABEL: Partial<Record<SceneLabelKind, string>> = { goal: "goal", penaltyGoal: "goal", save: "save", card: "card" };
+
+/** Top-down pitch: round players in team colours, the ball, goal frames, and a caption for the current event. */
+export function LivePitch({ view, ctx, labels, nameOf, labelSide, mine, theirs }: Props) {
+  const ids = Object.keys(ctx.home).sort();
+  const focusName = view.focus.length > 0 ? nameOf(view.focus[0]) : "";
+  const tone = view.label ? (TEXT_BY_LABEL[view.label] ?? "info") : "";
+  const labelMine = labelSide === ctx.mySide;
+
+  return (
+    <div className={styles.wrap}>
+      <svg
+        className={styles.pitch}
+        viewBox={`-2 -2 ${PITCH_W + 4} ${PITCH_H + 4}`}
+        role="img"
+        aria-label={`${mine} – ${theirs}`}
+        style={{ ["--move-ms" as string]: `${view.moveMs}ms` }}
+      >
+        <PitchMarkings />
+        {ids.map((id) => {
+          const side = ctx.teamOf[id];
+          const isMine = side === ctx.mySide;
+          const isKeeper = ctx.keeperOf[side] === id;
+          const kit = isMine ? KIT.mine : KIT.theirs;
+          const p = view.moves[id] ?? displayPosition(id, view.ball, view.possession, ctx);
+          const focused = view.focus.includes(id);
+          return (
+            <g key={id} className={styles.piece} style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
+              {focused && <circle r={3.1} className={styles.focusRing} />}
+              <circle r={2.1} fill={isKeeper ? kit.keeper : kit.shirt} className={styles.player} />
+              {view.card === id && <rect x={-0.9} y={-5.6} width={1.8} height={2.5} rx={0.3} className={styles.card} />}
+            </g>
+          );
+        })}
+        <g className={`${styles.piece} ${styles.ball}`} style={{ transform: `translate(${view.ball.x}px, ${view.ball.y}px)` }}>
+          <circle r={1.15} className={styles.ballDot} />
+        </g>
+      </svg>
+      {view.label && (
+        <div
+          key={`${view.label}-${view.focus.join(",")}`}
+          className={`${styles.caption} ${styles[`tone_${tone}`] ?? ""} ${labelMine ? styles.captionMine : styles.captionTheirs}`}
+          aria-live="polite"
+        >
+          <strong>{labels[view.label]}</strong>
+          {focusName && <span>{focusName}</span>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PitchMarkings() {
+  const lineProps = { fill: "none", className: styles.line } as const;
+  return (
+    <g>
+      <rect x={0} y={0} width={PITCH_W} height={PITCH_H} className={styles.grass} />
+      {[0, 2, 4, 6, 8].map((i) => (
+        <rect key={i} x={i * 12.5} y={0} width={12.5} height={PITCH_H} className={styles.stripe} />
+      ))}
+      <rect x={0} y={0} width={PITCH_W} height={PITCH_H} {...lineProps} />
+      <line x1={PITCH_W / 2} y1={0} x2={PITCH_W / 2} y2={PITCH_H} {...lineProps} />
+      <circle cx={PITCH_W / 2} cy={PITCH_H / 2} r={7} {...lineProps} />
+      <circle cx={PITCH_W / 2} cy={PITCH_H / 2} r={0.6} className={styles.spot} />
+      {[0, 1].map((end) => {
+        const dir = end === 0 ? 1 : -1;
+        const gx = end === 0 ? 0 : PITCH_W;
+        return (
+          <g key={end}>
+            <rect x={end === 0 ? 0 : PITCH_W - 16} y={14} width={16} height={36} {...lineProps} />
+            <rect x={end === 0 ? 0 : PITCH_W - 5.5} y={24} width={5.5} height={16} {...lineProps} />
+            <circle cx={gx + dir * 11} cy={PITCH_H / 2} r={0.6} className={styles.spot} />
+            <rect x={end === 0 ? -2 : PITCH_W} y={28} width={2} height={8} className={styles.goal} />
+          </g>
+        );
+      })}
+    </g>
+  );
+}

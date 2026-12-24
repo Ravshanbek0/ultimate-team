@@ -23,9 +23,33 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 const other = (side: Side): Side => (side === "A" ? "B" : "A");
 
 export type DuelMoment =
-  | { kind: "goal"; minute: number; side: Side; scorerId: string; assistId: string | null; scoreA: number; scoreB: number }
+  | {
+      kind: "goal";
+      minute: number;
+      side: Side;
+      scorerId: string;
+      assistId: string | null;
+      scoreA: number;
+      scoreB: number;
+      /** Scored from a penalty kick (no assist). */
+      penalty?: boolean;
+    }
   | { kind: "save"; minute: number; side: Side; shooterId: string; keeperId: string }
-  | { kind: "yellow"; minute: number; side: Side; playerId: string };
+  | { kind: "yellow"; minute: number; side: Side; playerId: string }
+  /** `side` is the team that committed the foul; `victimId` is the opponent who was fouled. */
+  | { kind: "foul"; minute: number; side: Side; playerId: string; victimId: string }
+  /** `side` is the team taking the corner. */
+  | { kind: "corner"; minute: number; side: Side; takerId: string }
+  /** A penalty that was not scored (a scored one is a goal with `penalty: true`). `side` is the taker's team. */
+  | { kind: "penalty"; minute: number; side: Side; takerId: string; keeperId: string; result: "saved" | "missed" };
+
+/** Counts shown in the stats table; the timeline only shows a few of the corners and fouls. */
+export interface DuelExtras {
+  cornersA: number;
+  cornersB: number;
+  foulsA: number;
+  foulsB: number;
+}
 
 export interface DuelPlayerRow {
   playerId: string;
@@ -89,6 +113,7 @@ export interface DuelReport {
   winner: Side | null;
   moments: DuelMoment[];
   stats: MatchStats;
+  extras: DuelExtras;
   players: DuelPlayerRow[];
   motmId: string | null;
   profiles: Record<Side, DuelSideProfile>;
@@ -109,6 +134,85 @@ function pickYellowCardPlayer(rng: RNG, xi: XIEntry[]): string | null {
   if (field.length === 0) return null;
   const weights = field.map(({ slot }) => DEFENSE_WEIGHTS[slot.position] + 0.2);
   return field[weightedPick(rng, weights)].player.id;
+}
+
+/** A player's best claim to take set pieces: wide and attacking midfielders first. */
+function pickSetPieceTaker(rng: RNG, xi: XIEntry[]): string | null {
+  const field = xi.filter(({ slot }) => slot.position !== "GK");
+  if (field.length === 0) return null;
+  const weights = field.map(({ slot, player }) => (["CM", "CAM", "RW", "LW"].includes(slot.position) ? 3 : 1) + player.attack / 100);
+  return field[weightedPick(rng, weights)].player.id;
+}
+
+/** The best finisher takes the penalty. */
+function pickPenaltyTaker(xi: XIEntry[]): string | null {
+  const field = xi.filter(({ slot }) => slot.position !== "GK");
+  const best = [...field].sort((a, b) => b.player.attack - a.player.attack || a.player.id.localeCompare(b.player.id))[0];
+  return best?.player.id ?? null;
+}
+
+/**
+ * Corners, fouls and penalties for the live 2D view. All of it is descriptive and uses its own rng
+ * (so the goals, saves and cards above are exactly what they were before): some goals are turned into
+ * penalties (taker = best finisher, no assist), a missed or saved penalty may be added, and a few
+ * standalone fouls and corners are placed on the timeline. Counts for the stats table are returned.
+ */
+function addLiveEvents(
+  rng: RNG,
+  moments: DuelMoment[],
+  xi: Record<Side, XIEntry[]>,
+  stats: MatchStats,
+): DuelExtras {
+  const m = DUEL_MODEL;
+  const minute = () => 1 + Math.floor(rng() * 90);
+  const counts = { cornersA: 0, cornersB: 0, foulsA: 0, foulsB: 0 };
+  for (const side of SIDES) {
+    const opponent = other(side);
+    const shots = side === "A" ? stats.shotsA : stats.shotsB;
+    const corners = Math.max(0, Math.round(shots * m.CORNERS_PER_SHOT + rng() * 2));
+    const fouls = m.FOULS_BASE + Math.floor(rng() * m.FOULS_NOISE);
+    if (side === "A") {
+      counts.cornersA = corners;
+      counts.foulsA = fouls;
+    } else {
+      counts.cornersB = corners;
+      counts.foulsB = fouls;
+    }
+    for (let i = 0; i < Math.min(corners, m.MAX_CORNER_MOMENTS); i++) {
+      const takerId = pickSetPieceTaker(rng, xi[side]);
+      if (takerId) moments.push({ kind: "corner", minute: minute(), side, takerId });
+    }
+    for (let i = 0; i < Math.min(fouls, m.MAX_FOUL_MOMENTS); i++) {
+      const playerId = pickYellowCardPlayer(rng, xi[side]);
+      const victimId = pickSetPieceTaker(rng, xi[opponent]);
+      if (playerId && victimId) moments.push({ kind: "foul", minute: minute(), side, playerId, victimId });
+    }
+  }
+
+  for (const side of SIDES) {
+    const takerId = pickPenaltyTaker(xi[side]);
+    if (!takerId) continue;
+    for (const moment of moments) {
+      if (moment.kind === "goal" && moment.side === side && rng() < m.PENALTY_GOAL_CHANCE) {
+        moment.penalty = true;
+        moment.scorerId = takerId;
+        moment.assistId = null;
+        break; // at most one penalty goal per side
+      }
+    }
+    const keeper = goalkeeperOf(xi[other(side)]);
+    if (keeper && rng() < m.PENALTY_FAIL_CHANCE) {
+      moments.push({
+        kind: "penalty",
+        minute: minute(),
+        side,
+        takerId,
+        keeperId: keeper.id,
+        result: rng() < m.PENALTY_SAVED_SHARE ? "saved" : "missed",
+      });
+    }
+  }
+  return counts;
 }
 
 function buildProfile(xi: XIEntry[], opponent: XIEntry[]): DuelSideProfile {
@@ -382,7 +486,8 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
       if (playerId) moments.push({ kind: "yellow", minute: 1 + Math.floor(detail() * 90), side, playerId });
     }
   }
-  const kindOrder = { yellow: 0, save: 1, goal: 2 } as const;
+  const extras = addLiveEvents(createRng(`${seed}#duel#live`), moments, xi, stats);
+  const kindOrder = { foul: 0, yellow: 1, corner: 2, save: 3, penalty: 4, goal: 5 } as const;
   moments.sort((a, b) => a.minute - b.minute || kindOrder[a.kind] - kindOrder[b.kind]);
   let runA = 0;
   let runB = 0;
@@ -461,6 +566,7 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
     winner,
     moments,
     stats,
+    extras,
     players,
     motmId: best?.playerId ?? null,
     profiles,

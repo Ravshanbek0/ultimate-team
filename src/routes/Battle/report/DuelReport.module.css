@@ -47,10 +47,12 @@
 }
 
 .cardTitle {
-  margin: 0 0 var(--space-2);
-  font-family: var(--font-heading);
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-body);
   font-size: 1rem;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .empty {
@@ -61,12 +63,29 @@
 
 .reasons {
   margin: 0;
-  padding-left: var(--space-4);
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
   font-size: 0.9rem;
-  line-height: 1.35;
+  line-height: 1.5;
+}
+
+.reasons > li {
+  position: relative;
+  padding-left: var(--space-4);
+}
+
+.reasons > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
 }
 
 .timeline {

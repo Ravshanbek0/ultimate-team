@@ -1,9 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
 import { useT } from "../../../i18n";
 import type { DuelReport } from "../../../engine/duel";
+import type { Side } from "../../../engine/match";
+import type { XIEntry } from "../../../engine/strength";
 import type { Player } from "../../../engine/types";
-import { LIVE_MATCH_MS_PER_MINUTE } from "../../../engine/config";
+import { layoutMatch } from "../../../engine/pitchLayout";
+import type { SceneContext, SceneLabelKind } from "../../../engine/liveScenes";
+import { LivePitch } from "./LivePitch";
+import { KIT } from "./liveKit";
+import { momentIcon, momentLines } from "./momentText";
 import { mineTheirs, type ReportNames } from "./reportText";
+import { useLiveBroadcast } from "./useLiveBroadcast";
 import styles from "./LiveMatch.module.css";
 
 interface Props {
@@ -11,89 +18,118 @@ interface Props {
   names: ReportNames;
   getPlayer: (id: string) => Player | undefined;
   onDone: () => void;
+  /** Both starting XIs, used to place the players on the pitch. */
+  xi: Record<Side, XIEntry[]>;
   /** Extra-time goals (minutes 91-120); when given, the broadcast runs to 120' instead of 90'. */
   extraTime?: DuelReport["moments"] | null;
 }
 
-const HOLD_AFTER_FULL_TIME_MS = 1200;
+const FEED_LENGTH = 4;
 
-/** Plays the match as a live broadcast: a clock runs from 0' to 90' and events appear as they happen. */
-export function LiveMatch({ report, names, getPlayer, onDone, extraTime }: Props) {
+function buildContext(xi: Record<Side, XIEntry[]>, mySide: Side): SceneContext {
+  const teamOf: Record<string, Side> = {};
+  for (const side of ["A", "B"] as Side[]) for (const e of xi[side]) teamOf[e.player.id] = side;
+  const keeper = (list: XIEntry[]) => list.find((e) => e.slot.position === "GK")?.player.id ?? null;
+  return { home: layoutMatch(xi, mySide), teamOf, keeperOf: { A: keeper(xi.A), B: keeper(xi.B) }, mySide };
+}
+
+/** Plays the match as a live 2D broadcast: the clock runs, the pitch shows the action, the feed lists what happened. */
+export function LiveMatch({ report, names, getPlayer, onDone, xi, extraTime }: Props) {
   const t = useT();
-  const [minute, setMinute] = useState(0);
+  const ctx = useMemo(() => buildContext(xi, names.mySide), [xi, names.mySide]);
+  const moments = useMemo(() => [...report.moments, ...(extraTime ?? [])], [report, extraTime]);
   const endMinute = extraTime ? 120 : 90;
-  const doneRef = useRef(onDone);
-  useEffect(() => {
-    doneRef.current = onDone;
-  }, [onDone]);
+  const minePossession = names.mySide === "A" ? report.stats.possessionA : report.stats.possessionB;
+  const live = useLiveBroadcast(moments, ctx, endMinute, minePossession, onDone);
 
-  useEffect(() => {
-    if (minute >= endMinute) {
-      const timer = setTimeout(() => doneRef.current(), HOLD_AFTER_FULL_TIME_MS);
-      return () => clearTimeout(timer);
-    }
-    const timer = setTimeout(() => setMinute((m) => m + 1), LIVE_MATCH_MS_PER_MINUTE);
-    return () => clearTimeout(timer);
-  }, [minute, endMinute]);
-
-  const shown = useMemo(
-    () => [...report.moments, ...(extraTime ?? [])].filter((m) => m.minute <= minute),
-    [report, extraTime, minute],
-  );
+  const shown = moments.slice(0, live.revealed);
   const lastGoal = [...shown].reverse().find((m) => m.kind === "goal");
   const [scoreMine, scoreTheirs] =
     lastGoal && lastGoal.kind === "goal" ? mineTheirs(names, lastGoal.scoreA, lastGoal.scoreB) : [0, 0];
   const nameOf = (id: string) => getPlayer(id)?.name ?? id;
 
-  const describe = (m: DuelReport["moments"][number]): { main: string; sub: string } => {
-    if (m.kind === "goal") {
-      return {
-        main: nameOf(m.scorerId),
-        sub: m.assistId ? t("battle.report.assist", { name: nameOf(m.assistId) }) : t("battle.report.noAssist"),
-      };
-    }
-    if (m.kind === "save") return { main: "", sub: t("battle.report.save", { keeper: nameOf(m.keeperId), shooter: nameOf(m.shooterId) }) };
-    return { main: "", sub: t("battle.report.yellow", { name: nameOf(m.playerId) }) };
+  const labels: Record<SceneLabelKind, string> = {
+    goal: t("battle.live.goal"),
+    penaltyGoal: t("battle.live.penaltyGoal"),
+    save: t("battle.live.save"),
+    card: t("battle.live.card"),
+    foul: t("battle.live.foul"),
+    corner: t("battle.live.corner"),
+    penalty: t("battle.live.penalty"),
+    miss: t("battle.live.miss"),
   };
 
   return (
-    <section className={styles.live} aria-live="polite" aria-label={t("battle.live.title")}>
+    <section className={styles.live} aria-label={t("battle.live.title")}>
       <div className={styles.board}>
-        <span className={styles.team}>{names.mine}</span>
-        <span className={styles.score}>
+        <span className={styles.team}>
+          <i className={styles.dot} style={{ background: KIT.mine.shirt }} />
+          {names.mine}
+        </span>
+        <span className={styles.score} aria-live="polite">
           <span key={`${scoreMine}-${scoreTheirs}`} className={styles.scoreNum}>
             {scoreMine} - {scoreTheirs}
           </span>
         </span>
-        <span className={styles.team}>{names.opponent}</span>
+        <span className={`${styles.team} ${styles.teamRight}`}>
+          {names.opponent}
+          <i className={styles.dot} style={{ background: KIT.theirs.shirt }} />
+        </span>
       </div>
+
+      <LivePitch
+        view={live.view}
+        ctx={ctx}
+        labels={labels}
+        nameOf={nameOf}
+        labelSide={live.labelSide}
+        mine={names.mine}
+        theirs={names.opponent}
+      />
+
       <div className={styles.clock}>
-        <span className={styles.clockText}>{minute >= endMinute ? t("battle.live.fullTime") : `${minute}'`}</span>
+        <span className={styles.clockText}>{live.finished ? t("battle.live.fullTime") : `${live.minute}'`}</span>
         <div className={styles.track} aria-hidden="true">
-          <span className={styles.fill} style={{ width: `${(Math.min(minute, endMinute) / endMinute) * 100}%` }} />
+          <span className={styles.fill} style={{ width: `${(Math.min(live.minute, endMinute) / endMinute) * 100}%` }} />
         </div>
       </div>
+
       <ol className={styles.feed}>
-        {[...shown].reverse().map((m, i) => {
-          const mine = m.side === names.mySide;
-          return (
-            <li
-              key={`${m.kind}-${m.minute}-${shown.length - i}`}
-              className={`${styles.item} ${mine ? styles.mine : styles.theirs} ${m.kind === "goal" ? styles.goal : ""}`}
-            >
-              <span className={styles.itemMinute}>{m.minute}'</span>
-              <span aria-hidden="true">{m.kind === "goal" ? "⚽" : m.kind === "save" ? "🧤" : "🟨"}</span>
-              <span className={styles.itemText}>
-                {describe(m).main && <strong>{describe(m).main} </strong>}
-                {describe(m).sub}
-              </span>
-            </li>
-          );
-        })}
+        {shown
+          .slice(-FEED_LENGTH)
+          .reverse()
+          .map((m, i) => {
+            const mine = m.side === names.mySide;
+            const { main, sub } = momentLines(m, nameOf, t);
+            return (
+              <li
+                key={`${m.kind}-${m.minute}-${shown.length - i}`}
+                className={`${styles.item} ${mine ? styles.mine : styles.theirs} ${m.kind === "goal" ? styles.goal : ""}`}
+              >
+                <span className={styles.itemMinute}>{m.minute}'</span>
+                <span aria-hidden="true">{momentIcon(m)}</span>
+                <span className={styles.itemText}>
+                  {main && <strong>{main} </strong>}
+                  {sub}
+                </span>
+              </li>
+            );
+          })}
       </ol>
-      <button type="button" className={styles.skip} onClick={onDone}>
-        {t("battle.live.skip")}
-      </button>
+
+      <div className={styles.controls}>
+        <button
+          type="button"
+          className={styles.speed}
+          aria-pressed={live.speed === 2}
+          onClick={() => live.setSpeed(live.speed === 1 ? 2 : 1)}
+        >
+          {live.speed === 1 ? "1×" : "2×"}
+        </button>
+        <button type="button" className={styles.skip} onClick={onDone}>
+          {t("battle.live.skip")}
+        </button>
+      </div>
     </section>
   );
 }

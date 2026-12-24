@@ -137,6 +137,8 @@ interface BattleMatchResult {
   hash: string;
   /** Who scored, assists, stats, ratings and why: identical on both clients (see engine/duel.ts). */
   report: DuelReport;
+  /** Both starting XIs (used by the live 2D view to place the players). */
+  xi: Record<AuctionSide, XIEntry[]>;
 }
 
 /** My own hidden pick for a kick, kept only in memory until it is revealed (never written in the clear). */
@@ -361,7 +363,7 @@ export const useBattleStore = create<BattleState>((set, get) => ({
     const opponentGoals = mySide === "A" ? report.goalsB : report.goalsA;
 
     const hash = matchResultHash(room.seed, report.goalsA, report.goalsB);
-    set({ myResult: { myGoals, opponentGoals, hash, report } });
+    set({ myResult: { myGoals, opponentGoals, hash, report, xi: { A: xiA, B: xiB } } });
     void writeResultHash(get().roomId!, uid, hash);
   },
 

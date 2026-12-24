@@ -43,6 +43,8 @@ export function StatsTab({ report, names }: { report: DuelReport; names: ReportN
   const [onMine, onTheirs] = pair(stats.onTargetA, stats.onTargetB);
   const [xgMine, xgTheirs] = pair(stats.xgA, stats.xgB);
   const [yMine, yTheirs] = pair(stats.yellowA, stats.yellowB);
+  const [cornersMine, cornersTheirs] = pair(report.extras.cornersA, report.extras.cornersB);
+  const [foulsMine, foulsTheirs] = pair(report.extras.foulsA, report.extras.foulsB);
   const mine = profiles[names.mySide];
   const theirs = profiles[names.mySide === "A" ? "B" : "A"];
 
@@ -54,6 +56,8 @@ export function StatsTab({ report, names }: { report: DuelReport; names: ReportN
         <StatRow label={t("battle.report.stat.shots")} mine={shotsMine} theirs={shotsTheirs} />
         <StatRow label={t("battle.report.stat.onTarget")} mine={onMine} theirs={onTheirs} />
         <StatRow label={t("battle.report.stat.xg")} mine={xgMine} theirs={xgTheirs} decimals={2} />
+        <StatRow label={t("battle.report.stat.corners")} mine={cornersMine} theirs={cornersTheirs} />
+        <StatRow label={t("battle.report.stat.fouls")} mine={foulsMine} theirs={foulsTheirs} neutral />
         <StatRow label={t("battle.report.stat.yellow")} mine={yMine} theirs={yTheirs} neutral />
       </section>
 

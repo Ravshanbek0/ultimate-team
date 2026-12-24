@@ -9,9 +9,12 @@
 }
 
 .cardTitle {
-  font-size: 0.85rem;
-  color: var(--color-text-dim);
-  letter-spacing: 0.06em;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .stack {

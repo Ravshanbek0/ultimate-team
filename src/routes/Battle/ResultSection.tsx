@@ -57,7 +57,7 @@ export function ResultSection({ finalState, mySide, myName, opponentName, getPla
       <h2 className={styles.resultTitle}>{t("battle.auctionComplete")}</h2>
 
       {showLive && myResult && (
-        <LiveMatch report={myResult.report} names={names} getPlayer={getPlayer} onDone={finishLive} />
+        <LiveMatch report={myResult.report} names={names} getPlayer={getPlayer} xi={myResult.xi} onDone={finishLive} />
       )}
 
       {myResult && liveDone && shootoutOpen && (

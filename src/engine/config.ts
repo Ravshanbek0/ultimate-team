@@ -187,6 +187,16 @@ export const PLAYER_RATING_MODEL = {
 
 /** 1v1 duel match report (engine/duel.ts): what is shown, and when a reason is worth mentioning. */
 export const DUEL_MODEL = {
+  /** Live 2D view: corners per shot, fouls per team (base + noise), and how many of each get their own scene. */
+  CORNERS_PER_SHOT: 0.45,
+  FOULS_BASE: 8,
+  FOULS_NOISE: 6,
+  MAX_CORNER_MOMENTS: 2,
+  MAX_FOUL_MOMENTS: 2,
+  /** Chance a given goal was a penalty (at most one per side), and of a missed/saved penalty per side. */
+  PENALTY_GOAL_CHANCE: 0.15,
+  PENALTY_FAIL_CHANCE: 0.1,
+  PENALTY_SAVED_SHARE: 0.6,
   /** Saved shots shown on the timeline per team (the stats table still counts all of them). */
   MAX_SAVE_MOMENTS: 3,
   /** Rating bonus for a goalkeeper per shot on target saved (capped at 5 saves). */
@@ -252,7 +262,7 @@ export const CHEMISTRY_MODEL = {
 } as const;
 
 /** How long the live match broadcast spends on one match minute (90 minutes then take about 18 seconds). */
-export const LIVE_MATCH_MS_PER_MINUTE = 200;
+export const LIVE_MATCH_MS_PER_MINUTE = 120;
 
 /**
  * Pre-match tactic in the playable tournament (engine/duel.ts, optional). It shifts the team's attack

@@ -3,6 +3,7 @@ import type { DuelMoment, DuelReport } from "../../../engine/duel";
 import type { Player } from "../../../engine/types";
 import type { ShootoutState } from "../../../engine/penalty";
 import { findingText, mineTheirs, sideName, type ReportNames } from "./reportText";
+import { momentIcon, momentLines } from "./momentText";
 import styles from "./DuelReport.module.css";
 
 interface Props {
@@ -17,23 +18,17 @@ export function SummaryTab({ report, names, getPlayer, shootout }: Props) {
   const nameOf = (id: string) => getPlayer(id)?.name ?? id;
 
   const momentText = (moment: DuelMoment) => {
-    if (moment.kind === "goal") {
-      return (
-        <>
-          <strong>{nameOf(moment.scorerId)}</strong>
-          <span className={styles.momentSub}>
-            {moment.assistId ? t("battle.report.assist", { name: nameOf(moment.assistId) }) : t("battle.report.noAssist")}
-          </span>
-        </>
-      );
-    }
-    if (moment.kind === "save") {
-      return <span>{t("battle.report.save", { keeper: nameOf(moment.keeperId), shooter: nameOf(moment.shooterId) })}</span>;
-    }
-    return <span>{t("battle.report.yellow", { name: nameOf(moment.playerId) })}</span>;
+    const { main, sub } = momentLines(moment, nameOf, t);
+    if (!main) return <span>{sub}</span>;
+    return (
+      <>
+        <strong>{main}</strong>
+        <span className={styles.momentSub}>{sub}</span>
+      </>
+    );
   };
 
-  const icon = (moment: DuelMoment) => (moment.kind === "goal" ? "⚽" : moment.kind === "save" ? "🧤" : "🟨");
+  const icon = momentIcon;
 
   const [winMine, winTheirs] = mineTheirs(names, report.forecast.winA, report.forecast.winB);
   const pct = (p: number) => Math.round(p * 100);
