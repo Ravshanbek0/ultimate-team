@@ -1,25 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import type { DuelMoment } from "../../../engine/duel";
 import type { Side } from "../../../engine/match";
-import { LIVE_MATCH_MS_PER_MINUTE, LIVE_SPEED_TIME_SCALE, type LiveSpeed } from "../../../engine/config";
-import {
-  ballAtCarrier,
-  buildScene,
-  CENTER_SPOT,
-  kickoffPlay,
-  nextOpenPlay,
-  playAfter,
-  type OpenPlay,
-  type SceneContext,
-  type SceneLabelKind,
-} from "../../../engine/liveScenes";
+import { LIVE_SPEED_TIME_SCALE, type LiveSpeed } from "../../../engine/config";
+import type { PlayCommentary, PlayCue, PlayFrame, PlayTimeline } from "../../../engine/playSim";
 import type { LiveView } from "./LivePitch";
 
 const HOLD_AFTER_FULL_TIME_MS = 1400;
-const HALF_TIME_MS = 1500;
-/** The player on the ball passes (or loses it) every few minutes of the match. */
-const PASS_EVERY_MINUTES = 3;
-const HALF_TIME_MINUTE = 45;
+/** A replay runs slower than the live play. */
+const REPLAY_SLOWDOWN = 1.35;
 
 export interface Broadcast {
   minute: number;
@@ -28,120 +15,111 @@ export interface Broadcast {
   view: LiveView;
   /** The team a caption belongs to. */
   labelSide: Side | null;
+  commentary: PlayCommentary | null;
+  /** A goal is being shown again. */
+  replaying: boolean;
+  /** Share of the ball the user's team has had so far (percent). */
+  possessionMine: number;
   finished: boolean;
   speed: LiveSpeed;
   setSpeed: (speed: LiveSpeed) => void;
 }
 
-const other = (side: Side): Side => (side === "A" ? "B" : "A");
-
-/** The view while a player has the ball: the ball is at his feet and he is marked. */
-function openPlayView(play: OpenPlay, ctx: SceneContext, moveMs: number): LiveView {
+function viewOf(f: PlayFrame, moveMs: number, extra: Partial<LiveView> = {}): LiveView {
   return {
-    ball: ballAtCarrier(play.carrier, ctx),
-    possession: play.possession,
-    carrier: play.carrier,
-    moves: {},
-    label: null,
-    card: null,
-    focus: [],
+    ball: f.ball,
+    possession: f.possession,
+    carrier: f.carrier,
+    moves: f.moves,
+    label: f.label,
+    card: f.card,
+    focus: f.focus,
     moveMs,
+    zoom: f.zoom,
+    celebrate: f.celebrate,
+    assist: f.assist,
+    ...extra,
   };
 }
 
-function breakView(label: SceneLabelKind, possession: Side): LiveView {
-  return { ball: CENTER_SPOT, possession, carrier: null, moves: {}, label, card: null, focus: [], moveMs: 700 };
-}
-
 /**
- * Runs a match as a broadcast: a clock ticks through the minutes; the player on the ball passes or
- * loses it every few minutes (so the ball always belongs to someone, and the possession figures of
- * the report are what you see); whenever a moment of the report is due, the clock waits while its scene
- * plays (see engine/liveScenes.ts) and play restarts from what happened (kick-off, goal kick, free kick).
- * Purely presentational: it replays the finished report and cannot change the result.
+ * Plays a precomputed play timeline (engine/playSim.ts) as a broadcast: every frame is one action
+ * (pass, dribble, tackle, shot, a scene of the report ...); the clock follows the frames; the sound cue
+ * and commentary of a frame are sent as it starts; after a goal the build-up and the finish are shown
+ * again as a replay. Purely presentational: it replays frames that were computed from the finished
+ * report and cannot change the result.
  */
 export function useLiveBroadcast(
-  moments: DuelMoment[],
-  ctx: SceneContext,
-  endMinute: number,
-  minePossession: number,
+  timeline: PlayTimeline,
+  mySide: Side,
   onDone: () => void,
+  onCue: (cue: PlayCue) => void,
 ): Broadcast {
+  const first = timeline.frames[0];
   const [state, setState] = useState(() => ({
     minute: 0,
     revealed: 0,
-    view: openPlayView(kickoffPlay(ctx.mySide, ctx), ctx, 500),
+    view: viewOf(first, 500),
     labelSide: null as Side | null,
+    commentary: null as PlayCommentary | null,
+    replaying: false,
+    possessionMine: 50,
     finished: false,
   }));
   const [speed, setSpeedState] = useState<LiveSpeed>(1);
   const speedRef = useRef<LiveSpeed>(1);
   const doneRef = useRef(onDone);
+  const cueRef = useRef(onCue);
   useEffect(() => {
     doneRef.current = onDone;
-  }, [onDone]);
+    cueRef.current = onCue;
+  }, [onDone, onCue]);
 
   useEffect(() => {
     let cancelled = false;
-    /** Multiplier for every duration at the current speed (read each time, so a change applies at once). */
     const scale = () => LIVE_SPEED_TIME_SCALE[speedRef.current];
     const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms * scale()));
-    const show = (view: LiveView, labelSide: Side | null = null) => setState((s) => ({ ...s, view, labelSide }));
-
-    let play: OpenPlay = kickoffPlay(ctx.mySide, ctx);
-
-    const playScene = async (index: number) => {
-      const moment = moments[index];
-      for (const step of buildScene(moment, ctx)) {
-        if (cancelled) return;
-        setState((s) => ({
-          ...s,
-          labelSide: moment.side,
-          revealed: step.reveal ? index + 1 : s.revealed,
-          view: {
-            ball: step.ball,
-            possession: moment.side,
-            carrier: null,
-            moves: step.moves,
-            label: step.label,
-            card: step.card,
-            focus: step.focus,
-            moveMs: step.ms * 0.9 * scale(),
-          },
-        }));
-        await sleep(step.ms);
-      }
-      if (cancelled) return;
-      play = playAfter(moment, ctx);
-      show(openPlayView(play, ctx, 700 * scale()));
-    };
+    let mineMs = 0;
+    let allMs = 0;
 
     const run = async () => {
-      let next = 0;
-      for (let minute = 1; minute <= endMinute; minute++) {
-        await sleep(LIVE_MATCH_MS_PER_MINUTE);
+      const { frames, replays } = timeline;
+      for (let i = 0; i < frames.length; i++) {
+        const f = frames[i];
         if (cancelled) return;
-        setState((s) => ({ ...s, minute }));
-        if (minute % PASS_EVERY_MINUTES === 0) {
-          const share = (play.possession === ctx.mySide ? minePossession : 100 - minePossession) / 100;
-          play = nextOpenPlay(play, ctx, share, Math.random);
-          show(openPlayView(play, ctx, 420 * scale()));
+        if (f.phase === "play") {
+          allMs += f.ms;
+          if (f.possession === mySide) mineMs += f.ms;
         }
-        while (next < moments.length && moments[next].minute <= minute) {
-          await playScene(next);
-          if (cancelled) return;
-          next += 1;
-        }
-        if (minute === HALF_TIME_MINUTE && endMinute > HALF_TIME_MINUTE) {
-          show(breakView("halfTime", play.possession));
-          await sleep(HALF_TIME_MS);
-          if (cancelled) return;
-          // the second half is kicked off by the team that did not start the match
-          play = kickoffPlay(other(ctx.mySide), ctx);
-          show(openPlayView(play, ctx, 700 * scale()));
+        if (f.cue) cueRef.current(f.cue);
+        setState((s) => ({
+          ...s,
+          minute: Math.min(Math.floor(f.minute), 120),
+          revealed: f.reveal ?? s.revealed,
+          view: viewOf(f, f.ms * 0.9 * scale()),
+          labelSide: f.side ?? s.labelSide,
+          commentary: f.commentary ?? (f.phase === "play" ? s.commentary : null),
+          possessionMine: allMs > 0 ? Math.round((100 * mineMs) / allMs) : 50,
+        }));
+        await sleep(f.ms);
+        if (cancelled) return;
+
+        for (const replay of replays.filter((r) => r.after === i)) {
+          setState((s) => ({ ...s, replaying: true, commentary: null }));
+          for (let j = replay.from; j <= replay.to; j++) {
+            if (cancelled) return;
+            const r = frames[j];
+            const ms = r.ms * REPLAY_SLOWDOWN;
+            setState((s) => ({
+              ...s,
+              view: viewOf(r, ms * 0.9 * scale(), { zoom: Math.max(r.zoom, 1.5), label: j === replay.to ? r.label : null, card: null }),
+            }));
+            await sleep(ms);
+          }
+          setState((s) => ({ ...s, replaying: false }));
         }
       }
-      setState((s) => ({ ...s, finished: true, view: breakView("fullTime", play.possession) }));
+      setState((s) => ({ ...s, finished: true }));
       await sleep(HOLD_AFTER_FULL_TIME_MS);
       if (!cancelled) doneRef.current();
     };
@@ -149,7 +127,7 @@ export function useLiveBroadcast(
     return () => {
       cancelled = true;
     };
-  }, [moments, ctx, endMinute, minePossession]);
+  }, [timeline, mySide]);
 
   const setSpeed = (next: LiveSpeed) => {
     speedRef.current = next;

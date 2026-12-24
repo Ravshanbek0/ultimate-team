@@ -1,14 +1,16 @@
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useT } from "../../../i18n";
 import type { DuelReport } from "../../../engine/duel";
 import type { Side } from "../../../engine/match";
 import type { XIEntry } from "../../../engine/strength";
 import type { Player } from "../../../engine/types";
 import { layoutMatch } from "../../../engine/pitchLayout";
-import { LIVE_SPEEDS } from "../../../engine/config";
 import { assignShirtNumbers } from "../../../engine/shirtNumbers";
 import type { SceneContext, SceneLabelKind } from "../../../engine/liveScenes";
+import { playSeed, simulatePlay } from "../../../engine/playSim";
+import { LiveControls } from "./LiveControls";
 import { LivePitch } from "./LivePitch";
+import { useLiveSound } from "./liveSound";
 import { KIT } from "./liveKit";
 import { momentIcon, momentLines } from "./momentText";
 import { mineTheirs, type ReportNames } from "./reportText";
@@ -45,8 +47,15 @@ export function LiveMatch({ report, names, getPlayer, onDone, xi, extraTime }: P
   );
   const moments = useMemo(() => [...report.moments, ...(extraTime ?? [])], [report, extraTime]);
   const endMinute = extraTime ? 120 : 90;
-  const minePossession = names.mySide === "A" ? report.stats.possessionA : report.stats.possessionB;
-  const live = useLiveBroadcast(moments, ctx, endMinute, minePossession, onDone);
+  // The whole play is computed up front from the report (the same on every device), then only replayed.
+  const timeline = useMemo(
+    () => simulatePlay({ seed: playSeed(xi, moments), xi, moments, stats: report.stats, viewSide: names.mySide, endMinute }),
+    [xi, moments, report.stats, names.mySide, endMinute],
+  );
+  const sound = useLiveSound();
+  const [camera, setCamera] = useState<"follow" | "full">("follow");
+  const toggleCamera = useCallback(() => setCamera((c) => (c === "follow" ? "full" : "follow")), []);
+  const live = useLiveBroadcast(timeline, names.mySide, onDone, sound.cue);
 
   const shown = moments.slice(0, live.revealed);
   const lastGoal = [...shown].reverse().find((m) => m.kind === "goal");
@@ -63,6 +72,8 @@ export function LiveMatch({ report, names, getPlayer, onDone, xi, extraTime }: P
     corner: t("battle.live.corner"),
     penalty: t("battle.live.penalty"),
     miss: t("battle.live.miss"),
+    wide: t("battle.live.wide"),
+    offside: t("battle.live.offside"),
     halfTime: t("battle.live.halfTime"),
     fullTime: t("battle.live.fullTime"),
   };
@@ -94,7 +105,23 @@ export function LiveMatch({ report, names, getPlayer, onDone, xi, extraTime }: P
         labelSide={live.labelSide}
         mine={names.mine}
         theirs={names.opponent}
+        camera={camera}
+        replaying={live.replaying}
+        replayLabel={t("battle.live.replay")}
+        assistText={(id) => t("battle.report.assist", { name: nameOf(id) })}
       />
+
+      <p className={styles.commentary} aria-live="polite" aria-label={t("battle.live.commentary")}>
+        {live.commentary && t(`battle.live.c.${live.commentary.code}`, { a: nameOf(live.commentary.a ?? ""), b: nameOf(live.commentary.b ?? "") })}
+      </p>
+
+      <div className={styles.possession}>
+        <span>{live.possessionMine}%</span>
+        <div className={styles.possessionBar} role="img" aria-label={t("battle.live.possession")}>
+          <span style={{ width: `${live.possessionMine}%` }} />
+        </div>
+        <span>{100 - live.possessionMine}%</span>
+      </div>
 
       <div className={styles.clock}>
         <span className={styles.clockText}>{live.finished ? t("battle.live.fullTime") : `${live.minute}'`}</span>
@@ -126,24 +153,15 @@ export function LiveMatch({ report, names, getPlayer, onDone, xi, extraTime }: P
           })}
       </ol>
 
-      <div className={styles.controls}>
-        <div className={styles.speeds} role="group" aria-label={t("battle.live.speed")}>
-          {LIVE_SPEEDS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={styles.speed}
-              aria-pressed={live.speed === value}
-              onClick={() => live.setSpeed(value)}
-            >
-              {value}×
-            </button>
-          ))}
-        </div>
-        <button type="button" className={styles.skip} onClick={onDone}>
-          {t("battle.live.skip")}
-        </button>
-      </div>
+      <LiveControls
+        speed={live.speed}
+        onSpeed={live.setSpeed}
+        camera={camera}
+        onCamera={toggleCamera}
+        sound={sound.enabled}
+        onSound={sound.toggle}
+        onSkip={onDone}
+      />
     </section>
   );
 }

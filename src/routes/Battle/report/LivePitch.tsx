@@ -19,6 +19,27 @@ export interface LiveView {
   focus: string[];
   /** Milliseconds the pieces take to glide to their new places. */
   moveMs: number;
+  /** Camera zoom hint (1 = whole pitch); used when the camera follows the action. */
+  zoom: number;
+  /** The scorer, while his team celebrates. */
+  celebrate: string | null;
+  /** The player who set up the goal being shown. */
+  assist: string | null;
+}
+
+/** Visible window of the SVG, in pitch units. */
+const VIEW_X = -2;
+const VIEW_Y = -2;
+const VIEW_W = PITCH_W + 4;
+const VIEW_H = PITCH_H + 4;
+
+/** Camera transform: zooms in by `k` keeping the point (fx, fy) in the middle and never shows beyond the pitch frame. */
+function cameraTransform(k: number, fx: number, fy: number): string {
+  const w = VIEW_W / k;
+  const h = VIEW_H / k;
+  const left = Math.min(VIEW_X + VIEW_W - w, Math.max(VIEW_X, fx - w / 2));
+  const top = Math.min(VIEW_Y + VIEW_H - h, Math.max(VIEW_Y, fy - h / 2));
+  return `translate(${VIEW_X}px, ${VIEW_Y}px) scale(${k}) translate(${-left}px, ${-top}px)`;
 }
 
 interface Props {
@@ -33,27 +54,37 @@ interface Props {
   labelSide: Side | null;
   mine: string;
   theirs: string;
+  /** "follow" zooms in on the action, "full" always shows the whole pitch. */
+  camera: "follow" | "full";
+  /** A goal is being shown again. */
+  replaying: boolean;
+  replayLabel: string;
+  /** "Assist: name" for the caption of a goal. */
+  assistText: (id: string) => string;
 }
 
 const TEXT_BY_LABEL: Partial<Record<SceneLabelKind, string>> = { goal: "goal", penaltyGoal: "goal", save: "save", card: "card" };
 
 /** Top-down pitch: round players in team colours, the ball, goal frames, and a caption for the current event. */
-export function LivePitch({ view, ctx, labels, nameOf, numberOf, labelSide, mine, theirs }: Props) {
+export function LivePitch({ view, ctx, labels, nameOf, numberOf, labelSide, mine, theirs, camera, replaying, replayLabel, assistText }: Props) {
   const ids = Object.keys(ctx.home).sort();
   const focusName = view.focus.length > 0 ? nameOf(view.focus[0]) : "";
   const named = new Set<string>([...view.focus.slice(0, 2), ...(view.carrier ? [view.carrier] : [])]);
   const tone = view.label ? (TEXT_BY_LABEL[view.label] ?? "info") : "";
   const labelMine = labelSide === ctx.mySide;
+  const zoom = camera === "full" ? 1 : view.zoom;
+  const isGoal = view.label === "goal" || view.label === "penaltyGoal";
 
   return (
-    <div className={styles.wrap}>
+    <div className={`${styles.wrap} ${replaying ? styles.replaying : ""}`}>
       <svg
         className={styles.pitch}
-        viewBox={`-2 -2 ${PITCH_W + 4} ${PITCH_H + 4}`}
+        viewBox={`${VIEW_X} ${VIEW_Y} ${VIEW_W} ${VIEW_H}`}
         role="img"
         aria-label={`${mine} – ${theirs}`}
         style={{ ["--move-ms" as string]: `${view.moveMs}ms` }}
       >
+        <g className={styles.camera} style={{ transform: cameraTransform(zoom, view.ball.x, view.ball.y) }}>
         <PitchMarkings />
         {ids.map((id) => {
           const side = ctx.teamOf[id];
@@ -66,6 +97,7 @@ export function LivePitch({ view, ctx, labels, nameOf, numberOf, labelSide, mine
           const fill = isKeeper ? kit.keeper : kit.shirt;
           return (
             <g key={id} className={styles.piece} style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
+              {view.celebrate === id && <circle r={4.6} className={styles.celebrateRing} />}
               {focused && <circle r={3.7} className={styles.focusRing} />}
               {hasBall && <circle r={3.5} className={styles.ballRing} />}
               <circle r={2.7} fill={fill} className={styles.player} />
@@ -90,7 +122,13 @@ export function LivePitch({ view, ctx, labels, nameOf, numberOf, labelSide, mine
         <g className={`${styles.piece} ${styles.ball}`} style={{ transform: `translate(${view.ball.x}px, ${view.ball.y}px)` }}>
           <circle r={1.15} className={styles.ballDot} />
         </g>
+        </g>
       </svg>
+      {replaying && (
+        <div className={styles.replayBadge} aria-live="polite">
+          <i aria-hidden="true" /> {replayLabel}
+        </div>
+      )}
       {view.label && (
         <div
           key={`${view.label}-${view.focus.join(",")}`}
@@ -99,6 +137,7 @@ export function LivePitch({ view, ctx, labels, nameOf, numberOf, labelSide, mine
         >
           <strong>{labels[view.label]}</strong>
           {focusName && <span>{focusName}</span>}
+          {isGoal && view.assist && <span>{assistText(view.assist)}</span>}
         </div>
       )}
     </div>

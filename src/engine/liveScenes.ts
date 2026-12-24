@@ -21,6 +21,8 @@ export type SceneLabelKind =
   | "penalty"
   | "miss"
   | "halfTime"
+  | "offside"
+  | "wide"
   | "fullTime";
 
 export interface SceneStep {
@@ -191,7 +193,7 @@ function saveScene(m: Extract<DuelMoment, { kind: "save" }>, ctx: SceneContext):
 }
 
 /** The opponent standing closest to a player's usual spot: the one who gets fouled. */
-function nearestOpponent(playerId: string, ctx: SceneContext): string | null {
+export function nearestOpponent(playerId: string, ctx: SceneContext): string | null {
   const side = ctx.teamOf[playerId];
   const from = ctx.home[playerId];
   if (!side || !from) return null;

@@ -37,6 +37,65 @@
   stroke-width: 0.3;
 }
 
+/* the camera: the whole scene is zoomed and shifted to follow the ball */
+.camera {
+  transform-origin: 0 0;
+  transition: transform 750ms ease-in-out;
+  will-change: transform;
+}
+
+.celebrateRing {
+  fill: rgba(255, 214, 10, 0.12);
+  stroke: #ffd60a;
+  stroke-width: 0.5;
+  animation: celebrate 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes celebrate {
+  from {
+    transform: scale(0.85);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+.replaying {
+  border-color: #ef4444;
+  box-shadow: inset 0 0 0 3px rgba(239, 68, 68, 0.55);
+}
+
+.replayBadge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(7, 14, 26, 0.85);
+  border: 1px solid #ef4444;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.replayBadge i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: blink 1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+
 /* pieces glide between places; the duration is set per step from the scene */
 .piece {
   transition: transform var(--move-ms, 500ms) ease-in-out;
@@ -193,7 +252,13 @@
   }
 
   .focusRing,
-  .caption {
+  .caption,
+  .celebrateRing,
+  .replayBadge i {
     animation: none;
+  }
+
+  .camera {
+    transition-duration: 1ms;
   }
 }
