@@ -1,6 +1,6 @@
 import type { RNG } from "./rng";
 import { poissonRandom } from "./poisson";
-import { BASE_GOALS, SCALE, HOME_ADV, LAMBDA_MIN, LAMBDA_MAX, EXTRA_TIME_FACTOR } from "./config";
+import { BASE_GOALS, SCALE, HOME_ADV, MISMATCH_GAP, MISMATCH_EXTRA, LAMBDA_MIN, LAMBDA_MAX, EXTRA_TIME_FACTOR } from "./config";
 
 export interface MatchStrength {
   attack: number;
@@ -27,8 +27,15 @@ export interface KnockoutResult extends MatchResult {
   wentToPenalties: boolean;
 }
 
+/** Counts the part of a rating gap beyond `MISMATCH_GAP` more heavily, in either direction (see config.ts). */
+export function steepenMismatch(gap: number): number {
+  const beyond = Math.abs(gap) - MISMATCH_GAP;
+  return beyond > 0 ? gap + Math.sign(gap) * beyond * MISMATCH_EXTRA : gap;
+}
+
 export function computeLambda(attack: number, opponentDefense: number, isHome: boolean): number {
-  const raw = BASE_GOALS * Math.exp((attack - opponentDefense) / SCALE) * (isHome ? HOME_ADV : 1);
+  const gap = steepenMismatch(attack - opponentDefense);
+  const raw = BASE_GOALS * Math.exp(gap / SCALE) * (isHome ? HOME_ADV : 1);
   return Math.min(LAMBDA_MAX, Math.max(LAMBDA_MIN, raw));
 }
 

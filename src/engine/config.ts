@@ -4,6 +4,14 @@ import type { Position, PositionLine } from "./types";
 export const BASE_GOALS = 1.4;
 export const SCALE = 22;
 export const HOME_ADV = 1.1;
+/**
+ * Mismatch steepening: beyond a gap of `MISMATCH_GAP` rating points between a team's attack and the
+ * opponent's defence, the extra gap counts `1 + MISMATCH_EXTRA` times. Close matches are unchanged, but a
+ * clearly better side is much more likely to win a lopsided one (a flat `SCALE` alone let a dream team lose
+ * to a weak side about one match in ten).
+ */
+export const MISMATCH_GAP = 7;
+export const MISMATCH_EXTRA = 0.7;
 export const LAMBDA_MIN = 0.15;
 export const LAMBDA_MAX = 4.5;
 export const EXTRA_TIME_FACTOR = 30 / 90;

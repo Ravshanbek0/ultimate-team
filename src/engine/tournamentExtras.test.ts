@@ -17,6 +17,8 @@ const ranked = [...SQUADS].sort(
 );
 const strong = xiOf(ranked[0]);
 const weak = xiOf(ranked[ranked.length - 1]);
+/** A clearly weaker side that is still not so far behind that its expected goals sit on the model's floor. */
+const midWeak = xiOf(ranked[24]);
 
 describe("tactics", () => {
   it("balanced (or no tactic) leaves the duel exactly as it was", () => {
@@ -30,9 +32,9 @@ describe("tactics", () => {
   });
 
   it("an attacking tactic raises the expected goals at both ends, a defensive one lowers them", () => {
-    const base = previewDuel(strong, weak).xg;
-    const att = previewDuel(strong, weak, { tactics: { A: "attacking" } }).xg;
-    const def = previewDuel(strong, weak, { tactics: { A: "defensive" } }).xg;
+    const base = previewDuel(strong, midWeak).xg;
+    const att = previewDuel(strong, midWeak, { tactics: { A: "attacking" } }).xg;
+    const def = previewDuel(strong, midWeak, { tactics: { A: "defensive" } }).xg;
     expect(att.A).toBeGreaterThan(base.A);
     expect(att.B).toBeGreaterThan(base.B);
     expect(def.A).toBeLessThan(base.A);

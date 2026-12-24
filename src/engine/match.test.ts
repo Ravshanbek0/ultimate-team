@@ -1,6 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { createRng } from "./rng";
-import { computeLambda, simulateKnockout, simulateMatch } from "./match";
+import { computeLambda, simulateKnockout, simulateMatch, steepenMismatch } from "./match";
+import { MISMATCH_EXTRA, MISMATCH_GAP } from "./config";
+
+describe("steepenMismatch", () => {
+  it("leaves close matches untouched and counts the part beyond the threshold more heavily, both ways", () => {
+    expect(steepenMismatch(0)).toBe(0);
+    expect(steepenMismatch(MISMATCH_GAP)).toBe(MISMATCH_GAP);
+    expect(steepenMismatch(-MISMATCH_GAP)).toBe(-MISMATCH_GAP);
+    const gap = MISMATCH_GAP + 10;
+    expect(steepenMismatch(gap)).toBeCloseTo(gap + 10 * MISMATCH_EXTRA);
+    expect(steepenMismatch(-gap)).toBeCloseTo(-steepenMismatch(gap));
+  });
+
+  it("is increasing, so a bigger rating gap never lowers a team's expected goals", () => {
+    let last = -Infinity;
+    for (let gap = -60; gap <= 60; gap += 1) {
+      const v = steepenMismatch(gap);
+      expect(v).toBeGreaterThan(last);
+      last = v;
+    }
+  });
+});
 
 describe("computeLambda", () => {
   it("clamps to the configured min/max", () => {
