@@ -18,9 +18,11 @@ export interface ArcadeInput {
   pass: boolean;
   shoot: boolean;
   switchPlayer: boolean;
+  /** The "contest" button: draw several team-mates into a fight for the ball (needs the other team to have it, or nobody). */
+  contest?: boolean;
 }
 
-export const NO_INPUT: ArcadeInput = { dx: 0, dy: 0, pass: false, shoot: false, switchPlayer: false };
+export const NO_INPUT: ArcadeInput = { dx: 0, dy: 0, pass: false, shoot: false, switchPlayer: false, contest: false };
 
 export interface Body {
   id: string;
@@ -91,8 +93,18 @@ export interface ArcadeGoal {
 /** Something that just happened, for the screen (caption, sound). `seq` grows with every event. */
 export interface ArcadeEvent {
   seq: number;
-  kind: "goal" | "save" | "shot" | "tackle" | "out" | "whistle";
+  kind: "goal" | "save" | "shot" | "tackle" | "out" | "whistle" | "contest";
   side: Side;
+}
+
+/** A contest for the ball started with the "contest" button (see ARCADE.CONTEST_*). */
+export interface Contest {
+  side: Side;
+  /** Seconds of play at which it ends. */
+  until: number;
+  /** The team-mates pulled into it, and the opponent nearest the ball who is pulled in too. */
+  ids: number[];
+  foeId: number;
 }
 
 export interface ArcadeGame {
@@ -124,6 +136,9 @@ export interface ArcadeGame {
   assisted: boolean;
   /** Nobody is controlled by a person: both teams are played by the computer (tests, balance checks). */
   autopilot: boolean;
+  /** The running contest, if any, and the seconds until the button works again. */
+  contest: Contest | null;
+  contestCd: number;
 }
 
 export const other = (s: Side): Side => (s === "A" ? "B" : "A");
@@ -168,6 +183,24 @@ function release(g: ArcadeGame, idx: number, vx: number, vy: number, flight: Fli
   body.stun = Math.max(body.stun, 0.25);
 }
 
+/** How many opponents stand in the lane of a pass from `from` to (x, y): close to the segment and between the two ends. */
+export function laneBlockers(g: ArcadeGame, from: Body, x: number, y: number): number {
+  const dx = x - from.x;
+  const dy = y - from.y;
+  const len2 = dx * dx + dy * dy;
+  if (len2 < 1) return 0;
+  let n = 0;
+  for (const o of g.bodies) {
+    if (o.side === from.side) continue;
+    const u = ((o.x - from.x) * dx + (o.y - from.y) * dy) / len2;
+    if (u < 0.08 || u > 0.98) continue;
+    const px = from.x + dx * u;
+    const py = from.y + dy * u;
+    if (Math.hypot(o.x - px, o.y - py) < ARCADE.LANE_WIDTH) n += 1;
+  }
+  return n;
+}
+
 /** A rough "how good is this pass option" score; higher is better. */
 function passScore(g: ArcadeGame, from: Body, to: Body, dirX: number, dirY: number, minCos: number): number | null {
   const dx = to.x - from.x;
@@ -181,7 +214,7 @@ function passScore(g: ArcadeGame, from: Body, to: Body, dirX: number, dirY: numb
     if (o.side === from.side) continue;
     open = Math.min(open, dist(o.x, o.y, to.x, to.y));
   }
-  return cos * 2 + Math.min(open, 12) * 0.08 - d * 0.012;
+  return cos * 2 + Math.min(open, 12) * 0.08 - d * 0.012 - laneBlockers(g, from, to.x, to.y) * ARCADE.LANE_PENALTY;
 }
 
 /**

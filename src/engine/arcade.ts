@@ -103,6 +103,8 @@ export function createArcade(setup: ArcadeSetup): ArcadeGame {
     autopilot: setup.autopilot ?? false,
     idleT: 0,
     assisted: false,
+    contest: null,
+    contestCd: 0,
   };
   g.controlled = nearestOutfield(g, "A", PITCH_W / 2, PITCH_H / 2);
   setKickoff(g);
@@ -190,7 +192,39 @@ function selectControlled(g: ArcadeGame, input: ArcadeInput, dt: number): void {
   }
 }
 
+/**
+ * The "contest" button: the nearest outfield team-mates (the one you move included) and the opponent nearest the
+ * ball all run at it for a few seconds, and tackle harder (see ARCADE.CONTEST_*). Does nothing while your own team
+ * has the ball or while the button is still recharging.
+ */
+export function startContest(g: ArcadeGame, side: Side): boolean {
+  if (g.contest || g.contestCd > 0) return false;
+  const owner = g.ball.owner !== null ? g.bodies[g.ball.owner] : null;
+  if (owner && owner.side === side) return false;
+  const byBall = (s: Side) =>
+    g.bodies
+      .filter((b) => b.side === s && b.pos !== "GK")
+      .sort((p, q) => dist(p.x, p.y, g.ball.x, g.ball.y) - dist(q.x, q.y, g.ball.x, g.ball.y));
+  const mine = byBall(side).slice(0, ARCADE.CONTEST_PLAYERS);
+  if (side === "A" && !g.autopilot && !mine.some((b) => b.index === g.controlled)) mine[mine.length - 1] = g.bodies[g.controlled];
+  const foe = byBall(other(side))[0];
+  g.contest = { side, until: g.t + ARCADE.CONTEST_S, ids: mine.map((b) => b.index), foeId: foe ? foe.index : -1 };
+  g.contestCd = ARCADE.CONTEST_COOLDOWN_S;
+  emit(g, "contest", side);
+  return true;
+}
+
+/** Ends a contest when its time is up or the contesting team has the ball. */
+function updateContest(g: ArcadeGame, dt: number): void {
+  g.contestCd = Math.max(0, g.contestCd - dt);
+  const c = g.contest;
+  if (!c) return;
+  const owner = g.ball.owner !== null ? g.bodies[g.ball.owner] : null;
+  if (g.t >= c.until || (owner && owner.side === c.side)) g.contest = null;
+}
+
 function humanActions(g: ArcadeGame, input: ArcadeInput): void {
+  if (!g.autopilot && input.contest) startContest(g, "A");
   if (g.autopilot || !hasBallA(g) || g.ball.owner !== g.controlled) return;
   if (input.shoot) kickShot(g, g.controlled, input.dy);
   else if (input.pass) kickPass(g, g.controlled, input.dx, input.dy);
@@ -391,11 +425,15 @@ function contacts(g: ArcadeGame): void {
   // tackles: a defender next to the carrier tries to take the ball, at most once per cooldown
   if (ball.owner !== null) {
     const owner = g.bodies[ball.owner];
+    const c = g.contest && g.contest.side !== owner.side ? g.contest : null;
+    const gang = c ? c.ids.filter((i) => dist(g.bodies[i].x, g.bodies[i].y, owner.x, owner.y) <= ARCADE.CONTEST_TACKLE_RADIUS).length : 0;
     for (const d of g.bodies) {
       if (d.side === owner.side || d.stun > 0 || d.tackleCd > 0 || d.pos === "GK") continue;
-      if (dist(d.x, d.y, owner.x, owner.y) > ARCADE.TACKLE_RADIUS) continue;
-      d.tackleCd = ARCADE.TACKLE_COOLDOWN;
-      const p = clamp(0.34 + (d.tackleSkill - owner.passSkill) / 250, 0.12, 0.6);
+      const pressing = c !== null && c.ids.includes(d.index);
+      if (dist(d.x, d.y, owner.x, owner.y) > (pressing ? ARCADE.CONTEST_TACKLE_RADIUS : ARCADE.TACKLE_RADIUS)) continue;
+      d.tackleCd = pressing ? ARCADE.CONTEST_TACKLE_COOLDOWN : ARCADE.TACKLE_COOLDOWN;
+      const bonus = pressing ? ARCADE.CONTEST_GANG_BONUS * Math.max(0, gang - 1) : 0;
+      const p = clamp(0.34 + (d.tackleSkill - owner.passSkill) / 250 + (pressing ? 0.05 : 0) + bonus, 0.12, pressing ? 0.72 : 0.6);
       if (g.rng() < p) {
         emit(g, "tackle", d.side);
         owner.stun = ARCADE.STUN_S;
@@ -432,22 +470,36 @@ function contacts(g: ArcadeGame): void {
     return;
   }
 
-  // passes and loose balls: the nearest player inside the control radius takes it
+  // passes and loose balls: the player the ball reaches first (relative to how far each can reach) takes it
+  const contest = g.contest;
   let best = -1;
-  let bestD: number = ARCADE.CONTROL_RADIUS;
+  let bestScore = 0;
   for (const b of g.bodies) {
-    if (b.stun > 0) continue;
+    const isPass = flight !== null && flight.kind === "pass";
+    const receiver = isPass && b.index === flight.target;
+    if (b.stun > 0 && !receiver) continue;
+    const pressing = contest !== null && (contest.ids.includes(b.index) || contest.foeId === b.index);
+    const intercepting = isPass && b.side !== flight.side && !receiver;
+    const reach =
+      (receiver ? ARCADE.RECEIVE_RADIUS : intercepting ? ARCADE.INTERCEPT_RADIUS : ARCADE.CONTROL_RADIUS) +
+      (pressing && !receiver ? ARCADE.CONTEST_REACH_BONUS : 0);
     const d = dist(b.x, b.y, ball.x, ball.y);
-    if (d >= bestD) continue;
-    if (flight && flight.kind === "pass" && b.side !== flight.side && b.index !== flight.target) {
-      // an opponent gets one chance to cut the pass out
+    if (d >= reach || d - reach >= bestScore) continue;
+    if (intercepting) {
+      // an opponent standing in the lane gets one chance to cut the pass out
       if (flight.tried.includes(b.index)) continue;
       flight.tried.push(b.index);
-      if (g.rng() >= clamp(0.22 + (b.tackleSkill - 60) / 220, 0.1, 0.5)) continue;
+      const passer = g.bodies[flight.from];
+      const chance = clamp(
+        ARCADE.INTERCEPT_BASE + (b.tackleSkill - passer.passSkill) / ARCADE.INTERCEPT_SKILL_DIV + (pressing ? 0.1 : 0),
+        ARCADE.INTERCEPT_MIN,
+        ARCADE.INTERCEPT_MAX,
+      );
+      if (g.rng() >= chance) continue;
     }
-    if (flight && flight.kind === "pass" && flight.age < 0.12 && b.index === flight.from) continue;
+    if (isPass && flight.age < 0.12 && b.index === flight.from) continue;
     best = b.index;
-    bestD = d;
+    bestScore = d - reach;
   }
   if (best >= 0) claimBall(g, best, null);
 }
@@ -497,9 +549,10 @@ export function stepArcade(g: ArcadeGame, input: ArcadeInput = NO_INPUT): void {
 
   selectControlled(g, input, dt);
   // no input for a moment: the computer plays his player so an idle or hesitating user is not left a man down
-  const active = Math.hypot(input.dx, input.dy) > 0.12 || input.pass || input.shoot || input.switchPlayer;
+  const active = Math.hypot(input.dx, input.dy) > 0.12 || input.pass || input.shoot || input.switchPlayer || Boolean(input.contest);
   g.idleT = active ? 0 : g.idleT + dt;
   g.assisted = !g.autopilot && g.idleT > (hasBallA(g) && g.ball.owner === g.controlled ? ARCADE.ASSIST_IDLE_BALL_S : ARCADE.ASSIST_IDLE_S);
+  updateContest(g, dt);
   aiThink(g, dt);
   if (g.restartHold <= 0) humanActions(g, input);
   moveBodies(g, input, dt);

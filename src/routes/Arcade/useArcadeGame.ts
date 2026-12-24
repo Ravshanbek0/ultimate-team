@@ -22,6 +22,8 @@ export interface ArcadeHud {
   event: { seq: number; kind: string; side: "A" | "B" } | null;
   /** The user holds the ball. */
   hasBall: boolean;
+  /** The contest button is charged (not recharging, not running). */
+  contestReady: boolean;
 }
 
 export interface ArcadeGameOptions {
@@ -63,6 +65,7 @@ export function useArcadeGame(opts: ArcadeGameOptions): {
     controlledName: "",
     event: null,
     hasBall: false,
+    contestReady: true,
   });
 
   useEffect(() => {
@@ -92,6 +95,7 @@ export function useArcadeGame(opts: ArcadeGameOptions): {
             pass: first && press.pass,
             shoot: first && press.shoot,
             switchPlayer: first && press.switchPlayer,
+            contest: first && press.contest,
           });
           first = false;
           acc -= ARCADE.STEP;
@@ -128,8 +132,9 @@ export function useArcadeGame(opts: ArcadeGameOptions): {
         controlledName: me ? (names.get(me.id) ?? "") : "",
         event: g.event ? { seq: g.event.seq, kind: g.event.kind, side: g.event.side } : null,
         hasBall: g.ball.owner !== null && g.ball.owner === g.controlled,
+        contestReady: g.contestCd <= 0 && !g.contest,
       };
-      const key = `${next.scoreA}|${next.scoreB}|${next.minute}|${next.phase}|${next.half}|${next.controlledName}|${next.event?.seq ?? 0}|${next.hasBall}`;
+      const key = `${next.scoreA}|${next.scoreB}|${next.minute}|${next.phase}|${next.half}|${next.controlledName}|${next.event?.seq ?? 0}|${next.hasBall}|${next.contestReady}`;
       if (key !== lastKey) {
         lastKey = key;
         setHud(next);

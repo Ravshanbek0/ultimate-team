@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
-import type { ArcadeInput } from "../../engine/arcade";
 
 /** Which one-press action a button or key triggers. */
-export type ArcadeButton = "pass" | "shoot" | "switchPlayer";
+export type ArcadeButton = "pass" | "shoot" | "switchPlayer" | "contest";
 
 export interface ArcadeInputHandle {
   /** Joystick position, each -1..1 (the on-screen stick calls this). */
@@ -12,7 +11,7 @@ export interface ArcadeInputHandle {
   /** The movement to use this frame (keyboard wins over the stick when a key is held). */
   held: () => { dx: number; dy: number };
   /** The buttons pressed since the last call; each press is delivered once. */
-  takePresses: () => Pick<ArcadeInput, "pass" | "shoot" | "switchPlayer">;
+  takePresses: () => Record<ArcadeButton, boolean>;
 }
 
 const KEY_DIRS: Record<string, [number, number]> = {
@@ -32,13 +31,15 @@ const KEY_BUTTONS: Record<string, ArcadeButton> = {
   Enter: "shoot",
   l: "switchPlayer",
   Shift: "switchPlayer",
+  e: "contest",
+  c: "contest",
 };
 
 /** Collects the joystick, the on-screen buttons and the keyboard into one input the game loop can read. */
 export function useArcadeInput(): ArcadeInputHandle {
   const stick = useRef({ dx: 0, dy: 0 });
   const keys = useRef(new Set<string>());
-  const presses = useRef({ pass: false, shoot: false, switchPlayer: false });
+  const presses = useRef({ pass: false, shoot: false, switchPlayer: false, contest: false });
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -86,7 +87,7 @@ export function useArcadeInput(): ArcadeInputHandle {
       },
       takePresses: () => {
         const p = presses.current;
-        presses.current = { pass: false, shoot: false, switchPlayer: false };
+        presses.current = { pass: false, shoot: false, switchPlayer: false, contest: false };
         return p;
       },
     }),

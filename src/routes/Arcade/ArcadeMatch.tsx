@@ -46,6 +46,9 @@ export function ArcadeMatch({ seed, tactic, xiUser, xiOpp, nameUser, nameOpp, on
         sound.cue("groan");
         // `side` of a save is the team whose keeper made it
         setCaption({ key: Date.now(), text: t("arcade.event.save"), good: mine });
+      } else if (kind === "contest") {
+        sound.cue("whistle");
+        setCaption({ key: Date.now(), text: t("arcade.event.contest"), good: mine });
       } else if (kind === "shot") {
         sound.cue("kick");
       } else if (kind === "whistle") {
@@ -156,7 +159,15 @@ export function ArcadeMatch({ seed, tactic, xiUser, xiOpp, nameUser, nameOpp, on
           <button type="button" className={`${styles.action} ${styles.pass}`} onPointerDown={tap("pass")}>
             {t("arcade.pass")}
           </button>
-          <button type="button" className={`${styles.action} ${styles.switchBtn}`} onPointerDown={tap("switchPlayer")}>
+          <button
+            type="button"
+            className={`${styles.action} ${styles.wide} ${styles.contestBtn} ${hud.contestReady ? "" : styles.recharging}`}
+            aria-label={t("arcade.contestHelp")}
+            onPointerDown={tap("contest")}
+          >
+            {t("arcade.contest")}
+          </button>
+          <button type="button" className={`${styles.action} ${styles.wide}`} onPointerDown={tap("switchPlayer")}>
             {t("arcade.switch")}
           </button>
         </div>

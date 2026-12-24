@@ -263,6 +263,8 @@
 }
 
 .buttons {
+  flex: 1;
+  max-width: 220px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: auto auto;
@@ -294,15 +296,25 @@
   color: #04210e;
 }
 
-.switchBtn {
-  grid-column: 1 / -1;
-  justify-self: center;
+.wide {
   border-radius: var(--radius-md);
   width: 100%;
-  height: 40px;
-  font-size: 0.75rem;
+  min-width: 0;
+  height: 44px;
+  padding: 0 4px;
+  font-size: 0.66rem;
   background: var(--color-surface);
   border-width: 2px;
+}
+
+.contestBtn {
+  background: #b9561b;
+  border-color: #ffb27a;
+}
+
+/* the button is recharging: still pressable (it just does nothing), but clearly dimmed */
+.recharging {
+  opacity: 0.45;
 }
 
 .hint {

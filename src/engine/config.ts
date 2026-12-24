@@ -339,8 +339,35 @@ export const ARCADE = {
   PASS_SPEED_MIN: 24,
   PASS_SPEED_MAX: 44,
   SHOT_SPEED: 52,
-  /** A player this close to a loose ball (or a pass meant for him) takes it. */
+  /** A player this close to a loose ball takes it. */
   CONTROL_RADIUS: 1.9,
+  /** The player a pass is meant for takes it from this far (he also runs to meet it), and ignores a short stun. */
+  RECEIVE_RADIUS: 3,
+  /**
+   * An opponent whose body is this close to a pass in flight gets one chance to cut it out: INTERCEPT_BASE plus the
+   * difference between his tackling and the passer's skill (per INTERCEPT_SKILL_DIV), kept inside [MIN, MAX].
+   */
+  INTERCEPT_RADIUS: 2.5,
+  INTERCEPT_BASE: 0.62,
+  INTERCEPT_SKILL_DIV: 160,
+  INTERCEPT_MIN: 0.35,
+  INTERCEPT_MAX: 0.92,
+  /** A team-mate with an opponent this close to the line of the pass counts as "covered" (the pass picker avoids him). */
+  LANE_WIDTH: 2.6,
+  LANE_PENALTY: 0.9,
+  /**
+   * The "contest" button: the CONTEST_PLAYERS nearest outfield team-mates (you included) plus the opponent nearest the
+   * ball run at it for CONTEST_S seconds. Pressers tackle from further away and more often, and each extra presser next
+   * to the carrier adds CONTEST_GANG_BONUS to every tackle chance. A loose ball or a pass in flight is also taken from
+   * CONTEST_REACH_BONUS further away. After use the button needs CONTEST_COOLDOWN_S to recharge.
+   */
+  CONTEST_PLAYERS: 4,
+  CONTEST_S: 2.6,
+  CONTEST_COOLDOWN_S: 5,
+  CONTEST_TACKLE_RADIUS: 3,
+  CONTEST_TACKLE_COOLDOWN: 0.45,
+  CONTEST_GANG_BONUS: 0.07,
+  CONTEST_REACH_BONUS: 0.9,
   /** A player this close to the carrier may tackle, at most once per cooldown. */
   TACKLE_RADIUS: 2.3,
   TACKLE_COOLDOWN: 0.75,
@@ -356,10 +383,10 @@ export const ARCADE = {
   /** Goalkeeper: reaction delay, dive speed and reach (reach grows with his rating). */
   GK_REACTION_S: 0.22,
   GK_DIVE_SPEED: 17,
-  GK_REACH_BASE: 2.3,
+  GK_REACH_BASE: 2.9,
   GK_REACH_PER_RATING: 0.021,
   /** A shot's chance to be blocked by a defender whose body is on its line. */
-  BLOCK_CHANCE: 0.16,
+  BLOCK_CHANCE: 0.22,
   /** The computer plays your player for you while you give no input: after this long without the ball / with the ball. */
   ASSIST_IDLE_S: 0.25,
   ASSIST_IDLE_BALL_S: 1.5,

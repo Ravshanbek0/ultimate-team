@@ -512,7 +512,7 @@
   "arcade.event.shot": "Zarba!",
   "arcade.event.out": "To'p chiqib ketdi",
   "arcade.controls.touch": "Joystik bilan yuring. Pas va zarbani tugmalar bilan bering.",
-  "arcade.controls.keys": "Tugmalar: WASD / strelkalar yurish, Space pas, K zarba, L o'yinchini almashtirish.",
+  "arcade.controls.keys": "Tugmalar: WASD / strelkalar yurish, Space pas, K zarba, E talashish, L o'yinchini almashtirish.",
   "arcade.hasBall": "To'p sizda",
   "arcade.chase": "To'p tomon yuguring",
   "arcade.you": "Siz",
@@ -538,5 +538,8 @@
   "lobby.matchMode.sim": "Simulyatsiya",
   "lobby.matchMode.play": "Qo'lda o'ynash",
   "lobby.matchMode.simHint": "O'yin hisoblab chiqariladi, jonli efirda ko'rasiz.",
-  "lobby.matchMode.playHint": "Har kim o'z jamoasini raqib jamoasiga (kompyuter) qarshi o'zi o'ynaydi, natijalar solishtiriladi."
+  "lobby.matchMode.playHint": "Har kim o'z jamoasini raqib jamoasiga (kompyuter) qarshi o'zi o'ynaydi, natijalar solishtiriladi.",
+  "arcade.contest": "Talashish",
+  "arcade.contestHelp": "To'p uchun talashish: 4-5 o'yinchi to'pga yuguradi",
+  "arcade.event.contest": "Talashish!"
 }

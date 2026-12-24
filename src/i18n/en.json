@@ -512,7 +512,7 @@
   "arcade.event.shot": "Shot!",
   "arcade.event.out": "Out of play",
   "arcade.controls.touch": "Move with the stick. Pass and shoot with the buttons.",
-  "arcade.controls.keys": "Keys: WASD / arrows move, Space pass, K shoot, L switch player.",
+  "arcade.controls.keys": "Keys: WASD / arrows move, Space pass, K shoot, E contest, L switch player.",
   "arcade.hasBall": "You have the ball",
   "arcade.chase": "Run to the ball",
   "arcade.you": "You",
@@ -538,5 +538,8 @@
   "lobby.matchMode.sim": "Simulation",
   "lobby.matchMode.play": "Play by hand",
   "lobby.matchMode.simHint": "The match is calculated and shown as a live broadcast.",
-  "lobby.matchMode.playHint": "Each player plays their own team against the opponent's team (run by the computer); the two results are compared."
+  "lobby.matchMode.playHint": "Each player plays their own team against the opponent's team (run by the computer); the two results are compared.",
+  "arcade.contest": "Contest",
+  "arcade.contestHelp": "Contest the ball: 4-5 players run at it",
+  "arcade.event.contest": "Contest!"
 }

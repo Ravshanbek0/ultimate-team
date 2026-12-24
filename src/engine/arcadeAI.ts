@@ -7,6 +7,7 @@ import {
   goalXOf,
   kickPass,
   kickShot,
+  laneBlockers,
   type ArcadeGame,
   type Body,
 } from "./arcadeCore";
@@ -59,7 +60,61 @@ function goalkeeper(g: ArcadeGame, b: Body): void {
   b.ty = clamp(GOAL_MID + (g.ball.y - GOAL_MID) * follow, GOAL_Y_MIN - 1.5, GOAL_Y_MAX + 1.5);
 }
 
-function offBall(g: ArcadeGame, b: Body, chasers: Record<"A" | "B", number[]>): void {
+/** Where a pass in flight can still be met: the point of its line the player can reach first, and how far off the line he stands. */
+function lanePoint(g: ArcadeGame, b: Body): { x: number; y: number; off: number; ahead: number } | null {
+  const { ball } = g;
+  const speed = Math.hypot(ball.vx, ball.vy);
+  if (speed < 4) return null;
+  const ux = ball.vx / speed;
+  const uy = ball.vy / speed;
+  const rx = b.x - ball.x;
+  const ry = b.y - ball.y;
+  const ahead = clamp(rx * ux + ry * uy, 0, 45);
+  const x = ball.x + ux * ahead;
+  const y = ball.y + uy * ahead;
+  return { x, y, off: Math.hypot(b.x - x, b.y - y), ahead };
+}
+
+/** The (at most two) defending players who can still reach the line of an opponent's pass before the ball gets there. */
+function laneCutters(g: ArcadeGame): number[] {
+  const flight = g.ball.flight;
+  if (!flight || flight.kind !== "pass") return [];
+  const speed = Math.hypot(g.ball.vx, g.ball.vy);
+  const found: { index: number; off: number }[] = [];
+  for (const b of g.bodies) {
+    if (b.side === flight.side || b.pos === "GK" || b.index === g.controlled) continue;
+    const p = lanePoint(g, b);
+    if (!p || p.ahead < 3 || p.off > 14) continue;
+    if (p.off / b.speed <= p.ahead / Math.max(speed * 0.8, 10) + 0.35) found.push({ index: b.index, off: p.off });
+  }
+  return found.sort((p, q) => p.off - q.off).slice(0, 2).map((f) => f.index);
+}
+
+function offBall(g: ArcadeGame, b: Body, chasers: Record<"A" | "B", number[]>, cutters: number[]): void {
+  const flight = g.ball.flight;
+  // the player a pass is meant for runs to meet it instead of waiting where he stands
+  if (flight && flight.kind === "pass" && flight.target === b.index) {
+    const p = lanePoint(g, b);
+    b.tx = p ? p.x : g.ball.x;
+    b.ty = p ? p.y : g.ball.y;
+    return;
+  }
+  // a pressing player of the "contest" button, or the opponent drawn into it, goes straight for the ball
+  const c = g.contest;
+  if (c && (c.ids.includes(b.index) || c.foeId === b.index)) {
+    b.tx = g.ball.x + g.ball.vx * 0.18;
+    b.ty = g.ball.y + g.ball.vy * 0.18;
+    return;
+  }
+  // a defender who can still reach the line of an opponent's pass steps into it
+  if (cutters.includes(b.index)) {
+    const p = lanePoint(g, b);
+    if (p) {
+      b.tx = p.x;
+      b.ty = p.y;
+      return;
+    }
+  }
   const owner = g.ball.owner;
   const ownerSide = owner !== null ? g.bodies[owner].side : null;
   const dir = dirOf(b.side);
@@ -151,7 +206,7 @@ function carrier(g: ArcadeGame, b: Body, dt: number): void {
       let open = 14;
       for (const o of g.bodies) if (o.side !== side) open = Math.min(open, dist(o.x, o.y, m.x, m.y));
       const gain = (m.x - b.x) * dir;
-      const score = gain * 0.09 + Math.min(open, 14) * 0.18 - d * 0.015 - (pressure ? 0 : 0.4);
+      const score = gain * 0.09 + Math.min(open, 14) * 0.18 - d * 0.015 - (pressure ? 0 : 0.4) - laneBlockers(g, b, m.x, m.y) * ARCADE.LANE_PENALTY;
       if (score > best) {
         best = score;
         pick = m.index;
@@ -167,12 +222,13 @@ function carrier(g: ArcadeGame, b: Body, dt: number): void {
 /** Sets every computer-controlled player's target (and lets carriers and keepers act). */
 export function aiThink(g: ArcadeGame, dt: number): void {
   const chasers = chasersOf(g);
+  const cutters = laneCutters(g);
   for (const b of g.bodies) {
     if (b.index === g.controlled && !g.assisted) continue;
     b.think -= dt;
     if (b.pos === "GK" && g.ball.owner !== b.index) goalkeeper(g, b);
     else if (g.ball.owner === b.index) carrier(g, b, dt);
-    else offBall(g, b, chasers);
+    else offBall(g, b, chasers, cutters);
   }
 }
 

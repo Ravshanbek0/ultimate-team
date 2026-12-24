@@ -137,6 +137,14 @@ export function drawArcade(
       ctx.font = `700 ${Math.max(8, r * 0.95)}px Inter Variable, system-ui, sans-serif`;
       ctx.fillText(String(num), cx, cy + r * 0.04);
     }
+    if (g.contest && (g.contest.ids.includes(b.index) || g.contest.foeId === b.index)) {
+      // a player drawn into the contest for the ball
+      ctx.lineWidth = Math.max(2, r * 0.2);
+      ctx.strokeStyle = "#ff8a3d";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.25, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     if (b.index === g.controlled) {
       ctx.lineWidth = Math.max(2, r * 0.22);
       ctx.strokeStyle = "#ffe066";

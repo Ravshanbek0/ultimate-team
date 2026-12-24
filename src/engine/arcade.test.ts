@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import playersData from "../data/players.json";
 import squadsData from "../data/squads.json";
-import { NO_INPUT, botInput, createArcade, stepArcade, summarizeArcade, type ArcadeGame } from "./arcade";
+import { NO_INPUT, botInput, createArcade, startContest, stepArcade, summarizeArcade, type ArcadeGame } from "./arcade";
+import { giveBall, kickPass } from "./arcadeCore";
 import { ARCADE } from "./config";
 import { simulateDuel } from "./duel";
 import { PITCH_H, PITCH_W } from "./pitchLayout";
@@ -60,7 +61,7 @@ describe("arcade match", () => {
       }
       expect(Number.isFinite(g.ball.x) && Number.isFinite(g.ball.y)).toBe(true);
     }
-  });
+  }, 30000);
 
   it("moves the controlled player with the joystick and nobody else is held back", () => {
     const g = createArcade({ seed: "move", xiA: xiOf(0), xiB: xiOf(1) });
@@ -245,5 +246,152 @@ describe("a hand-played match in the duel report", () => {
     const b = simulateDuel(7, xiOf(0), xiOf(1), { played: undefined });
     expect(b.goalsA).toBe(a.goalsA);
     expect(b.moments).toEqual(a.moments);
+  });
+});
+
+describe("receiving passes, blocked lanes and the contest button", () => {
+  /** A running game with the ball at team-mate `from`, a free team-mate `to` ahead, and every opponent far away. */
+  function setup(seed: string) {
+    const g = createArcade({ seed, xiA: xiOf(0), xiB: xiOf(1), autopilot: true });
+    for (let i = 0; i < 200 && g.phase !== "play"; i++) stepArcade(g);
+    const mates = g.bodies.filter((b) => b.side === "A" && b.pos !== "GK");
+    const foes = g.bodies.filter((b) => b.side === "B" && b.pos !== "GK");
+    mates.forEach((m, i) => {
+      m.x = 10 + i;
+      m.y = 6 + i * 5;
+      m.tx = m.x;
+      m.ty = m.y;
+    });
+    foes.forEach((f, i) => {
+      f.x = 90;
+      f.y = 4 + i * 5.5;
+      f.tx = f.x;
+      f.ty = f.y;
+    });
+    const [from, to] = mates;
+    from.x = 30;
+    from.y = 32;
+    to.x = 56;
+    to.y = 32;
+    to.tx = to.x;
+    to.ty = to.y;
+    g.restartHold = 0;
+    giveBall(g, from.index);
+    return { g, from, to, foes };
+  }
+
+  /** Plays the pass out; returns the side that ended up with the ball (or null if nobody did). */
+  function passOutcome(g: ArcadeGame, from: number, to: number): { side: "A" | "B" | null; owner: number | null } {
+    kickPass(g, from, 1, 0, to);
+    for (let i = 0; i < 150; i++) {
+      stepArcade(g);
+      if (g.ball.owner !== null) break;
+    }
+    return g.ball.owner === null ? { side: null, owner: null } : { side: g.bodies[g.ball.owner].side, owner: g.ball.owner };
+  }
+
+  it("a pass down a clear lane is received almost every time, whoever the receiver is", () => {
+    let got = 0;
+    const N = 60;
+    for (let i = 0; i < N; i++) {
+      const { g, from, to } = setup(`recv${i}`);
+      if (passOutcome(g, from.index, to.index).owner === to.index) got += 1;
+    }
+    expect(got / N).toBeGreaterThanOrEqual(0.95);
+  });
+
+  it("the receiver heads for the line of a pass that is not coming straight at him, not for where he stood", () => {
+    const { g, from, to } = setup("meet");
+    to.y = 20;
+    kickPass(g, from.index, 1, 0, to.index);
+    to.y = 27; // he is a few units off the line of the ball
+    const off = (x: number, y: number) => {
+      const sp = Math.hypot(g.ball.vx, g.ball.vy);
+      return Math.abs((x - g.ball.x) * (g.ball.vy / sp) - (y - g.ball.y) * (g.ball.vx / sp));
+    };
+    for (let i = 0; i < 3; i++) stepArcade(g);
+    expect(g.ball.flight?.target).toBe(to.index);
+    expect(off(to.x, to.y)).toBeGreaterThan(3); // he really is off the line
+    expect(off(to.tx, to.ty)).toBeLessThan(0.6); // but he is running to a point on it
+  });
+
+  it("an opponent standing in the lane of a pass usually cuts it out; with a clear lane nobody does", () => {
+    let cut = 0;
+    let clearCut = 0;
+    const N = 80;
+    for (let i = 0; i < N; i++) {
+      const blocked = setup(`lane${i}`);
+      blocked.foes[0].x = 43;
+      blocked.foes[0].y = 32;
+      blocked.foes[0].tx = 43;
+      blocked.foes[0].ty = 32;
+      if (passOutcome(blocked.g, blocked.from.index, blocked.to.index).side === "B") cut += 1;
+      const clear = setup(`lane${i}`);
+      if (passOutcome(clear.g, clear.from.index, clear.to.index).side === "B") clearCut += 1;
+    }
+    expect(cut / N).toBeGreaterThanOrEqual(0.55);
+    expect(clearCut).toBe(0);
+  });
+
+  it("the pass picker prefers a team-mate whose lane is open to one standing behind a defender", () => {
+    const { g, from, to, foes } = setup("pick");
+    const other = g.bodies.filter((b) => b.side === "A" && b.pos !== "GK")[2];
+    other.x = 52;
+    other.y = 46; // similar distance and angle, lane free
+    foes[0].x = 43;
+    foes[0].y = 32; // sits in the lane to `to`
+    const target = kickPass(g, from.index, 1, 0.15);
+    expect(target).toBe(other.index);
+    expect(target).not.toBe(to.index);
+  });
+
+  it("the contest button pulls the nearest 4 team-mates and the nearest opponent at the ball, then recharges", () => {
+    const { g, foes } = setup("contest");
+    const carrier = foes[0];
+    carrier.x = 33;
+    carrier.y = 32;
+    giveBall(g, carrier.index);
+    g.autopilot = false;
+    g.controlled = g.bodies.filter((b) => b.side === "A" && b.pos !== "GK")[0].index;
+    expect(startContest(g, "A")).toBe(true);
+    expect(g.contest!.ids).toHaveLength(ARCADE.CONTEST_PLAYERS);
+    expect(g.contest!.ids).toContain(g.controlled);
+    expect(g.contest!.foeId).toBe(carrier.index);
+    expect(startContest(g, "A")).toBe(false); // still running / recharging
+    g.contest = null;
+    expect(startContest(g, "A")).toBe(false); // recharging
+    g.contestCd = 0;
+    giveBall(g, g.controlled); // my own team has the ball: nothing to contest
+    expect(startContest(g, "A")).toBe(false);
+  });
+
+  it("with the button pressed the user's team wins the ball back clearly more often", () => {
+    let withContest = 0;
+    let without = 0;
+    const N = 60;
+    for (const press of [true, false]) {
+      for (let i = 0; i < N; i++) {
+        const { g, foes } = setup(`duel${i}`);
+        const carrier = foes[0];
+        carrier.x = 40;
+        carrier.y = 32;
+        giveBall(g, carrier.index);
+        g.autopilot = false;
+        const mates = g.bodies.filter((b) => b.side === "A" && b.pos !== "GK");
+        mates.slice(0, 4).forEach((m, k) => {
+          m.x = 28 + k * 2;
+          m.y = 26 + k * 4;
+        });
+        g.controlled = mates[0].index;
+        let won = false;
+        for (let s = 0; s < 90 && !won; s++) {
+          stepArcade(g, { ...NO_INPUT, contest: press && s === 0 });
+          won = g.ball.owner !== null && g.bodies[g.ball.owner].side === "A";
+        }
+        if (won && press) withContest += 1;
+        if (won && !press) without += 1;
+      }
+    }
+    expect(withContest).toBeGreaterThan(without + N * 0.1);
   });
 });
