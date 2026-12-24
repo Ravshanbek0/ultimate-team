@@ -4,7 +4,6 @@ import { PENALTY_MODEL } from "../../../engine/config";
 import { PENALTY_DIRS, type PenaltyDir, type PenaltyKick, type ShootoutState } from "../../../engine/penalty";
 import type { Side } from "../../../engine/match";
 import type { Player } from "../../../engine/types";
-import { useBattleStore } from "../../../stores/battleStore";
 import { sideName, type ReportNames } from "./reportText";
 import styles from "./PenaltyShootout.module.css";
 
@@ -12,6 +11,14 @@ interface Props {
   shootout: ShootoutState | null;
   names: ReportNames;
   getPlayer: (id: string) => Player | undefined;
+  /** The player chose a corner for the current kick. */
+  onPick: (dir: PenaltyDir) => void;
+  /** Called twice a second so the owner can settle an overdue kick (a timeout). */
+  onTick: () => void;
+  /** My own pick for a kick, kept by the owner until it is revealed. */
+  myPick: { kick: number; dir: PenaltyDir } | null;
+  /** Shown instead of the generic "waiting for your opponent" line (e.g. in a game against the computer). */
+  waitingText?: string;
 }
 
 const MARK: Record<PenaltyKick["outcome"], string> = { goal: "⚽", saved: "🧤", miss: "✖" };
@@ -33,26 +40,23 @@ function KickDots({ shootout, side }: { shootout: ShootoutState; side: Side }) {
   );
 }
 
-export function PenaltyShootout({ shootout, names, getPlayer }: Props) {
+export function PenaltyShootout({ shootout, names, getPlayer, onPick, onTick, myPick, waitingText }: Props) {
   const t = useT();
-  const pickPenalty = useBattleStore((s) => s.pickPenalty);
-  const penaltyTick = useBattleStore((s) => s.penaltyTick);
-  const penaltyPick = useBattleStore((s) => s.penaltyPick);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     const timer = setInterval(() => {
       setNow(Date.now());
-      penaltyTick();
+      onTick();
     }, 500);
     return () => clearInterval(timer);
-  }, [penaltyTick]);
+  }, [onTick]);
 
   if (!shootout || shootout.status === "waiting") {
     return (
       <section className={styles.shoot}>
         <h2 className={styles.title}>{t("battle.pen.title")}</h2>
-        <p className={styles.wait}>{t("battle.pen.waiting")}</p>
+        <p className={styles.wait}>{waitingText ?? t("battle.pen.waiting")}</p>
       </section>
     );
   }
@@ -65,7 +69,7 @@ export function PenaltyShootout({ shootout, names, getPlayer }: Props) {
   const last = shootout.kicks[shootout.kicks.length - 1];
 
   const iShoot = current?.shooterSide === me;
-  const myChoice = current && penaltyPick?.kick === current.index ? penaltyPick.dir : null;
+  const myChoice = current && myPick?.kick === current.index ? myPick.dir : null;
   // Locked as soon as I click (before the server echoes my commit back), and still locked after a reload.
   const myCommitted = current ? current.committed.includes(me) || myChoice !== null : false;
   const secondsLeft = current ? Math.max(0, Math.ceil((current.deadline - now) / 1000)) : 0;
@@ -114,7 +118,7 @@ export function PenaltyShootout({ shootout, names, getPlayer }: Props) {
                 className={`${styles.zone} ${myChoice === dir ? styles.zoneChosen : ""}`}
                 disabled={myCommitted || current.phase !== "commit"}
                 aria-pressed={myChoice === dir}
-                onClick={() => pickPenalty(dir)}
+                onClick={() => onPick(dir)}
               >
                 <span className={styles.zoneIcon} aria-hidden="true">
                   {iShoot ? "⚽" : "🧤"}

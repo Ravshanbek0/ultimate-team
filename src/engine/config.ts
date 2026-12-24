@@ -253,3 +253,18 @@ export const CHEMISTRY_MODEL = {
 
 /** How long the live match broadcast spends on one match minute (90 minutes then take about 18 seconds). */
 export const LIVE_MATCH_MS_PER_MINUTE = 200;
+
+/**
+ * Pre-match tactic in the playable tournament (engine/duel.ts, optional). It shifts the team's attack
+ * and defense rating by a few points before the score is drawn. Attacking raises the goals at both
+ * ends (good for the better side, who turns chances into wins); defensive lowers them (good for the
+ * weaker side, who needs a low-scoring game to get a draw or a penalty shootout).
+ */
+export const TACTIC_MODEL = {
+  attacking: { attack: 6, defense: -6 },
+  balanced: { attack: 0, defense: 0 },
+  defensive: { attack: -6, defense: 6 },
+} as const;
+
+export type Tactic = keyof typeof TACTIC_MODEL;
+export const TACTICS: Tactic[] = ["attacking", "balanced", "defensive"];

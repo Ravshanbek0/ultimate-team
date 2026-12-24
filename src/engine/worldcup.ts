@@ -153,7 +153,7 @@ export function buildFixedGroups(teams: CompetitionTeam[]): Group[] {
     .map(([id, groupTeams]) => ({ id, teams: groupTeams }));
 }
 
-function compareStandings(a: GroupStanding, b: GroupStanding): number {
+export function compareStandings(a: GroupStanding, b: GroupStanding): number {
   if (b.points !== a.points) return b.points - a.points;
   const gdA = a.goalsFor - a.goalsAgainst;
   const gdB = b.goalsFor - b.goalsAgainst;

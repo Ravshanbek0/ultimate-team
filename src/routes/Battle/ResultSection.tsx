@@ -31,6 +31,9 @@ export function ResultSection({ finalState, mySide, myName, opponentName, getPla
   const opponentHashMismatch = useBattleStore((s) => s.opponentHashMismatch);
   const revealMatch = useBattleStore((s) => s.revealMatch);
   const markPenaltyReady = useBattleStore((s) => s.markPenaltyReady);
+  const pickPenalty = useBattleStore((s) => s.pickPenalty);
+  const penaltyTick = useBattleStore((s) => s.penaltyTick);
+  const penaltyPick = useBattleStore((s) => s.penaltyPick);
 
   const [liveDone, setLiveDone] = useState(false);
   const [pitchTab, setPitchTab] = useState<"mine" | "opponent">("mine");
@@ -57,7 +60,16 @@ export function ResultSection({ finalState, mySide, myName, opponentName, getPla
         <LiveMatch report={myResult.report} names={names} getPlayer={getPlayer} onDone={finishLive} />
       )}
 
-      {myResult && liveDone && shootoutOpen && <PenaltyShootout shootout={shootout} names={names} getPlayer={getPlayer} />}
+      {myResult && liveDone && shootoutOpen && (
+        <PenaltyShootout
+          shootout={shootout}
+          names={names}
+          getPlayer={getPlayer}
+          onPick={pickPenalty}
+          onTick={penaltyTick}
+          myPick={penaltyPick}
+        />
+      )}
 
       {myResult && liveDone && !shootoutOpen && (
         <>

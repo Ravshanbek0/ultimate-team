@@ -11,29 +11,35 @@ interface Props {
   names: ReportNames;
   getPlayer: (id: string) => Player | undefined;
   onDone: () => void;
+  /** Extra-time goals (minutes 91-120); when given, the broadcast runs to 120' instead of 90'. */
+  extraTime?: DuelReport["moments"] | null;
 }
 
 const HOLD_AFTER_FULL_TIME_MS = 1200;
 
 /** Plays the match as a live broadcast: a clock runs from 0' to 90' and events appear as they happen. */
-export function LiveMatch({ report, names, getPlayer, onDone }: Props) {
+export function LiveMatch({ report, names, getPlayer, onDone, extraTime }: Props) {
   const t = useT();
   const [minute, setMinute] = useState(0);
+  const endMinute = extraTime ? 120 : 90;
   const doneRef = useRef(onDone);
   useEffect(() => {
     doneRef.current = onDone;
   }, [onDone]);
 
   useEffect(() => {
-    if (minute >= 90) {
+    if (minute >= endMinute) {
       const timer = setTimeout(() => doneRef.current(), HOLD_AFTER_FULL_TIME_MS);
       return () => clearTimeout(timer);
     }
     const timer = setTimeout(() => setMinute((m) => m + 1), LIVE_MATCH_MS_PER_MINUTE);
     return () => clearTimeout(timer);
-  }, [minute]);
+  }, [minute, endMinute]);
 
-  const shown = useMemo(() => report.moments.filter((m) => m.minute <= minute), [report, minute]);
+  const shown = useMemo(
+    () => [...report.moments, ...(extraTime ?? [])].filter((m) => m.minute <= minute),
+    [report, extraTime, minute],
+  );
   const lastGoal = [...shown].reverse().find((m) => m.kind === "goal");
   const [scoreMine, scoreTheirs] =
     lastGoal && lastGoal.kind === "goal" ? mineTheirs(names, lastGoal.scoreA, lastGoal.scoreB) : [0, 0];
@@ -62,9 +68,9 @@ export function LiveMatch({ report, names, getPlayer, onDone }: Props) {
         <span className={styles.team}>{names.opponent}</span>
       </div>
       <div className={styles.clock}>
-        <span className={styles.clockText}>{minute >= 90 ? t("battle.live.fullTime") : `${minute}'`}</span>
+        <span className={styles.clockText}>{minute >= endMinute ? t("battle.live.fullTime") : `${minute}'`}</span>
         <div className={styles.track} aria-hidden="true">
-          <span className={styles.fill} style={{ width: `${(Math.min(minute, 90) / 90) * 100}%` }} />
+          <span className={styles.fill} style={{ width: `${(Math.min(minute, endMinute) / endMinute) * 100}%` }} />
         </div>
       </div>
       <ol className={styles.feed}>

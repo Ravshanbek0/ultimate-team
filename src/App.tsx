@@ -6,6 +6,7 @@ import { DraftPage } from "./routes/Draft/DraftPage";
 import { BudgetPage } from "./routes/Budget/BudgetPage";
 import { ResultsPage } from "./routes/Results/ResultsPage";
 import { LobbyPage } from "./routes/Lobby/LobbyPage";
+import { TournamentPage } from "./routes/Tournament/TournamentPage";
 import { BattlePage } from "./routes/Battle/BattlePage";
 import { useBattleStore } from "./stores/battleStore";
 import styles from "./App.module.css";
@@ -31,6 +32,7 @@ export default function App() {
             <Route path="/budget" element={<BudgetPage />} />
             <Route path="/results/:mode" element={<ResultsPage />} />
             <Route path="/results" element={<ResultsPage />} />
+            <Route path="/tournament" element={<TournamentPage />} />
             <Route path="/lobby" element={<LobbyPage />} />
             <Route path="/battle" element={<BattlePage />} />
           </Routes>

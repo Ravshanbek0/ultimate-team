@@ -4,6 +4,7 @@ import { useT } from "../../i18n";
 import { Button } from "../../components/Button/Button";
 import { getPlayer, isDraftComplete, useDraftStore } from "../../stores/draftStore";
 import { useBudgetStore } from "../../stores/budgetStore";
+import { useTournamentStore } from "../../stores/tournamentStore";
 import type { XIEntry } from "../../engine/strength";
 import type { ScenarioKind, WorldCupMonteCarloResult } from "../../engine/montecarlo";
 import type { SimWorkerMessage, SimWorkerRequest } from "../../workers/sim.worker";
@@ -114,6 +115,11 @@ export function ResultsPage() {
     };
   }, [result, scenarioKind, xi]);
 
+  const startTournament = () => {
+    useTournamentStore.getState().begin(xi, t("results.yourTeamName"), mode);
+    navigate("/tournament");
+  };
+
   if (!complete) return null;
 
   return (
@@ -141,6 +147,13 @@ export function ResultsPage() {
         </section>
       ) : (
         <>
+          <section className={styles.playCard}>
+            <p className={styles.playHint}>{t("results.playTournamentHint")}</p>
+            <Button variant="primary" onClick={startTournament}>
+              {t("results.playTournament")}
+            </Button>
+          </section>
+
           <nav className={styles.tabs} role="tablist">
             {TABS.map((key) => (
               <button

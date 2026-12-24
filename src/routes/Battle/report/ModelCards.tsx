@@ -22,7 +22,11 @@ export function ModelCards({ report, names }: { report: DuelReport; names: Repor
         {order.map((side) => {
           const m = report.model[side];
           const opp = report.model[side === "A" ? "B" : "A"];
-          const chem = m.chemAttack !== 0 ? ` (${t("battle.report.method.chem", { v: signed(m.chemAttack) })})` : "";
+          const extras = [
+            m.chemAttack !== 0 ? t("battle.report.method.chem", { v: signed(m.chemAttack) }) : "",
+            m.tacticAttack !== 0 ? t("battle.report.method.tactic", { v: signed(m.tacticAttack) }) : "",
+          ].filter(Boolean);
+          const chem = extras.length > 0 ? ` (${extras.join(", ")})` : "";
           return (
             <p key={side} className={styles.methodRow}>
               {t("battle.report.method.row", {

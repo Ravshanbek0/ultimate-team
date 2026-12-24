@@ -6,7 +6,7 @@ import { generateGoalEvents, generateMatchStats, type MatchStats } from "./match
 import { lineAverage } from "./report";
 import { applyChemistry, computeChemistry, type Chemistry } from "./chemistry";
 import { outcomeProbabilities, poissonPmf, type OutcomeProbabilities } from "./poisson";
-import { DEFENSE_WEIGHTS, DUEL_MODEL, PLAYER_RATING_MODEL, POSITION_LINES } from "./config";
+import { DEFENSE_WEIGHTS, DUEL_MODEL, PLAYER_RATING_MODEL, POSITION_LINES, TACTIC_MODEL, type Tactic } from "./config";
 
 /**
  * 1v1 duel match report. Pure and deterministic from the room seed and the two XIs, so both clients
@@ -68,6 +68,9 @@ export interface DuelModelSide {
   chemDefense: number;
   finalAttack: number;
   finalDefense: number;
+  /** Shift from the pre-match tactic (0 when none was chosen). */
+  tacticAttack: number;
+  tacticDefense: number;
   /** Expected goals: the Poisson mean this team's score was drawn from. */
   xg: number;
 }
@@ -291,15 +294,42 @@ function buildReasons(ctx: ReasonContext): DuelReason[] {
   return reasons.slice(0, m.MAX_REASONS);
 }
 
-/** Simulates the duel and builds the full report. Deterministic from `seed` and the two XIs. */
-export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[]): DuelReport {
-  const m = DUEL_MODEL;
-  const rm = PLAYER_RATING_MODEL;
+export interface DuelOptions {
+  /** Pre-match tactic per side; a missing side plays "balanced" (the 1v1 mode passes none). */
+  tactics?: Partial<Record<Side, Tactic>>;
+}
+
+/** The strengths a duel is drawn from: raw team strength, chemistry, then the tactic shift. */
+function duelSetup(xiA: XIEntry[], xiB: XIEntry[], options: DuelOptions) {
   const baseA = computeTeamStrength(xiA);
   const baseB = computeTeamStrength(xiB);
   const chemistry: Record<Side, Chemistry> = { A: computeChemistry(xiA), B: computeChemistry(xiB) };
-  const strengthA = applyChemistry(baseA, chemistry.A);
-  const strengthB = applyChemistry(baseB, chemistry.B);
+  const shift = (side: Side) => TACTIC_MODEL[options.tactics?.[side] ?? "balanced"];
+  const withTactic = (strength: ReturnType<typeof applyChemistry>, side: Side) => ({
+    ...strength,
+    attack: strength.attack + shift(side).attack,
+    defense: strength.defense + shift(side).defense,
+  });
+  const strengthA = withTactic(applyChemistry(baseA, chemistry.A), "A");
+  const strengthB = withTactic(applyChemistry(baseB, chemistry.B), "B");
+  const xg: Record<Side, number> = {
+    A: computeLambda(strengthA.attack, strengthB.defense, false),
+    B: computeLambda(strengthB.attack, strengthA.defense, false),
+  };
+  return { baseA, baseB, chemistry, strengthA, strengthB, xg, shift };
+}
+
+/** Win/draw/loss odds and expected goals for a match-up, without playing it (for the pre-match screen). */
+export function previewDuel(xiA: XIEntry[], xiB: XIEntry[], options: DuelOptions = {}) {
+  const { xg } = duelSetup(xiA, xiB, options);
+  return { xg, forecast: outcomeProbabilities(xg.A, xg.B) };
+}
+
+/** Simulates the duel and builds the full report. Deterministic from `seed`, the two XIs and the tactics. */
+export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], options: DuelOptions = {}): DuelReport {
+  const m = DUEL_MODEL;
+  const rm = PLAYER_RATING_MODEL;
+  const { baseA, baseB, chemistry, strengthA, strengthB, shift } = duelSetup(xiA, xiB, options);
   const xi: Record<Side, XIEntry[]> = { A: xiA, B: xiB };
 
   // The score: one Poisson draw per team from its expected goals (side A first, then side B).
@@ -419,6 +449,8 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[]): Duel
     chemDefense: chem.defenseBonus,
     finalAttack: round1(final.attack),
     finalDefense: round1(final.defense),
+    tacticAttack: shift(side).attack,
+    tacticDefense: shift(side).defense,
     xg: Math.round(xg[side] * 100) / 100,
   });
   const scoreProb = poissonPmf(goalsA, xg.A) * poissonPmf(goalsB, xg.B);
