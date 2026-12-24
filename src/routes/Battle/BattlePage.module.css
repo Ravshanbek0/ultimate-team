@@ -323,6 +323,8 @@
 .result {
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -377,8 +379,14 @@
   background: var(--color-accent-strong);
 }
 
+.result > * {
+  flex-shrink: 0;
+}
+
 .result > .dock {
   align-self: stretch;
+  position: sticky;
+  bottom: 0;
   margin: auto calc(var(--space-3) * -1) 0;
 }
 

@@ -263,6 +263,10 @@ describe("1v1 flow with two clients", () => {
     expect(h.myResult!.hash).toBe(g.myResult!.hash); // same hash from both points of view
     expect(h.opponentHashMismatch).toBe(false);
     expect(g.opponentHashMismatch).toBe(false);
+    // The detailed report (scorers, assists, ratings, reasons) is identical on both clients and agrees with the score.
+    expect(h.myResult!.report).toEqual(g.myResult!.report);
+    expect(h.myResult!.report.goalsA).toBe(h.myResult!.myGoals);
+    expect(h.myResult!.report.goalsB).toBe(h.myResult!.opponentGoals);
   });
 
   it("a player who reloads mid-auction is put back in the room with the same state", async () => {

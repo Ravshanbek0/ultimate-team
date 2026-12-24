@@ -14,8 +14,8 @@ import {
   type AuctionSide,
   type AuctionState,
 } from "../engine/auction";
-import { computeTeamStrength, type XIEntry } from "../engine/strength";
-import { simulateMatch } from "../engine/match";
+import type { XIEntry } from "../engine/strength";
+import { simulateDuel, type DuelReport } from "../engine/duel";
 import { mulberry32, hashSeed } from "../engine/rng";
 import { getCurrentUser, signInWithEmail, signUpWithEmail, subscribeToAuthUser } from "../firebase/auth";
 import {
@@ -124,6 +124,8 @@ interface BattleMatchResult {
   myGoals: number;
   opponentGoals: number;
   hash: string;
+  /** Who scored, assists, stats, ratings and why: identical on both clients (see engine/duel.ts). */
+  report: DuelReport;
 }
 
 interface BattleState {
@@ -313,15 +315,14 @@ export const useBattleStore = create<BattleState>((set, get) => ({
     const xiB = buildXI(finalState, "B");
     if (xiA.length === 0 || xiB.length === 0) return;
 
-    const strengthA = computeTeamStrength(xiA);
-    const strengthB = computeTeamStrength(xiB);
-    const rng = mulberry32(room.seed + 1); // independent of the auction's own lot-shuffle rng stream
-    const result = simulateMatch(rng, strengthA, strengthB, false, false);
-    const myGoals = mySide === "A" ? result.goalsA : result.goalsB;
-    const opponentGoals = mySide === "A" ? result.goalsB : result.goalsA;
+    // The score is the same draw as before (rng seed + 1, side A then B); the rest of the report is
+    // descriptive detail from a separate rng, so it can never change the result or its hash.
+    const report = simulateDuel(room.seed, xiA, xiB);
+    const myGoals = mySide === "A" ? report.goalsA : report.goalsB;
+    const opponentGoals = mySide === "A" ? report.goalsB : report.goalsA;
 
-    const hash = matchResultHash(room.seed, result.goalsA, result.goalsB);
-    set({ myResult: { myGoals, opponentGoals, hash } });
+    const hash = matchResultHash(room.seed, report.goalsA, report.goalsB);
+    set({ myResult: { myGoals, opponentGoals, hash, report } });
     void writeResultHash(get().roomId!, uid, hash);
   },
 }));

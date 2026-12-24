@@ -178,7 +178,7 @@ export interface LineStrength {
 
 const LINES: PositionLine[] = ["GK", "DEF", "MID", "FWD"];
 
-function lineAverage(xi: XIEntry[], line: PositionLine): number | null {
+export function lineAverage(xi: XIEntry[], line: PositionLine): number | null {
   const values = xi.filter(({ slot }) => POSITION_LINES[slot.position] === line).map(({ slot, player }) => effectiveRating(player, slot.position));
   return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
 }

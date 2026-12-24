@@ -184,3 +184,27 @@ export const PLAYER_RATING_MODEL = {
   MIN: 4.5,
   MAX: 10,
 } as const;
+
+/** 1v1 duel match report (engine/duel.ts): what is shown, and when a reason is worth mentioning. */
+export const DUEL_MODEL = {
+  /** Saved shots shown on the timeline per team (the stats table still counts all of them). */
+  MAX_SAVE_MOMENTS: 3,
+  /** Rating bonus for a goalkeeper per shot on target saved (capped at 5 saves). */
+  GK_SAVE_BONUS: 0.15,
+  /** A position line must differ by this many rating points to count as a strength or weakness. */
+  LINE_EDGE_MIN: 1.5,
+  /** A player at or above this effective rating is called a star of the team. */
+  STAR_RATING_MIN: 82,
+  /** A player this far below the team's average effective rating is called a weak link. */
+  WEAK_LINK_GAP: 5,
+  /** A player must lose at least this many rating points to playing out of position to be called out. */
+  OUT_OF_POSITION_LOSS: 3,
+  /** xG gap that counts as "created clearly better chances". */
+  XG_EDGE_MIN: 0.4,
+  /** Team power gap below which two sides count as evenly matched. */
+  EVEN_POWER_GAP: 1.5,
+  /** Goal difference that counts as a big margin. */
+  BIG_MARGIN: 3,
+  /** At most this many reasons are listed under "why did they win". */
+  MAX_REASONS: 4,
+} as const;

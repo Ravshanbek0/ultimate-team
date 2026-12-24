@@ -12,6 +12,7 @@ import type { Player } from "../../engine/types";
 import playersData from "../../data/players.json";
 import { useBattleStore } from "../../stores/battleStore";
 import { SquadSheet } from "./SquadSheet";
+import { DuelReportView } from "./report/DuelReport";
 import { usePurchaseNotice } from "./usePurchaseNotice";
 import styles from "./BattlePage.module.css";
 
@@ -327,6 +328,18 @@ export function BattlePage() {
               {opponentHashMismatch && <p className={styles.error}>{t("battle.hashMismatch")}</p>}
             </div>
           )}
+
+          {myResult && !opponentHashMismatch && (
+            <DuelReportView
+              report={myResult.report}
+              mySide={mySide}
+              myName={myName ?? ""}
+              opponentName={opponentName}
+              getPlayer={(id) => PLAYERS_BY_ID.get(id)}
+            />
+          )}
+
+          {myResult && <h3 className={styles.resultTitle}>{t("battle.report.squads")}</h3>}
 
           <div className={styles.tabs} role="tablist">
             <button
