@@ -4,14 +4,17 @@ import { computeLambda, simulateMatch, type Side } from "./match";
 import { computeTeamStrength, effectiveRating, pickScorer, type XIEntry } from "./strength";
 import { generateGoalEvents, generateMatchStats, type MatchStats } from "./matchEvents";
 import { lineAverage } from "./report";
+import { applyChemistry, computeChemistry, type Chemistry } from "./chemistry";
+import { outcomeProbabilities, poissonPmf, type OutcomeProbabilities } from "./poisson";
 import { DEFENSE_WEIGHTS, DUEL_MODEL, PLAYER_RATING_MODEL, POSITION_LINES } from "./config";
 
 /**
  * 1v1 duel match report. Pure and deterministic from the room seed and the two XIs, so both clients
- * compute the identical report. The score comes from the very same draw the plain `simulateMatch`
- * call always used (rng `seed + 1`, side A then side B), so the result hash both clients write is
- * unchanged. Everything else (who scored, assists, saves, cards, ratings, the explanation) is
- * descriptive: it is derived from a separate detail rng and can never change who wins.
+ * compute the identical report. The score is one Poisson draw per team (rng `seed + 1`, side A then
+ * side B) from each team's expected goals, which come from its attack against the other's defense,
+ * after the small team-chemistry adjustment (chemistry.ts). Everything else (who scored, assists,
+ * saves, cards, ratings, the explanation) is descriptive: it is derived from a separate detail rng
+ * and can never change who wins.
  */
 
 const SIDES: Side[] = ["A", "B"];
@@ -57,6 +60,26 @@ export interface DuelSideProfile {
   weaknesses: DuelFinding[];
 }
 
+/** What the score model used for one team, so the report can show its working. */
+export interface DuelModelSide {
+  attack: number;
+  defense: number;
+  chemAttack: number;
+  chemDefense: number;
+  finalAttack: number;
+  finalDefense: number;
+  /** Expected goals: the Poisson mean this team's score was drawn from. */
+  xg: number;
+}
+
+/** One attacking route: a team's attackers against the other team's matching defenders. */
+export interface DuelArea {
+  area: "flanks" | "center";
+  attacker: Side;
+  attack: number;
+  defense: number;
+}
+
 export interface DuelReport {
   goalsA: number;
   goalsB: number;
@@ -67,6 +90,11 @@ export interface DuelReport {
   motmId: string | null;
   profiles: Record<Side, DuelSideProfile>;
   reasons: DuelReason[];
+  model: Record<Side, DuelModelSide>;
+  /** Win/draw/loss odds before kick-off, and how likely the exact final score was. */
+  forecast: OutcomeProbabilities & { scoreProb: number };
+  chemistry: Record<Side, Chemistry>;
+  areas: DuelArea[];
 }
 
 function goalkeeperOf(xi: XIEntry[]): Player | null {
@@ -149,11 +177,39 @@ function buildProfile(xi: XIEntry[], opponent: XIEntry[]): DuelSideProfile {
   };
 }
 
+function averageOf(xi: XIEntry[], positions: Position[], pick: (e: XIEntry) => number): number | null {
+  const values = xi.filter(({ slot }) => positions.includes(slot.position)).map(pick);
+  return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+}
+
+/** Each team's attackers against the other team's matching defenders: wide areas and the centre. */
+function buildAreas(xi: Record<Side, XIEntry[]>): DuelArea[] {
+  const areas: DuelArea[] = [];
+  const attackOf = ({ slot, player }: XIEntry) => player.attack * (effectiveRating(player, slot.position) / player.rating);
+  const defenseOf = ({ slot, player }: XIEntry) => player.defense * (effectiveRating(player, slot.position) / player.rating);
+  for (const attacker of SIDES) {
+    const defender = other(attacker);
+    const routes: { area: DuelArea["area"]; att: Position[]; def: Position[] }[] = [
+      { area: "flanks", att: ["RW", "LW"], def: ["RB", "LB"] },
+      { area: "center", att: ["ST", "CAM"], def: ["CB", "CDM"] },
+    ];
+    for (const { area, att, def } of routes) {
+      const attack = averageOf(xi[attacker], att, attackOf);
+      const defense = averageOf(xi[defender], def, defenseOf);
+      if (attack !== null && defense !== null) areas.push({ area, attacker, attack: round1(attack), defense: round1(defense) });
+    }
+  }
+  return areas;
+}
+
 interface ReasonContext {
   goalsA: number;
   goalsB: number;
   xg: Record<Side, number>;
   power: Record<Side, number>;
+  forecast: OutcomeProbabilities;
+  chemistry: Record<Side, Chemistry>;
+  areas: DuelArea[];
   profiles: Record<Side, DuelSideProfile>;
   xi: Record<Side, XIEntry[]>;
   moments: DuelMoment[];
@@ -174,10 +230,14 @@ function buildReasons(ctx: ReasonContext): DuelReason[] {
   const xgLeader: Side | null = Math.abs(xgGap) >= m.XG_EDGE_MIN ? (xgGap > 0 ? "A" : "B") : null;
   const powerGap = ctx.power.A - ctx.power.B;
   const stronger: Side | null = Math.abs(powerGap) > m.EVEN_POWER_GAP ? (powerGap > 0 ? "A" : "B") : null;
+  const winProb: Record<Side, number> = { A: ctx.forecast.winA, B: ctx.forecast.winB };
+  const pct = (p: number) => Math.round(p * 100);
+  const chemTotal = (side: Side) => ctx.chemistry[side].attackBonus + ctx.chemistry[side].defenseBonus;
 
   if (ctx.goalsA === ctx.goalsB) {
     if (ctx.goalsA === 0) add(null, "goalless");
     else add(null, "draw_even");
+    add(null, "draw_forecast", { pct: pct(ctx.forecast.draw) });
     if (stronger) add(stronger, "draw_stronger_held");
     if (xgLeader) add(xgLeader, "xg_edge", { xgWin: xgText(xgLeader), xgLose: xgText(other(xgLeader)) });
     return reasons.slice(0, m.MAX_REASONS);
@@ -189,8 +249,8 @@ function buildReasons(ctx: ReasonContext): DuelReason[] {
 
   if (margin >= m.BIG_MARGIN) add(winner, "big_margin", { diff: margin });
 
-  if (stronger === winner) add(winner, "stronger_team", { powerWin: round1(ctx.power[winner]), powerLose: round1(ctx.power[loser]) });
-  else if (stronger === loser) add(winner, "upset", { powerWin: round1(ctx.power[winner]), powerLose: round1(ctx.power[loser]) });
+  if (winProb[winner] >= 0.5) add(winner, "forecast_fav", { pct: pct(winProb[winner]) });
+  else if (winProb[winner] < m.UPSET_PROB) add(winner, "upset", { pct: pct(winProb[winner]) });
 
   if (xgLeader === winner) add(winner, "xg_edge", { xgWin: xgText(winner), xgLose: xgText(loser) });
   else if (xgLeader === loser) add(winner, "clinical", { xgWin: xgText(winner), xgLose: xgText(loser) });
@@ -200,6 +260,15 @@ function buildReasons(ctx: ReasonContext): DuelReason[] {
     edge: ctx.profiles[winner].lineAvg[line] - ctx.profiles[loser].lineAvg[line],
   })).sort((a, b) => b.edge - a.edge)[0];
   if (lineEdge && lineEdge.edge >= m.LINE_EDGE_MIN) add(winner, "line_edge", { line: lineEdge.line, diff: round1(lineEdge.edge) });
+
+  if (chemTotal(winner) - chemTotal(loser) >= m.CHEMISTRY_EDGE_MIN) {
+    add(winner, "chemistry_edge", { diff: round1(chemTotal(winner) - chemTotal(loser)) });
+  }
+  const areaEdge = ctx.areas
+    .filter((a) => a.attacker === winner)
+    .map((a) => ({ area: a.area, edge: a.attack - a.defense }))
+    .sort((x, y) => y.edge - x.edge)[0];
+  if (areaEdge && areaEdge.edge >= m.AREA_EDGE_MIN) add(winner, "area_edge", { area: areaEdge.area, diff: round1(areaEdge.edge) });
 
   const winnerGoals = ctx.moments.filter((x): x is Extract<DuelMoment, { kind: "goal" }> => x.kind === "goal" && x.side === winner);
   const byScorer = new Map<string, number>();
@@ -226,11 +295,14 @@ function buildReasons(ctx: ReasonContext): DuelReason[] {
 export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[]): DuelReport {
   const m = DUEL_MODEL;
   const rm = PLAYER_RATING_MODEL;
-  const strengthA = computeTeamStrength(xiA);
-  const strengthB = computeTeamStrength(xiB);
+  const baseA = computeTeamStrength(xiA);
+  const baseB = computeTeamStrength(xiB);
+  const chemistry: Record<Side, Chemistry> = { A: computeChemistry(xiA), B: computeChemistry(xiB) };
+  const strengthA = applyChemistry(baseA, chemistry.A);
+  const strengthB = applyChemistry(baseB, chemistry.B);
   const xi: Record<Side, XIEntry[]> = { A: xiA, B: xiB };
 
-  // The score: identical to the original plain simulateMatch call, so result hashes stay compatible.
+  // The score: one Poisson draw per team from its expected goals (side A first, then side B).
   const { goalsA, goalsB } = simulateMatch(mulberry32(seed + 1), strengthA, strengthB, false, false);
   const goals: Record<Side, number> = { A: goalsA, B: goalsB };
   const winner: Side | null = goalsA === goalsB ? null : goalsA > goalsB ? "A" : "B";
@@ -322,11 +394,16 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[]): Duel
 
   const profiles: Record<Side, DuelSideProfile> = { A: buildProfile(xiA, xiB), B: buildProfile(xiB, xiA) };
   const nameById = new Map<string, string>([...xiA, ...xiB].map(({ player }) => [player.id, player.name]));
+  const forecast = outcomeProbabilities(xg.A, xg.B);
+  const areas = buildAreas(xi);
   const reasons = buildReasons({
     goalsA,
     goalsB,
     xg,
     power,
+    forecast,
+    chemistry,
+    areas,
     profiles,
     xi,
     moments,
@@ -335,5 +412,30 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[]): Duel
     motmSide: best?.side ?? null,
   });
 
-  return { goalsA, goalsB, winner, moments, stats, players, motmId: best?.playerId ?? null, profiles, reasons };
+  const modelSide = (base: typeof baseA, chem: Chemistry, final: typeof strengthA, side: Side): DuelModelSide => ({
+    attack: round1(base.attack),
+    defense: round1(base.defense),
+    chemAttack: chem.attackBonus,
+    chemDefense: chem.defenseBonus,
+    finalAttack: round1(final.attack),
+    finalDefense: round1(final.defense),
+    xg: Math.round(xg[side] * 100) / 100,
+  });
+  const scoreProb = poissonPmf(goalsA, xg.A) * poissonPmf(goalsB, xg.B);
+
+  return {
+    goalsA,
+    goalsB,
+    winner,
+    moments,
+    stats,
+    players,
+    motmId: best?.playerId ?? null,
+    profiles,
+    reasons,
+    model: { A: modelSide(baseA, chemistry.A, strengthA, "A"), B: modelSide(baseB, chemistry.B, strengthB, "B") },
+    forecast: { ...forecast, scoreProb },
+    chemistry,
+    areas,
+  };
 }

@@ -16,6 +16,11 @@
             ".write": "auth != null && auth.uid === $uid"
           }
         },
+        "penaltyEvents": {
+          "$eventId": {
+            ".write": "auth != null && !data.exists() && newData.parent().parent().child('players').child(auth.uid).exists() && newData.child('type').val().matches(/^(start|commit|reveal|timeout)$/) && ((newData.child('type').val() === 'start' || newData.child('type').val() === 'timeout') ? true : (newData.child('uid').val() === auth.uid && newData.child('side').val() === (newData.parent().parent().child('hostUid').val() === auth.uid ? 'A' : 'B')))"
+          }
+        },
         "auctionEvents": {
           "$eventId": {
             ".write": "auth != null && !data.exists() && newData.parent().parent().child('players').child(auth.uid).exists() && (newData.child('type').val() === 'tick' ? true : (newData.child('uid').val() === auth.uid && newData.child('side').val() === (newData.parent().parent().child('hostUid').val() === auth.uid ? 'A' : 'B')))"

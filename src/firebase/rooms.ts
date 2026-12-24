@@ -16,6 +16,7 @@ import { getFirebaseDb } from "./app";
 import type { RNG } from "../engine/rng";
 import type { FormationName } from "../engine/formations";
 import type { AuctionSide } from "../engine/auction";
+import type { PenaltyDir } from "../engine/penalty";
 
 /**
  * Realtime Database battle-room logic (section 6), for the budget-duel/Auction 1v1 mode only --
@@ -36,6 +37,8 @@ export interface RoomPlayer {
   /** When `online` last flipped to false, via `onDisconnect`; a number once resolved. Null while online. */
   offlineSince?: number | object | null;
   resultHash?: string;
+  /** Set once this player has finished watching a drawn match and is ready for the penalty shootout. */
+  penaltyReady?: boolean;
 }
 
 export interface Room {
@@ -64,6 +67,19 @@ export interface RoomAuctionEvent {
   slotId?: string;
   amount?: number;
   /** A number once resolved; briefly a serverTimestamp() placeholder right after a client pushes it. */
+  at: number | object;
+}
+
+export interface RoomPenaltyEvent {
+  uid: string;
+  side: AuctionSide;
+  type: "start" | "commit" | "reveal" | "timeout";
+  kick?: number;
+  /** SHA-256 hex of the hidden pick (see engine/penalty.ts). */
+  commit?: string;
+  dir?: PenaltyDir;
+  salt?: string;
+  phase?: "commit" | "reveal";
   at: number | object;
 }
 
@@ -215,6 +231,34 @@ export function subscribeToAuctionEvents(
 export async function submitAuctionEvent(roomId: string, event: Omit<RoomAuctionEvent, "at">): Promise<void> {
   const db = getFirebaseDb();
   await push(ref(db, `rooms/${roomId}/auctionEvents`), { ...event, at: serverTimestamp() });
+}
+
+export function subscribeToPenaltyEvents(
+  roomId: string,
+  callback: (events: RoomPenaltyEvent[]) => void,
+): Unsubscribe {
+  const db = getFirebaseDb();
+  return onValue(ref(db, `rooms/${roomId}/penaltyEvents`), (snapshot) => {
+    const events: RoomPenaltyEvent[] = [];
+    snapshot.forEach((child) => {
+      events.push(child.val() as RoomPenaltyEvent);
+      return false;
+    });
+    callback(events);
+  });
+}
+
+export async function submitPenaltyEvent(roomId: string, event: Omit<RoomPenaltyEvent, "at">): Promise<void> {
+  const db = getFirebaseDb();
+  // Realtime Database rejects `undefined` values, so only the fields that are set are written.
+  const clean = Object.fromEntries(Object.entries(event).filter(([, value]) => value !== undefined));
+  await push(ref(db, `rooms/${roomId}/penaltyEvents`), { ...clean, at: serverTimestamp() });
+}
+
+/** Marks this player as done watching a drawn match, so the shootout can start for both at once. */
+export async function markPenaltyReady(roomId: string, uid: string): Promise<void> {
+  const db = getFirebaseDb();
+  await update(ref(db, `rooms/${roomId}/players/${uid}`), { penaltyReady: true });
 }
 
 export async function writeFinalTeam(roomId: string, uid: string, team: Record<string, string | null>): Promise<void> {

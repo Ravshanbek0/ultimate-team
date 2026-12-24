@@ -2,7 +2,6 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useT } from "../../i18n";
 import { Button } from "../../components/Button/Button";
-import { Pitch } from "../../components/Pitch/Pitch";
 import { TierBadge } from "../../components/TierBadge/TierBadge";
 import { playerTier } from "../../engine/draftTiers";
 import { positionPenalty } from "../../engine/strength";
@@ -12,7 +11,7 @@ import type { Player } from "../../engine/types";
 import playersData from "../../data/players.json";
 import { useBattleStore } from "../../stores/battleStore";
 import { SquadSheet } from "./SquadSheet";
-import { DuelReportView } from "./report/DuelReport";
+import { ResultSection } from "./ResultSection";
 import { usePurchaseNotice } from "./usePurchaseNotice";
 import styles from "./BattlePage.module.css";
 
@@ -33,18 +32,14 @@ export function BattlePage() {
   const mySide = useBattleStore((s) => s.mySide);
   const auctionState = useBattleStore((s) => s.auctionState);
   const finalState = useBattleStore((s) => s.finalState);
-  const myResult = useBattleStore((s) => s.myResult);
-  const opponentHashMismatch = useBattleStore((s) => s.opponentHashMismatch);
   const bidError = useBattleStore((s) => s.bidError);
   const bid = useBattleStore((s) => s.bid);
   const pass = useBattleStore((s) => s.pass);
   const tickIfExpired = useBattleStore((s) => s.tickIfExpired);
   const checkForfeit = useBattleStore((s) => s.checkForfeit);
-  const revealMatch = useBattleStore((s) => s.revealMatch);
   const leaveRoom = useBattleStore((s) => s.leaveRoom);
 
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
-  const [pitchTab, setPitchTab] = useState<"mine" | "opponent">("mine");
   const [squadOpen, setSquadOpen] = useState(false);
   const purchase = usePurchaseNotice(auctionState, mySide);
   const leavingRef = useRef(false);
@@ -317,66 +312,13 @@ export function BattlePage() {
       )}
 
       {finalState && (
-        <section className={styles.result}>
-          <h2 className={styles.resultTitle}>{t("battle.auctionComplete")}</h2>
-
-          {myResult && (
-            <div className={styles.finalScore}>
-              <span className={styles.scoreLine}>
-                {myResult.myGoals} - {myResult.opponentGoals}
-              </span>
-              {opponentHashMismatch && <p className={styles.error}>{t("battle.hashMismatch")}</p>}
-            </div>
-          )}
-
-          {myResult && !opponentHashMismatch && (
-            <DuelReportView
-              report={myResult.report}
-              mySide={mySide}
-              myName={myName ?? ""}
-              opponentName={opponentName}
-              getPlayer={(id) => PLAYERS_BY_ID.get(id)}
-            />
-          )}
-
-          {myResult && <h3 className={styles.resultTitle}>{t("battle.report.squads")}</h3>}
-
-          <div className={styles.tabs} role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={pitchTab === "mine"}
-              className={`${styles.tab} ${pitchTab === "mine" ? styles.tabActive : ""}`}
-              onClick={() => setPitchTab("mine")}
-            >
-              {myName}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={pitchTab === "opponent"}
-              className={`${styles.tab} ${pitchTab === "opponent" ? styles.tabActive : ""}`}
-              onClick={() => setPitchTab("opponent")}
-            >
-              {opponentName}
-            </button>
-          </div>
-
-          <Pitch
-            formation={finalState.formation}
-            slots={finalState.slots}
-            assignments={finalState.sides[pitchTab === "mine" ? mySide : otherSide].assignments}
-            getPlayer={(id) => PLAYERS_BY_ID.get(id)}
-          />
-
-          {!myResult && (
-            <div className={styles.dock}>
-              <Button variant="primary" className={styles.bidBtn} onClick={revealMatch}>
-                {t("battle.revealMatch")}
-              </Button>
-            </div>
-          )}
-        </section>
+        <ResultSection
+          finalState={finalState}
+          mySide={mySide}
+          myName={myName ?? ""}
+          opponentName={opponentName}
+          getPlayer={(id) => PLAYERS_BY_ID.get(id)}
+        />
       )}
     </main>
   );

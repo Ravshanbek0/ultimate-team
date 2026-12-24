@@ -237,3 +237,57 @@ describe("rooms .read", () => {
     await assertFails(get(ref(anon.database(), "rooms/room-1")));
   });
 });
+
+describe("rooms/{roomId}/penaltyEvents/{eventId}", () => {
+  beforeEach(() =>
+    seedRoom("room-1", baseRoom({ players: { [HOST_UID]: player("Host"), [GUEST_UID]: player("Guest") } })),
+  );
+
+  it("lets each participant commit a hidden pick labeled with their true side", async () => {
+    const host = testEnv.authenticatedContext(HOST_UID);
+    const guest = testEnv.authenticatedContext(GUEST_UID);
+    await assertSucceeds(
+      set(ref(host.database(), "rooms/room-1/penaltyEvents/e1"), { uid: HOST_UID, side: "A", type: "commit", kick: 0, commit: "abc", at: 1 }),
+    );
+    await assertSucceeds(
+      set(ref(guest.database(), "rooms/room-1/penaltyEvents/e2"), { uid: GUEST_UID, side: "B", type: "commit", kick: 0, commit: "def", at: 2 }),
+    );
+  });
+
+  it("rejects the guest committing or revealing as the host's side (A)", async () => {
+    const guest = testEnv.authenticatedContext(GUEST_UID);
+    await assertFails(
+      set(ref(guest.database(), "rooms/room-1/penaltyEvents/e1"), { uid: GUEST_UID, side: "A", type: "commit", kick: 0, commit: "x", at: 1 }),
+    );
+    await assertFails(
+      set(ref(guest.database(), "rooms/room-1/penaltyEvents/e2"), { uid: HOST_UID, side: "A", type: "reveal", kick: 0, dir: "L", salt: "s", at: 1 }),
+    );
+  });
+
+  it("rejects a non-participant and an unknown event type", async () => {
+    const stranger = testEnv.authenticatedContext(STRANGER_UID);
+    await assertFails(
+      set(ref(stranger.database(), "rooms/room-1/penaltyEvents/e1"), { uid: STRANGER_UID, side: "A", type: "commit", kick: 0, commit: "x", at: 1 }),
+    );
+    const host = testEnv.authenticatedContext(HOST_UID);
+    await assertFails(
+      set(ref(host.database(), "rooms/room-1/penaltyEvents/e2"), { uid: HOST_UID, side: "A", type: "win", kick: 0, at: 1 }),
+    );
+  });
+
+  it("is append-only: an existing event cannot be overwritten", async () => {
+    const host = testEnv.authenticatedContext(HOST_UID);
+    await set(ref(host.database(), "rooms/room-1/penaltyEvents/e1"), { uid: HOST_UID, side: "A", type: "commit", kick: 0, commit: "first", at: 1 });
+    await assertFails(
+      set(ref(host.database(), "rooms/room-1/penaltyEvents/e1"), { uid: HOST_UID, side: "A", type: "commit", kick: 0, commit: "second", at: 2 }),
+    );
+  });
+
+  it("lets either participant write start and timeout events (side-independent signals)", async () => {
+    const guest = testEnv.authenticatedContext(GUEST_UID);
+    await assertSucceeds(set(ref(guest.database(), "rooms/room-1/penaltyEvents/e1"), { uid: GUEST_UID, side: "B", type: "start", at: 1 }));
+    await assertSucceeds(
+      set(ref(guest.database(), "rooms/room-1/penaltyEvents/e2"), { uid: GUEST_UID, side: "A", type: "timeout", kick: 0, phase: "commit", at: 2 }),
+    );
+  });
+});

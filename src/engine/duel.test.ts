@@ -7,6 +7,7 @@ import { mulberry32 } from "./rng";
 import { simulateMatch } from "./match";
 import { computeTeamStrength, type XIEntry } from "./strength";
 import { simulateDuel, type DuelMoment } from "./duel";
+import { applyChemistry, computeChemistry } from "./chemistry";
 
 const PLAYERS = playersData as Player[];
 const BY_ID = new Map(PLAYERS.map((p) => [p.id, p]));
@@ -29,10 +30,12 @@ type GoalMoment = Extract<DuelMoment, { kind: "goal" }>;
 const goalsOf = (moments: DuelMoment[]): GoalMoment[] => moments.filter((m): m is GoalMoment => m.kind === "goal");
 
 describe("simulateDuel", () => {
-  it("keeps the same score the plain match draw gives, so result hashes stay compatible", () => {
+  it("draws the score from the chemistry-adjusted strengths with the plain match draw (rng seed + 1, A then B)", () => {
     for (let seed = 1; seed <= 25; seed++) {
       const { xiA, xiB } = teams(seed);
-      const plain = simulateMatch(mulberry32(seed + 1), computeTeamStrength(xiA), computeTeamStrength(xiB), false, false);
+      const adjA = applyChemistry(computeTeamStrength(xiA), computeChemistry(xiA));
+      const adjB = applyChemistry(computeTeamStrength(xiB), computeChemistry(xiB));
+      const plain = simulateMatch(mulberry32(seed + 1), adjA, adjB, false, false);
       const report = simulateDuel(seed, xiA, xiB);
       expect([report.goalsA, report.goalsB]).toEqual([plain.goalsA, plain.goalsB]);
     }
@@ -100,7 +103,7 @@ describe("simulateDuel", () => {
         expect(report.reasons.length).toBeGreaterThan(0);
         for (const r of report.reasons) expect(r.side).toBe(report.winner);
       }
-      expect(report.reasons.length).toBeLessThanOrEqual(4);
+      expect(report.reasons.length).toBeLessThanOrEqual(6);
     }
     expect(wins).toBeGreaterThan(0);
     expect(draws).toBeGreaterThan(0);
@@ -144,6 +147,47 @@ describe("simulateDuel", () => {
     const finding = report.profiles.A.weaknesses.find((w) => w.code === "out_of_position");
     expect(finding?.params.name).toBe(striker.player.name);
     expect(finding?.params.position).toBe("CB");
+  });
+
+  it("shows its working: forecast odds sum to one, the exact score has a real probability, numbers add up", () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const { xiA, xiB } = teams(seed);
+      const r = simulateDuel(seed, xiA, xiB);
+      expect(r.forecast.winA + r.forecast.draw + r.forecast.winB).toBeCloseTo(1, 6);
+      expect(r.forecast.scoreProb).toBeGreaterThan(0);
+      expect(r.forecast.scoreProb).toBeLessThan(1);
+      for (const side of ["A", "B"] as const) {
+        const m = r.model[side];
+        expect(m.finalAttack).toBeCloseTo(m.attack + m.chemAttack, 0);
+        expect(m.finalDefense).toBeCloseTo(m.defense + m.chemDefense, 0);
+        expect(m.xg).toBeGreaterThan(0);
+      }
+      expect(r.model.A.xg).toBeCloseTo(r.stats.xgA, 2);
+    }
+  });
+
+  it("names the pre-match favourite as the reason when the favourite wins, and calls a long shot an upset", () => {
+    let sawFav = false;
+    let sawUpset = false;
+    for (let seed = 1; seed <= 600; seed++) {
+      const { xiA, xiB } = teams((seed % 12) + 1);
+      // Side B is made clearly weaker, so A is the favourite and a B win is a long shot.
+      const weakB = xiB.map((e) => ({ ...e, player: { ...e.player, attack: e.player.attack - 9, defense: e.player.defense - 9, gk: e.player.gk === undefined ? undefined : e.player.gk - 9 } }));
+      const r = simulateDuel(seed, xiA, weakB);
+      if (!r.winner) continue;
+      const p = r.winner === "A" ? r.forecast.winA : r.forecast.winB;
+      const codes = r.reasons.map((x) => x.code);
+      if (p >= 0.5) {
+        sawFav = true;
+        expect(codes).toContain("forecast_fav");
+        expect(codes).not.toContain("upset");
+      } else if (p < 0.33) {
+        sawUpset = true;
+        expect(codes).toContain("upset");
+      }
+    }
+    expect(sawFav).toBe(true);
+    expect(sawUpset).toBe(true);
   });
 
   it("works for every formation without throwing", () => {

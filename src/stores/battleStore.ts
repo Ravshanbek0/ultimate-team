@@ -16,6 +16,13 @@ import {
 } from "../engine/auction";
 import type { XIEntry } from "../engine/strength";
 import { simulateDuel, type DuelReport } from "../engine/duel";
+import {
+  penaltyCommit,
+  replayShootout,
+  type PenaltyDir,
+  type PenaltyEvent,
+  type ShootoutState,
+} from "../engine/penalty";
 import { mulberry32, hashSeed } from "../engine/rng";
 import { getCurrentUser, signInWithEmail, signUpWithEmail, subscribeToAuthUser } from "../firebase/auth";
 import {
@@ -24,15 +31,19 @@ import {
   joinRoomByCode,
   sideForUid,
   setRoomStatus,
+  markPenaltyReady,
   subscribeToAuctionEvents,
+  subscribeToPenaltyEvents,
   subscribeToRoom,
   submitAuctionEvent,
+  submitPenaltyEvent,
   writeFinalTeam,
   rejoinRoom,
   writeResultHash,
   type JoinRoomError,
   type Room,
   type RoomAuctionEvent,
+  type RoomPenaltyEvent,
   type RoomWithId,
 } from "../firebase/rooms";
 
@@ -128,6 +139,13 @@ interface BattleMatchResult {
   report: DuelReport;
 }
 
+/** My own hidden pick for a kick, kept only in memory until it is revealed (never written in the clear). */
+interface PenaltyPick {
+  kick: number;
+  dir: PenaltyDir;
+  salt: string;
+}
+
 interface BattleState {
   uid: string | null;
   roomId: string | null;
@@ -141,6 +159,9 @@ interface BattleState {
   joinError: JoinRoomError | null;
   /** True while a room saved before a page reload is being re-entered (the Battle page waits instead of bouncing to the lobby). */
   resuming: boolean;
+  /** The penalty shootout, replayed from the shared event log (null until the auction is complete). */
+  shootout: ShootoutState | null;
+  penaltyPick: PenaltyPick | null;
 
   init: () => void;
   signUp: (email: string, password: string) => Promise<void>;
@@ -153,12 +174,20 @@ interface BattleState {
   tickIfExpired: () => void;
   checkForfeit: () => void;
   revealMatch: () => void;
+  markPenaltyReady: () => void;
+  pickPenalty: (dir: PenaltyDir) => void;
+  penaltyTick: () => void;
 }
 
 let unsubRoom: (() => void) | null = null;
 let unsubEvents: (() => void) | null = null;
 let unsubAuth: (() => void) | null = null;
+let unsubPenalty: (() => void) | null = null;
 let latestEvents: RoomAuctionEvent[] = [];
+let latestPenaltyEvents: RoomPenaltyEvent[] = [];
+let penaltyStartSubmitted = false;
+let lastPenaltyTimeoutAt = 0;
+const revealedKicks = new Set<number>();
 let lastTickSubmittedAt = 0;
 let finalTeamWritten = false;
 
@@ -167,7 +196,13 @@ function stopSubscriptions(): void {
   unsubEvents?.();
   unsubRoom = null;
   unsubEvents = null;
+  unsubPenalty?.();
+  unsubPenalty = null;
   latestEvents = [];
+  latestPenaltyEvents = [];
+  penaltyStartSubmitted = false;
+  lastPenaltyTimeoutAt = 0;
+  revealedKicks.clear();
   lastTickSubmittedAt = 0;
   finalTeamWritten = false;
 }
@@ -184,6 +219,8 @@ export const useBattleStore = create<BattleState>((set, get) => ({
   bidError: null,
   joinError: null,
   resuming: loadActiveRoom() !== null,
+  shootout: null,
+  penaltyPick: null,
 
   init: () => {
     // Resolve any session Firebase Auth already restored (e.g. on reload), then keep listening
@@ -245,6 +282,8 @@ export const useBattleStore = create<BattleState>((set, get) => ({
       auctionState: null,
       finalState: null,
       myResult: null,
+      shootout: null,
+      penaltyPick: null,
       opponentHashMismatch: false,
       bidError: null,
       joinError: null,
@@ -325,7 +364,97 @@ export const useBattleStore = create<BattleState>((set, get) => ({
     set({ myResult: { myGoals, opponentGoals, hash, report } });
     void writeResultHash(get().roomId!, uid, hash);
   },
+
+  markPenaltyReady: () => {
+    const { roomId, uid, myResult } = get();
+    if (!roomId || !uid || !myResult || myResult.report.goalsA !== myResult.report.goalsB) return;
+    markPenaltyReady(roomId, uid).catch(() => {
+      // Not fatal: the next state change retries nothing, but the shootout also starts once the other side is ready.
+    });
+  },
+
+  pickPenalty: (dir) => {
+    const { roomId, uid, mySide, room, shootout, penaltyPick } = get();
+    const current = shootout?.current;
+    if (!roomId || !uid || !mySide || !room || !current || current.phase !== "commit") return;
+    if (current.committed.includes(mySide) || penaltyPick?.kick === current.index) return;
+    const salt = randomSalt();
+    set({ penaltyPick: { kick: current.index, dir, salt } });
+    submitPenaltyEvent(roomId, {
+      uid,
+      side: mySide,
+      type: "commit",
+      kick: current.index,
+      commit: penaltyCommit(room.seed, current.index, mySide, dir, salt),
+    }).catch(() => {
+      // The commit never reached the room: forget the pick so the player can choose again.
+      if (get().penaltyPick?.kick === current.index) set({ penaltyPick: null });
+    });
+  },
+
+  penaltyTick: () => {
+    const { roomId, uid, mySide, shootout } = get();
+    const current = shootout?.current;
+    if (!roomId || !uid || !mySide || !current) return;
+    const now = Date.now();
+    if (now < current.deadline) return;
+    if (now - lastPenaltyTimeoutAt < 2500) return; // debounce: one timeout attempt per couple of seconds
+    lastPenaltyTimeoutAt = now;
+    submitPenaltyEvent(roomId, { uid, side: mySide, type: "timeout", kick: current.index, phase: current.phase }).catch(() => {});
+  },
 }));
+
+/** 16 random bytes as hex: the salt that hides a committed penalty pick. */
+function randomSalt(): string {
+  const bytes = new Uint8Array(16);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Replays the shootout from the shared log, then starts it, reveals my pick or both as needed. */
+function syncShootout(
+  roomId: string,
+  room: RoomWithId,
+  set: (partial: Partial<BattleState>) => void,
+  get: () => BattleState,
+): void {
+  const { finalState, uid, mySide } = get();
+  if (!finalState || !uid || !mySide) return;
+  const events: PenaltyEvent[] = [];
+  for (const e of latestPenaltyEvents) {
+    const side = sideForUid(room, e.uid);
+    if (!side || typeof e.at !== "number") continue;
+    events.push({ side, type: e.type, kick: e.kick, commit: e.commit, dir: e.dir, salt: e.salt, phase: e.phase, at: e.at });
+  }
+  const shootout = replayShootout(room.seed, buildXI(finalState, "A"), buildXI(finalState, "B"), events);
+  set({ shootout });
+
+  const players = Object.values(room.players ?? {});
+  if (shootout.status === "waiting" && !penaltyStartSubmitted && players.length === 2 && players.every((p) => p.penaltyReady)) {
+    penaltyStartSubmitted = true;
+    submitPenaltyEvent(roomId, { uid, side: mySide, type: "start" }).catch(() => {
+      penaltyStartSubmitted = false; // try again on the next update
+    });
+  }
+
+  const current = shootout.current;
+  const pick = get().penaltyPick;
+  if (
+    current &&
+    current.phase === "reveal" &&
+    pick &&
+    pick.kick === current.index &&
+    current.committed.includes(mySide) &&
+    !current.revealed.includes(mySide) &&
+    !revealedKicks.has(pick.kick)
+  ) {
+    revealedKicks.add(pick.kick);
+    submitPenaltyEvent(roomId, { uid, side: mySide, type: "reveal", kick: pick.kick, dir: pick.dir, salt: pick.salt }).catch(() => {
+      revealedKicks.delete(pick.kick); // try again on the next update
+    });
+  }
+}
 
 /** Recomputes everything derived from the latest known room + event log, and applies it to the store. */
 function recomputeAndApply(
@@ -350,6 +479,8 @@ function recomputeAndApply(
       void setRoomStatus(roomId, "playing");
     }
   }
+
+  syncShootout(roomId, room, set, get);
 
   // Client-side result-integrity check (section 6): if both sides have reported a hash
   // and they don't match, flag it instead of trusting either client's reported score.
@@ -410,5 +541,12 @@ function attachRoom(
     const room = get().room;
     if (!room) return;
     recomputeAndApply(roomId, room, set, get);
+  });
+
+  unsubPenalty = subscribeToPenaltyEvents(roomId, (events) => {
+    latestPenaltyEvents = events;
+    const room = get().room;
+    if (!room) return;
+    syncShootout(roomId, room, set, get);
   });
 }

@@ -4,7 +4,8 @@ import type { Player } from "../engine/types";
 import { priceFor } from "../engine/pricing";
 import { positionPenalty } from "../engine/strength";
 import { POSITION_PENALTY } from "../engine/config";
-import type { Room, RoomAuctionEvent, RoomWithId } from "../firebase/rooms";
+import type { Room, RoomAuctionEvent, RoomPenaltyEvent, RoomWithId } from "../firebase/rooms";
+import type { PenaltyDir } from "../engine/penalty";
 
 /**
  * Two real `battleStore` instances (one per player, each with its own module graph) talking
@@ -20,6 +21,8 @@ class FakeDatabase {
   events = new Map<string, RoomAuctionEvent[]>();
   roomListeners = new Map<string, Set<Listener<RoomWithId | null>>>();
   eventListeners = new Map<string, Set<Listener<RoomAuctionEvent[]>>>();
+  penaltyEvents = new Map<string, RoomPenaltyEvent[]>();
+  penaltyListeners = new Map<string, Set<Listener<RoomPenaltyEvent[]>>>();
   nextId = 1;
 
   snapshot(roomId: string): RoomWithId | null {
@@ -34,6 +37,12 @@ class FakeDatabase {
   notifyEvents(roomId: string): void {
     queueMicrotask(() =>
       this.eventListeners.get(roomId)?.forEach((cb) => cb(structuredClone(this.events.get(roomId) ?? []))),
+    );
+  }
+
+  notifyPenalty(roomId: string): void {
+    queueMicrotask(() =>
+      this.penaltyListeners.get(roomId)?.forEach((cb) => cb(structuredClone(this.penaltyEvents.get(roomId) ?? []))),
     );
   }
 
@@ -111,6 +120,21 @@ async function makeClient(db: FakeDatabase, uid: string) {
         db.events.get(roomId)!.push({ ...event, at: Date.now() } as RoomAuctionEvent);
         db.notifyEvents(roomId);
       },
+      subscribeToPenaltyEvents: (roomId: string, cb: Listener<RoomPenaltyEvent[]>) => {
+        const set = db.penaltyListeners.get(roomId) ?? new Set();
+        db.penaltyListeners.set(roomId, set);
+        set.add(cb);
+        queueMicrotask(() => cb(structuredClone(db.penaltyEvents.get(roomId) ?? [])));
+        return () => set.delete(cb);
+      },
+      submitPenaltyEvent: async (roomId: string, event: Omit<RoomPenaltyEvent, "at">) => {
+        const list = db.penaltyEvents.get(roomId) ?? [];
+        db.penaltyEvents.set(roomId, list);
+        list.push({ ...event, at: Date.now() } as RoomPenaltyEvent);
+        db.notifyPenalty(roomId);
+      },
+      markPenaltyReady: async (roomId: string, writerUid: string) =>
+        db.patchPlayer(roomId, writerUid, { penaltyReady: true }),
       writeFinalTeam: async (roomId: string, writerUid: string, team: Record<string, string | null>) =>
         db.patchPlayer(roomId, writerUid, { team, ready: true }),
       setRoomStatus: async (roomId: string, status: Room["status"]) => {
@@ -267,6 +291,94 @@ describe("1v1 flow with two clients", () => {
     expect(h.myResult!.report).toEqual(g.myResult!.report);
     expect(h.myResult!.report.goalsA).toBe(h.myResult!.myGoals);
     expect(h.myResult!.report.goalsB).toBe(h.myResult!.opponentGoals);
+  });
+
+  it("a drawn match goes to a penalty shootout both players play with hidden picks, and both agree on the winner", async () => {
+    const db = new FakeDatabase();
+    const { host, guest } = await startRoom(db);
+    await playWholeAuction(host, guest);
+    await flush();
+    host.useBattleStore.getState().revealMatch();
+    guest.useBattleStore.getState().revealMatch();
+    await flush();
+    // Force a drawn result on both clients (the shootout itself only depends on the seed and the two XIs).
+    for (const c of [host, guest]) {
+      const r = c.useBattleStore.getState().myResult!;
+      c.useBattleStore.setState({ myResult: { ...r, report: { ...r.report, goalsA: 1, goalsB: 1 } } });
+    }
+    host.useBattleStore.getState().markPenaltyReady();
+    await flush();
+    expect(host.useBattleStore.getState().shootout?.status).toBe("waiting"); // only one side is ready
+    guest.useBattleStore.getState().markPenaltyReady();
+    await flush();
+    await flush();
+    expect(host.useBattleStore.getState().shootout?.status).toBe("running");
+    expect(db.penaltyEvents.get("room1")!.filter((e) => e.type === "start")).toHaveLength(2); // both asked, only the first counts
+
+    const dirs: PenaltyDir[] = ["L", "C", "R"];
+    for (let i = 0; i < 80; i++) {
+      const state = host.useBattleStore.getState().shootout!;
+      if (state.status === "finished") break;
+      for (const [n, client] of [host, guest].entries()) {
+        const cur = client.useBattleStore.getState().shootout?.current;
+        const side = client.useBattleStore.getState().mySide!;
+        if (cur?.phase === "commit" && !cur.committed.includes(side)) {
+          client.useBattleStore.getState().pickPenalty(dirs[(i + n) % 3]);
+          await flush();
+        }
+      }
+      await flush();
+      await flush();
+      // While picks are hidden, nothing in the shared log may contain a direction before the reveal phase.
+      for (const e of db.penaltyEvents.get("room1")!) if (e.type === "commit") expect(e.dir).toBeUndefined();
+    }
+
+    const h = host.useBattleStore.getState().shootout!;
+    const g = guest.useBattleStore.getState().shootout!;
+    expect(h.status).toBe("finished");
+    expect(g).toEqual(h);
+    expect(h.winner).not.toBeNull();
+    expect(h.kicks.every((k) => !k.shotAuto && !k.diveAuto)).toBe(true);
+    expect(h.score[h.winner!]).toBeGreaterThan(h.score[h.winner === "A" ? "B" : "A"]);
+  });
+
+  it("a kick where one player never picks is settled by the timeout with an automatic pick", async () => {
+    const db = new FakeDatabase();
+    const { host, guest } = await startRoom(db);
+    await playWholeAuction(host, guest);
+    await flush();
+    host.useBattleStore.getState().revealMatch();
+    guest.useBattleStore.getState().revealMatch();
+    await flush();
+    for (const c of [host, guest]) {
+      const r = c.useBattleStore.getState().myResult!;
+      c.useBattleStore.setState({ myResult: { ...r, report: { ...r.report, goalsA: 0, goalsB: 0 } } });
+      c.useBattleStore.getState().markPenaltyReady();
+    }
+    await flush();
+    await flush();
+    expect(host.useBattleStore.getState().shootout?.status).toBe("running");
+
+    host.useBattleStore.getState().pickPenalty("L"); // the guest stays silent
+    await flush();
+    host.useBattleStore.getState().penaltyTick();
+    await flush();
+    expect(host.useBattleStore.getState().shootout?.kicks).toHaveLength(0); // too early: nothing happens
+
+    await step(16_000);
+    host.useBattleStore.getState().penaltyTick();
+    await flush();
+    await flush();
+    const h = host.useBattleStore.getState().shootout!;
+    // The host committed, so it still has to reveal; that happens automatically and settles the kick.
+    await flush();
+    const settled = host.useBattleStore.getState().shootout!;
+    expect(settled.kicks.length).toBeGreaterThanOrEqual(1);
+    const first = settled.kicks[0];
+    const guestIsShooter = settled.firstSide === "B";
+    expect(guestIsShooter ? first.shotAuto : first.diveAuto).toBe(true);
+    expect(guest.useBattleStore.getState().shootout).toEqual(settled);
+    expect(h.status).not.toBe("waiting");
   });
 
   it("a player who reloads mid-auction is put back in the room with the same state", async () => {

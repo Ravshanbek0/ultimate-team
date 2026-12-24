@@ -3,6 +3,7 @@ import { useT } from "../../../i18n";
 import type { DuelReport } from "../../../engine/duel";
 import type { Side } from "../../../engine/match";
 import type { Player } from "../../../engine/types";
+import type { ShootoutState } from "../../../engine/penalty";
 import { SummaryTab } from "./SummaryTab";
 import { StatsTab } from "./StatsTab";
 import { AnalysisTab } from "./AnalysisTab";
@@ -19,9 +20,10 @@ interface Props {
   myName: string;
   opponentName: string;
   getPlayer: (id: string) => Player | undefined;
+  shootout?: ShootoutState | null;
 }
 
-export function DuelReportView({ report, mySide, myName, opponentName, getPlayer }: Props) {
+export function DuelReportView({ report, mySide, myName, opponentName, getPlayer, shootout }: Props) {
   const t = useT();
   const [tab, setTab] = useState<Tab>("summary");
   const names: ReportNames = { mine: myName, opponent: opponentName, mySide };
@@ -42,7 +44,7 @@ export function DuelReportView({ report, mySide, myName, opponentName, getPlayer
           </button>
         ))}
       </div>
-      {tab === "summary" && <SummaryTab report={report} names={names} getPlayer={getPlayer} />}
+      {tab === "summary" && <SummaryTab report={report} names={names} getPlayer={getPlayer} shootout={shootout} />}
       {tab === "stats" && <StatsTab report={report} names={names} />}
       {tab === "analysis" && <AnalysisTab report={report} names={names} />}
       {tab === "ratings" && <RatingsTab report={report} names={names} getPlayer={getPlayer} />}

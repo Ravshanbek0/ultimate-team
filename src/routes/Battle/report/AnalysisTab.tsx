@@ -2,6 +2,7 @@ import { useT } from "../../../i18n";
 import type { DuelReport } from "../../../engine/duel";
 import type { Side } from "../../../engine/match";
 import { findingText, sideName, type ReportNames } from "./reportText";
+import { ModelCards } from "./ModelCards";
 import styles from "./DuelReport.module.css";
 
 export function AnalysisTab({ report, names }: { report: DuelReport; names: ReportNames }) {
@@ -9,6 +10,7 @@ export function AnalysisTab({ report, names }: { report: DuelReport; names: Repo
   const other: Side = names.mySide === "A" ? "B" : "A";
   return (
     <div className={styles.stack}>
+      <ModelCards report={report} names={names} />
       {[names.mySide, other].map((side) => (
         <section key={side} className={styles.card}>
           <h3 className={styles.cardTitle}>{sideName(names, side)}</h3>

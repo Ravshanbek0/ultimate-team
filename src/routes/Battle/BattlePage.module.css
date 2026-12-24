@@ -440,3 +440,9 @@
   font-size: 0.85rem;
   font-weight: 600;
 }
+
+.penScore {
+  font-size: 0.95rem;
+  color: var(--color-text-dim);
+  font-weight: 600;
+}

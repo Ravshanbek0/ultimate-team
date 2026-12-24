@@ -310,3 +310,77 @@
 .rateLow {
   background: color-mix(in srgb, var(--color-danger) 30%, var(--color-surface));
 }
+
+.forecastBar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.fcMine {
+  background: var(--color-accent);
+}
+
+.fcDraw {
+  background: var(--color-text-muted);
+}
+
+.fcTheirs {
+  background: var(--color-blue-accent);
+}
+
+.forecastLegend {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: 0.8rem;
+  color: var(--color-text-dim);
+}
+
+.forecastLegend span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hint {
+  margin: var(--space-2) 0 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--color-text-dim);
+}
+
+.methodRow {
+  margin: 0 0 var(--space-2);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.methodRow strong {
+  color: var(--color-gold-strong);
+}
+
+.areaRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  font-size: 0.85rem;
+}
+
+.areaDiff {
+  font-family: var(--font-heading);
+  white-space: nowrap;
+}
+
+.areaGood {
+  color: var(--color-success);
+}
+
+.areaBad {
+  color: var(--color-danger);
+}

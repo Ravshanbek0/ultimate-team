@@ -1,0 +1,120 @@
+import { useMemo, useState } from "react";
+import { useT } from "../../i18n";
+import { Button } from "../../components/Button/Button";
+import { Pitch } from "../../components/Pitch/Pitch";
+import type { AuctionSide, AuctionState } from "../../engine/auction";
+import type { Player } from "../../engine/types";
+import { useBattleStore } from "../../stores/battleStore";
+import { DuelReportView } from "./report/DuelReport";
+import { LiveMatch } from "./report/LiveMatch";
+import { PenaltyShootout } from "./report/PenaltyShootout";
+import type { ReportNames } from "./report/reportText";
+import styles from "./BattlePage.module.css";
+
+interface Props {
+  finalState: AuctionState;
+  mySide: AuctionSide;
+  myName: string;
+  opponentName: string;
+  getPlayer: (id: string) => Player | undefined;
+}
+
+/**
+ * Everything after the auction: the "simulate" button, then the live broadcast, a penalty shootout
+ * if the match was drawn, and finally the full report with both squads.
+ */
+export function ResultSection({ finalState, mySide, myName, opponentName, getPlayer }: Props) {
+  const t = useT();
+  const otherSide: AuctionSide = mySide === "A" ? "B" : "A";
+  const myResult = useBattleStore((s) => s.myResult);
+  const shootout = useBattleStore((s) => s.shootout);
+  const opponentHashMismatch = useBattleStore((s) => s.opponentHashMismatch);
+  const revealMatch = useBattleStore((s) => s.revealMatch);
+  const markPenaltyReady = useBattleStore((s) => s.markPenaltyReady);
+
+  const [liveDone, setLiveDone] = useState(false);
+  const [pitchTab, setPitchTab] = useState<"mine" | "opponent">("mine");
+  const names: ReportNames = useMemo(() => ({ mine: myName, opponent: opponentName, mySide }), [myName, opponentName, mySide]);
+
+  const report = myResult?.report;
+  const isDraw = report ? report.goalsA === report.goalsB : false;
+  const shootoutOpen = isDraw && !opponentHashMismatch && shootout?.status !== "finished";
+  const showLive = Boolean(myResult) && !liveDone;
+
+  const finishLive = () => {
+    setLiveDone(true);
+    if (isDraw) markPenaltyReady();
+  };
+
+  const penaltyScore =
+    shootout?.status === "finished" ? `(${shootout.score[mySide]} - ${shootout.score[otherSide]} ${t("battle.pen.short")})` : null;
+
+  return (
+    <section className={styles.result}>
+      <h2 className={styles.resultTitle}>{t("battle.auctionComplete")}</h2>
+
+      {showLive && myResult && (
+        <LiveMatch report={myResult.report} names={names} getPlayer={getPlayer} onDone={finishLive} />
+      )}
+
+      {myResult && liveDone && shootoutOpen && <PenaltyShootout shootout={shootout} names={names} getPlayer={getPlayer} />}
+
+      {myResult && liveDone && !shootoutOpen && (
+        <>
+          <div className={styles.finalScore}>
+            <span className={styles.scoreLine}>
+              {myResult.myGoals} - {myResult.opponentGoals}
+            </span>
+            {penaltyScore && <span className={styles.penScore}>{penaltyScore}</span>}
+            {opponentHashMismatch && <p className={styles.error}>{t("battle.hashMismatch")}</p>}
+          </div>
+
+          {!opponentHashMismatch && (
+            <DuelReportView
+              report={myResult.report}
+              mySide={mySide}
+              myName={myName}
+              opponentName={opponentName}
+              getPlayer={getPlayer}
+              shootout={shootout}
+            />
+          )}
+        </>
+      )}
+
+      {(!myResult || (liveDone && !shootoutOpen)) && (
+        <>
+          {myResult && <h3 className={styles.resultTitle}>{t("battle.report.squads")}</h3>}
+          <div className={styles.tabs} role="tablist">
+            {(["mine", "opponent"] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={pitchTab === tab}
+                className={`${styles.tab} ${pitchTab === tab ? styles.tabActive : ""}`}
+                onClick={() => setPitchTab(tab)}
+              >
+                {tab === "mine" ? myName : opponentName}
+              </button>
+            ))}
+          </div>
+          <Pitch
+            formation={finalState.formation}
+            slots={finalState.slots}
+            assignments={finalState.sides[pitchTab === "mine" ? mySide : otherSide].assignments}
+            getPlayer={getPlayer}
+          />
+        </>
+      )}
+
+      {!myResult && (
+        <div className={styles.dock}>
+          <Button variant="primary" className={styles.bidBtn} onClick={revealMatch}>
+            {t("battle.revealMatch")}
+          </Button>
+        </div>
+      )}
+    </section>
+  );
+}

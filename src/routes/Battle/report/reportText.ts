@@ -22,6 +22,7 @@ export function findingText(
   const vars: Record<string, string | number> = { ...finding.params };
   if (side) vars.team = sideName(names, side);
   if (typeof finding.params.line === "string") vars.lineName = t(`battle.report.line.${finding.params.line}`);
+  if (typeof finding.params.area === "string") vars.areaName = t(`battle.report.area.${finding.params.area}`);
   return t(`battle.report.${kind}.${finding.code}`, vars);
 }
 

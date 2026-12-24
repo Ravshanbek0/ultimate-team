@@ -205,6 +205,51 @@ export const DUEL_MODEL = {
   EVEN_POWER_GAP: 1.5,
   /** Goal difference that counts as a big margin. */
   BIG_MARGIN: 3,
+  /** The winner's pre-match win chance below this makes the result an upset. */
+  UPSET_PROB: 0.33,
+  /** Combined chemistry gap (attack + defense points) worth mentioning as a reason. */
+  CHEMISTRY_EDGE_MIN: 0.6,
+  /** Attackers-minus-defenders gap in an attacking route worth mentioning as a reason. */
+  AREA_EDGE_MIN: 3,
   /** At most this many reasons are listed under "why did they win". */
-  MAX_REASONS: 4,
+  MAX_REASONS: 6,
 } as const;
+
+/** 1v1 penalty shootout (engine/penalty.ts), played live by both users with hidden picks. */
+export const PENALTY_MODEL = {
+  /** Time to choose a direction before an automatic pick is used for whoever has not committed. */
+  COMMIT_MS: 15_000,
+  /** Time to reveal an already-committed pick; a committed pick that is never revealed forfeits the kick. */
+  REVEAL_MS: 8_000,
+  /** Kicks per side before sudden death. */
+  ROUNDS: 5,
+  /** Chance the shot goes wide or hits the post, whatever the keeper does: base, per attack point above the anchor, bounds. */
+  MISS_BASE: 0.14,
+  MISS_PER_ATTACK: 0.004,
+  ATTACK_ANCHOR: 70,
+  MISS_MIN: 0.03,
+  MISS_MAX: 0.2,
+  /** When the keeper dives the right way: chance to save = base + (keeper - kicker) * per point, bounded. */
+  SAVE_BASE: 0.55,
+  SAVE_PER_POINT: 0.01,
+  SAVE_MIN: 0.3,
+  SAVE_MAX: 0.8,
+} as const;
+
+/** Team chemistry in the 1v1 duel: small, capped bonuses to team attack/defense (in rating points). */
+export const CHEMISTRY_MODEL = {
+  /** Two players of the same nation in the same unit (defence: GK/back line/CDM; attack: midfield and forwards). */
+  NATION_LINK_BONUS: 0.35,
+  NATION_UNIT_CAP: 1.4,
+  /** A line whose players are within this many effective-rating points of each other plays as a unit. */
+  COHESIVE_MAX_SPREAD: 4,
+  COHESIVE_BONUS: 0.4,
+  /** A line with a gap this big between its best and weakest player has a spot to attack. */
+  UNEVEN_MIN_SPREAD: 9,
+  UNEVEN_PENALTY: -0.5,
+  /** Bounds on the total chemistry change to attack or to defense. */
+  TOTAL_CAP: 2,
+} as const;
+
+/** How long the live match broadcast spends on one match minute (90 minutes then take about 18 seconds). */
+export const LIVE_MATCH_MS_PER_MINUTE = 200;
