@@ -5,6 +5,7 @@ import worldcupData from "../data/competitions/worldcup.json";
 import type { Player, Squad } from "../engine/types";
 import type { XIEntry } from "../engine/strength";
 import { hashSeed } from "../engine/rng";
+import { clearSaved, isRecord, readSaved, writeSaved } from "./persist";
 import type { Tactic } from "../engine/config";
 import { simulateDuel, type DuelReport } from "../engine/duel";
 import { playExtraTime, type ExtraTimeResult } from "../engine/extraTime";
@@ -54,6 +55,8 @@ export interface ActiveMatch {
 
 interface TournamentState {
   play: PlayState | null;
+  /** The user's finished matches, in order: the tournament is rebuilt from the seed plus these after a reload. */
+  outcomes: UserOutcome[];
   userXi: XIEntry[];
   userName: string;
   /** Which mode the XI came from, so "see the report" goes back to the right results page. */
@@ -91,6 +94,7 @@ function randomSalt(): string {
 
 const initial = {
   play: null,
+  outcomes: [] as UserOutcome[],
   userXi: [] as XIEntry[],
   userName: "",
   mode: "draft" as "draft" | "budget",
@@ -102,9 +106,67 @@ const initial = {
   penaltyPick: null,
 };
 
+const SAVE_KEY = "ultimate-xi.tournament.v1";
+
+interface SavedTournament {
+  seed: string;
+  userName: string;
+  mode: "draft" | "budget";
+  tactic: Tactic;
+  xi: { slot: { id: string; position: string }; playerId: string }[];
+  outcomes: UserOutcome[];
+}
+
+function isOutcome(v: unknown): v is UserOutcome {
+  return (
+    isRecord(v) &&
+    typeof v.goalsUser === "number" &&
+    typeof v.goalsOpp === "number" &&
+    typeof v.extraTime === "boolean" &&
+    (v.shootout === null || (isRecord(v.shootout) && typeof v.shootout.user === "number" && typeof v.shootout.opp === "number"))
+  );
+}
+
+/** Rebuilds a tournament in progress from localStorage: same seed, then the user's results replayed in order. */
+function restoreTournament(): Partial<TournamentState> | null {
+  const raw = readSaved(SAVE_KEY);
+  if (!isRecord(raw) || typeof raw.seed !== "string" || !Array.isArray(raw.xi) || !Array.isArray(raw.outcomes)) return null;
+  try {
+    const playersById = new Map(PLAYERS.map((p) => [p.id, p]));
+    const xi: XIEntry[] = [];
+    for (const e of raw.xi) {
+      if (!isRecord(e) || !isRecord(e.slot) || typeof e.slot.id !== "string" || typeof e.slot.position !== "string") return null;
+      const player = typeof e.playerId === "string" ? playersById.get(e.playerId) : undefined;
+      if (!player) return null;
+      xi.push({ slot: { id: e.slot.id, position: e.slot.position as XIEntry["slot"]["position"] }, player });
+    }
+    if (xi.length !== 11 || !raw.outcomes.every(isOutcome)) return null;
+    const userName = typeof raw.userName === "string" ? raw.userName : "";
+    let play = createPlayableTournament({ seed: raw.seed, xi, userTeamName: userName, squads: SQUADS, players: PLAYERS, groups: GROUPS });
+    for (const outcome of raw.outcomes) {
+      if (!currentFixture(play)) return null;
+      play = playUserMatch(play, outcome);
+    }
+    const tactic = raw.tactic === "attacking" || raw.tactic === "defensive" ? raw.tactic : "balanced";
+    return {
+      play,
+      outcomes: raw.outcomes,
+      userXi: xi,
+      userName,
+      mode: raw.mode === "budget" ? "budget" : "draft",
+      tactic,
+      phase: play.stage === "done" ? "done" : "hub",
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** When the finished shootout was first seen, so its last kick stays on screen for a moment. */
 let finishSeenAt = 0;
 const SHOOTOUT_RESULT_PAUSE_MS = 2500;
+
+const restored = restoreTournament();
 
 export const useTournamentStore = create<TournamentState>((set, get) => {
   /** Books the finished match into the tournament and shows the post-match screen. */
@@ -117,11 +179,12 @@ export const useTournamentStore = create<TournamentState>((set, get) => {
       extraTime: match.extra !== null,
       shootout: match.shootoutScore,
     };
-    set({ play: playUserMatch(play, outcome), match, phase: "after" });
+    set({ play: playUserMatch(play, outcome), outcomes: [...get().outcomes, outcome], match, phase: "after" });
   };
 
   return {
     ...initial,
+    ...restored,
 
     begin: (xi, userName, mode = "draft") => {
       const play = createPlayableTournament({
@@ -222,4 +285,20 @@ export const useTournamentStore = create<TournamentState>((set, get) => {
 
     reset: () => set({ ...initial }),
   };
+});
+
+useTournamentStore.subscribe((s) => {
+  if (!s.play) {
+    clearSaved(SAVE_KEY);
+    return;
+  }
+  const saved: SavedTournament = {
+    seed: s.play.seed,
+    userName: s.userName,
+    mode: s.mode,
+    tactic: s.tactic,
+    xi: s.userXi.map((e) => ({ slot: { id: e.slot.id, position: e.slot.position }, playerId: e.player.id })),
+    outcomes: s.outcomes,
+  };
+  writeSaved(SAVE_KEY, saved);
 });

@@ -3,6 +3,7 @@ import { BUDGET_DEFAULT_M } from "../engine/config";
 import { priceFor } from "../engine/pricing";
 import { DEFAULT_FORMATION, FORMATIONS, type FormationName, type FormationSlot } from "../engine/formations";
 import { getPlayer } from "./draftStore";
+import { isRecord, readSaved, writeSaved } from "./persist";
 
 function emptyAssignments(slots: FormationSlot[]): Record<string, string | null> {
   return Object.fromEntries(slots.map((s) => [s.id, null]));
@@ -22,12 +23,30 @@ interface BudgetState {
   resetBudget: () => void;
 }
 
+const SAVE_KEY = "ultimate-xi.budget.v1";
+
+/** A squad being bought, as saved in localStorage; the budget itself is not saved (it is always the current default). */
+function loadSavedBudget(): Pick<BudgetState, "formation" | "slots" | "assignments" | "activeSlotId"> | null {
+  const raw = readSaved(SAVE_KEY);
+  if (!isRecord(raw) || typeof raw.formation !== "string" || !(raw.formation in FORMATIONS) || !isRecord(raw.assignments)) return null;
+  const formation = raw.formation as FormationName;
+  const slots = FORMATIONS[formation];
+  const assignments = emptyAssignments(slots);
+  for (const slot of slots) {
+    const id = raw.assignments[slot.id];
+    if (typeof id === "string" && getPlayer(id)) assignments[slot.id] = id;
+  }
+  const active = typeof raw.activeSlotId === "string" && slots.some((x) => x.id === raw.activeSlotId) ? raw.activeSlotId : null;
+  return { formation, slots, assignments, activeSlotId: active };
+}
+
 export const useBudgetStore = create<BudgetState>((set, get) => ({
   formation: DEFAULT_FORMATION,
   slots: FORMATIONS[DEFAULT_FORMATION],
   assignments: emptyAssignments(FORMATIONS[DEFAULT_FORMATION]),
   activeSlotId: null,
   budgetTotalM: BUDGET_DEFAULT_M,
+  ...loadSavedBudget(),
 
   setFormation: (formation) => {
     const slots = FORMATIONS[formation];
@@ -74,6 +93,10 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     });
   },
 }));
+
+useBudgetStore.subscribe((s) => {
+  writeSaved(SAVE_KEY, { formation: s.formation, assignments: s.assignments, activeSlotId: s.activeSlotId });
+});
 
 function spentTotal(assignments: Record<string, string | null>): number {
   let total = 0;

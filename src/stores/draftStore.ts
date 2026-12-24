@@ -16,6 +16,7 @@ import {
 } from "../engine/draftTiers";
 import { UCL_SQUAD_TIER_POOL_FRACTIONS } from "../engine/config";
 import type { RNG } from "../engine/rng";
+import { isRecord, readSaved, writeSaved } from "./persist";
 
 /** The two things a drafted XI can be simulated in: the 2026 World Cup, or the 2026-27 Champions League. */
 export type Competition = "worldcup" | "ucl";
@@ -94,6 +95,54 @@ function rollSpin(
   return { spin: { squad, slot, tier }, noEliteStreak: nextNoEliteStreak(noEliteStreak, tier) };
 }
 
+const SAVE_KEY = "ultimate-xi.draft.v1";
+const TIERS: Tier[] = ["ELITE", "GOLD", "SILVER", "BRONZE"];
+
+/** A draft in progress, as saved in localStorage (the spun squad and slot are saved by id). */
+interface SavedDraft {
+  competition: Competition;
+  formation: FormationName;
+  assignments: Record<string, string | null>;
+  spin: { squadId: string; slotId: string; tier: Tier } | null;
+  freeRespinsLeft: number;
+  noEliteStreak: number;
+}
+
+/** Reads the saved draft back, ignoring anything that does not fit the current data (then the draft starts fresh). */
+function loadSavedDraft(): Pick<DraftState, "competition" | "formation" | "slots" | "assignments" | "currentSpin" | "freeRespinsLeft" | "noEliteStreak"> | null {
+  const raw = readSaved(SAVE_KEY);
+  if (!isRecord(raw)) return null;
+  const competition = raw.competition === "ucl" ? "ucl" : raw.competition === "worldcup" ? "worldcup" : null;
+  const formation = typeof raw.formation === "string" && raw.formation in FORMATIONS ? (raw.formation as FormationName) : null;
+  if (!competition || !formation || !isRecord(raw.assignments)) return null;
+  const slots = FORMATIONS[formation];
+  const assignments = emptyAssignments(slots);
+  for (const slot of slots) {
+    const id = raw.assignments[slot.id];
+    if (typeof id === "string" && PLAYERS_BY_ID.has(id)) assignments[slot.id] = id;
+  }
+  let currentSpin: CurrentSpin | null = null;
+  const spin = raw.spin;
+  if (isRecord(spin) && typeof spin.squadId === "string" && typeof spin.slotId === "string") {
+    const squad = (competition === "ucl" ? UCL_SQUADS : SQUADS).find((q) => q.id === spin.squadId);
+    const slot = slots.find((x) => x.id === spin.slotId);
+    const tier = TIERS.find((x) => x === spin.tier);
+    if (squad && slot && tier && !assignments[slot.id]) currentSpin = { squad, slot, tier };
+  }
+  const num = (v: unknown, fallback: number) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : fallback);
+  return {
+    competition,
+    formation,
+    slots,
+    assignments,
+    currentSpin,
+    freeRespinsLeft: num(raw.freeRespinsLeft, 1),
+    noEliteStreak: num(raw.noEliteStreak, 0),
+  };
+}
+
+const savedDraft = loadSavedDraft();
+
 export const useDraftStore = create<DraftState>((set, get) => ({
   competition: "worldcup",
   formation: DEFAULT_FORMATION,
@@ -102,6 +151,7 @@ export const useDraftStore = create<DraftState>((set, get) => ({
   currentSpin: null,
   freeRespinsLeft: 1,
   noEliteStreak: 0,
+  ...savedDraft,
 
   setCompetition: (competition) => {
     const slots = FORMATIONS[get().formation];
@@ -169,6 +219,18 @@ export const useDraftStore = create<DraftState>((set, get) => ({
     });
   },
 }));
+
+useDraftStore.subscribe((s) => {
+  const saved: SavedDraft = {
+    competition: s.competition,
+    formation: s.formation,
+    assignments: s.assignments,
+    spin: s.currentSpin ? { squadId: s.currentSpin.squad.id, slotId: s.currentSpin.slot.id, tier: s.currentSpin.tier } : null,
+    freeRespinsLeft: s.freeRespinsLeft,
+    noEliteStreak: s.noEliteStreak,
+  };
+  writeSaved(SAVE_KEY, saved);
+});
 
 export function isDraftComplete(assignments: Record<string, string | null>): boolean {
   return Object.values(assignments).every((v) => v !== null);

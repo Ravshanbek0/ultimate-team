@@ -5,6 +5,7 @@ import uclData from "../data/competitions/ucl.json";
 import type { Player, Squad } from "../engine/types";
 import type { XIEntry } from "../engine/strength";
 import { hashSeed } from "../engine/rng";
+import { clearSaved, isRecord, readSaved, writeSaved } from "./persist";
 import type { Tactic } from "../engine/config";
 import { simulateDuel, type DuelReport } from "../engine/duel";
 import { playExtraTime, type ExtraTimeResult } from "../engine/extraTime";
@@ -48,6 +49,8 @@ export interface UclActiveMatch {
 
 interface UclTournamentState {
   play: UclPlayState | null;
+  /** The user's finished matches, in order: the season is rebuilt from the seed plus these after a reload. */
+  outcomes: UclUserOutcome[];
   userXi: XIEntry[];
   userName: string;
   phase: UclTournamentPhase;
@@ -80,6 +83,7 @@ function randomSalt(): string {
 
 const initial = {
   play: null,
+  outcomes: [] as UclUserOutcome[],
   userXi: [] as XIEntry[],
   userName: "",
   phase: "hub" as UclTournamentPhase,
@@ -89,6 +93,47 @@ const initial = {
   shootout: null,
   penaltyPick: null,
 };
+
+const SAVE_KEY = "ultimate-xi.uclTournament.v1";
+
+function isOutcome(v: unknown): v is UclUserOutcome {
+  return (
+    isRecord(v) &&
+    typeof v.goalsUser === "number" &&
+    typeof v.goalsOpp === "number" &&
+    typeof v.extraTime === "boolean" &&
+    (v.shootout === null || (isRecord(v.shootout) && typeof v.shootout.user === "number" && typeof v.shootout.opp === "number"))
+  );
+}
+
+/** Rebuilds a season in progress from localStorage: same seed, then the user's results replayed in order. */
+function restoreSeason(): Partial<UclTournamentState> | null {
+  const raw = readSaved(SAVE_KEY);
+  if (!isRecord(raw) || typeof raw.seed !== "string" || !Array.isArray(raw.xi) || !Array.isArray(raw.outcomes)) return null;
+  try {
+    const playersById = new Map(PLAYERS.map((p) => [p.id, p]));
+    const xi: XIEntry[] = [];
+    for (const e of raw.xi) {
+      if (!isRecord(e) || !isRecord(e.slot) || typeof e.slot.id !== "string" || typeof e.slot.position !== "string") return null;
+      const player = typeof e.playerId === "string" ? playersById.get(e.playerId) : undefined;
+      if (!player) return null;
+      xi.push({ slot: { id: e.slot.id, position: e.slot.position as XIEntry["slot"]["position"] }, player });
+    }
+    if (xi.length !== 11 || !raw.outcomes.every(isOutcome)) return null;
+    const userName = typeof raw.userName === "string" ? raw.userName : "";
+    let play = createPlayableUcl({ seed: raw.seed, xi, userTeamName: userName, squads: SQUADS, players: PLAYERS, pots: POTS });
+    for (const outcome of raw.outcomes) {
+      if (!currentFixture(play)) return null;
+      play = playUserMatch(play, outcome);
+    }
+    const tactic = raw.tactic === "attacking" || raw.tactic === "defensive" ? raw.tactic : "balanced";
+    return { play, outcomes: raw.outcomes, userXi: xi, userName, tactic, phase: play.stage === "done" ? "done" : "hub" };
+  } catch {
+    return null;
+  }
+}
+
+const restored = restoreSeason();
 
 let finishSeenAt = 0;
 const SHOOTOUT_RESULT_PAUSE_MS = 2500;
@@ -103,11 +148,12 @@ export const useUclTournamentStore = create<UclTournamentState>((set, get) => {
       extraTime: match.extra !== null,
       shootout: match.shootoutScore,
     };
-    set({ play: playUserMatch(play, outcome), match, phase: "after" });
+    set({ play: playUserMatch(play, outcome), outcomes: [...get().outcomes, outcome], match, phase: "after" });
   };
 
   return {
     ...initial,
+    ...restored,
 
     begin: (xi, userName) => {
       const play = createPlayableUcl({ seed: newSeed(), xi, userTeamName: userName, squads: SQUADS, players: PLAYERS, pots: POTS });
@@ -204,4 +250,18 @@ export const useUclTournamentStore = create<UclTournamentState>((set, get) => {
 
     reset: () => set({ ...initial }),
   };
+});
+
+useUclTournamentStore.subscribe((s) => {
+  if (!s.play) {
+    clearSaved(SAVE_KEY);
+    return;
+  }
+  writeSaved(SAVE_KEY, {
+    seed: s.play.seed,
+    userName: s.userName,
+    tactic: s.tactic,
+    xi: s.userXi.map((e) => ({ slot: { id: e.slot.id, position: e.slot.position }, playerId: e.player.id })),
+    outcomes: s.outcomes,
+  });
 });
