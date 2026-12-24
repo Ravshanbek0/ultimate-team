@@ -95,6 +95,8 @@ export interface DuelModelSide {
   /** Shift from the pre-match tactic (0 when none was chosen). */
   tacticAttack: number;
   tacticDefense: number;
+  /** The player's edge (see `USER_EDGE`), 0 for everyone else. */
+  edge: number;
   /** Expected goals: the Poisson mean this team's score was drawn from. */
   xg: number;
 }
@@ -403,6 +405,8 @@ export interface DuelOptions {
   tactics?: Partial<Record<Side, Tactic>>;
   /** The side playing at home (gets the usual home advantage); omitted = neutral ground, as in 1v1 and the World Cup. */
   home?: Side;
+  /** Rating points added to a side's attack and defence (the player's edge in the tournaments; omitted = none, as in 1v1). */
+  edge?: Partial<Record<Side, number>>;
 }
 
 /** The strengths a duel is drawn from: raw team strength, chemistry, then the tactic shift. */
@@ -411,10 +415,11 @@ function duelSetup(xiA: XIEntry[], xiB: XIEntry[], options: DuelOptions) {
   const baseB = computeTeamStrength(xiB);
   const chemistry: Record<Side, Chemistry> = { A: computeChemistry(xiA), B: computeChemistry(xiB) };
   const shift = (side: Side) => TACTIC_MODEL[options.tactics?.[side] ?? "balanced"];
+  const edge = (side: Side) => options.edge?.[side] ?? 0;
   const withTactic = (strength: ReturnType<typeof applyChemistry>, side: Side) => ({
     ...strength,
-    attack: strength.attack + shift(side).attack,
-    defense: strength.defense + shift(side).defense,
+    attack: strength.attack + shift(side).attack + edge(side),
+    defense: strength.defense + shift(side).defense + edge(side),
   });
   const strengthA = withTactic(applyChemistry(baseA, chemistry.A), "A");
   const strengthB = withTactic(applyChemistry(baseB, chemistry.B), "B");
@@ -422,7 +427,7 @@ function duelSetup(xiA: XIEntry[], xiB: XIEntry[], options: DuelOptions) {
     A: computeLambda(strengthA.attack, strengthB.defense, options.home === "A"),
     B: computeLambda(strengthB.attack, strengthA.defense, options.home === "B"),
   };
-  return { baseA, baseB, chemistry, strengthA, strengthB, xg, shift };
+  return { baseA, baseB, chemistry, strengthA, strengthB, xg, shift, edge };
 }
 
 /** Win/draw/loss odds and expected goals for a match-up, without playing it (for the pre-match screen). */
@@ -435,7 +440,7 @@ export function previewDuel(xiA: XIEntry[], xiB: XIEntry[], options: DuelOptions
 export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], options: DuelOptions = {}): DuelReport {
   const m = DUEL_MODEL;
   const rm = PLAYER_RATING_MODEL;
-  const { baseA, baseB, chemistry, strengthA, strengthB, shift } = duelSetup(xiA, xiB, options);
+  const { baseA, baseB, chemistry, strengthA, strengthB, shift, edge } = duelSetup(xiA, xiB, options);
   const xi: Record<Side, XIEntry[]> = { A: xiA, B: xiB };
 
   // The score: one Poisson draw per team from its expected goals (side A first, then side B).
@@ -558,6 +563,7 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
     finalDefense: round1(final.defense),
     tacticAttack: shift(side).attack,
     tacticDefense: shift(side).defense,
+    edge: edge(side),
     xg: Math.round(xg[side] * 100) / 100,
   });
   const scoreProb = poissonPmf(goalsA, xg.A) * poissonPmf(goalsB, xg.B);

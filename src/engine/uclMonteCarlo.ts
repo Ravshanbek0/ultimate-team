@@ -1,6 +1,6 @@
 import type { Player, Squad } from "./types";
 import { createRng } from "./rng";
-import { MONTE_CARLO_RUNS } from "./config";
+import { MONTE_CARLO_RUNS, USER_EDGE } from "./config";
 import { type XIEntry, computeTeamStrength, pickScorer } from "./strength";
 import { pickBestXI } from "./worldcup";
 import { lineAverage } from "./report";
@@ -114,6 +114,8 @@ export function buildUclTeams(
       return { id: s.id, name: s.name, pot: potOf.get(s.id) ?? 4, attack: strength.attack, defense: strength.defense, gk: strength.gk, isUser: false, xi };
     });
   const strength = computeTeamStrength(userXi);
+  strength.attack += USER_EDGE;
+  strength.defense += USER_EDGE;
   teams.push({
     id: UCL_USER_ID,
     name: userTeamName,

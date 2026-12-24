@@ -24,7 +24,7 @@ import {
   lineStrengths,
   summarizeTeams,
 } from "./report";
-import { MONTE_CARLO_RUNS } from "./config";
+import { MONTE_CARLO_RUNS, USER_EDGE } from "./config";
 
 export interface WorldCupMonteCarloInput {
   seed: string;
@@ -118,7 +118,8 @@ export function runWorldCupMonteCarlo(input: WorldCupMonteCarloInput): WorldCupM
     for (const teamId of group.teamIds) groupOf.set(teamId, group.id);
   }
 
-  const userStrength: TeamStrength = computeTeamStrength(input.xi);
+  const rawStrength = computeTeamStrength(input.xi);
+  const userStrength: TeamStrength = { ...rawStrength, attack: rawStrength.attack + USER_EDGE, defense: rawStrength.defense + USER_EDGE };
   const replacedTeamId = input.replacedTeamId ?? pickRandomReplacedSquadId(setupRng, input.squads);
   const teams = buildCompetitionTeams(
     input.squads,

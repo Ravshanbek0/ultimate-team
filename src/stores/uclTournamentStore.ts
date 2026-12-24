@@ -6,7 +6,7 @@ import type { Player, Squad } from "../engine/types";
 import type { XIEntry } from "../engine/strength";
 import { hashSeed } from "../engine/rng";
 import { clearSaved, isRecord, readSaved, writeSaved } from "./persist";
-import type { Tactic } from "../engine/config";
+import { USER_EDGE, type Tactic } from "../engine/config";
 import { simulateDuel, type DuelReport } from "../engine/duel";
 import { playExtraTime, type ExtraTimeResult } from "../engine/extraTime";
 import { replayShootout, type PenaltyDir, type PenaltyEvent, type ShootoutState } from "../engine/penalty";
@@ -170,7 +170,7 @@ export const useUclTournamentStore = create<UclTournamentState>((set, get) => {
       const seed = hashSeed(`${play.seed}#match${userMatches(play).length}`);
       const xiOpp = fixture.opponent.xi;
       const home = fixture.home === "user" ? "A" : fixture.home === "opp" ? "B" : undefined;
-      const report = simulateDuel(seed, userXi, xiOpp, { tactics: { A: tactic }, home });
+      const report = simulateDuel(seed, userXi, xiOpp, { tactics: { A: tactic }, home, edge: { A: USER_EDGE } });
       const aggregateLevel = (user: number, opp: number) =>
         (fixture.prior?.user ?? 0) + user === (fixture.prior?.opp ?? 0) + opp;
       const level = fixture.decider && aggregateLevel(report.goalsA, report.goalsB);

@@ -6,7 +6,7 @@ import type { Player, Squad } from "../engine/types";
 import type { XIEntry } from "../engine/strength";
 import { hashSeed } from "../engine/rng";
 import { clearSaved, isRecord, readSaved, writeSaved } from "./persist";
-import type { Tactic } from "../engine/config";
+import { USER_EDGE, type Tactic } from "../engine/config";
 import { simulateDuel, type DuelReport } from "../engine/duel";
 import { playExtraTime, type ExtraTimeResult } from "../engine/extraTime";
 import {
@@ -207,7 +207,7 @@ export const useTournamentStore = create<TournamentState>((set, get) => {
       if (!fixture) return;
       const seed = hashSeed(`${play.seed}#match${play.results.length}`);
       const xiOpp = fixture.opponent.xi;
-      const report = simulateDuel(seed, userXi, xiOpp, { tactics: { A: tactic } });
+      const report = simulateDuel(seed, userXi, xiOpp, { tactics: { A: tactic }, edge: { A: USER_EDGE } });
       const level = report.goalsA === report.goalsB;
       const extra = fixture.knockout && level ? playExtraTime(seed, report, userXi, xiOpp) : null;
       const goalsUser = report.goalsA + (extra?.goalsA ?? 0);

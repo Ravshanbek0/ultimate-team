@@ -329,6 +329,7 @@
   "tour.done.report": "Probability report",
   "tour.done.home": "Home",
   "battle.report.method.tactic": "tactic {v}",
+  "battle.report.method.edge": "your edge {v}",
   "battle.live.title": "Live broadcast",
   "battle.live.fullTime": "Full time",
   "battle.live.halfTime": "Half time",

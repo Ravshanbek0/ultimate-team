@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useT } from "../../i18n";
 import { Button } from "../../components/Button/Button";
-import { TACTICS, type Tactic } from "../../engine/config";
+import { TACTICS, USER_EDGE, type Tactic } from "../../engine/config";
 import { previewDuel } from "../../engine/duel";
 import type { PlayState, UserFixture } from "../../engine/tournamentPlay";
 import type { XIEntry } from "../../engine/strength";
@@ -24,7 +24,7 @@ export function FixtureCard({ fixture, userXi, tactic, onTactic, onKickOff }: Pr
   const t = useT();
   const mine = useMemo(() => computeTeamStrength(userXi), [userXi]);
   const odds = useMemo(
-    () => previewDuel(userXi, fixture.opponent.xi, { tactics: { A: tactic } }).forecast,
+    () => previewDuel(userXi, fixture.opponent.xi, { tactics: { A: tactic }, edge: { A: USER_EDGE } }).forecast,
     [userXi, fixture.opponent, tactic],
   );
   const theirs = fixture.opponent;

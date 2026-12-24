@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useT } from "../../i18n";
 import { Button } from "../../components/Button/Button";
-import { TACTICS, type Tactic } from "../../engine/config";
+import { TACTICS, USER_EDGE, type Tactic } from "../../engine/config";
 import { previewDuel } from "../../engine/duel";
 import { computeTeamStrength, type XIEntry } from "../../engine/strength";
 import { UCL_MATCHDAYS, type UclUserFixture } from "../../engine/uclPlay";
@@ -24,7 +24,7 @@ export function UclFixtureCard({ fixture, userXi, tactic, onTactic, onKickOff }:
   const mine = useMemo(() => computeTeamStrength(userXi), [userXi]);
   const home = fixture.home === "user" ? "A" : fixture.home === "opp" ? "B" : undefined;
   const odds = useMemo(
-    () => previewDuel(userXi, fixture.opponent.xi, { tactics: { A: tactic }, home }).forecast,
+    () => previewDuel(userXi, fixture.opponent.xi, { tactics: { A: tactic }, home, edge: { A: USER_EDGE } }).forecast,
     [userXi, fixture.opponent, tactic, home],
   );
   const theirs = fixture.opponent;

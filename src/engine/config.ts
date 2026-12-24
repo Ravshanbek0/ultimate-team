@@ -311,5 +311,15 @@ export const TACTIC_MODEL = {
   defensive: { attack: -6, defense: 6 },
 } as const;
 
+/**
+ * The player's edge in the tournaments they play themselves (World Cup, Champions League): this many
+ * rating points are added to the user's team attack and defence before the score is drawn, in the
+ * played matches, the odds shown before them and the probability reports alike. It is a difficulty
+ * setting, not a football fact: the computer's teams are the real best XIs of their squads, while a
+ * drafted XI is a handful of picks, and without an edge a normal XI went home early too often.
+ * 1v1 never uses it (both sides must stay equal).
+ */
+export const USER_EDGE = 3;
+
 export type Tactic = keyof typeof TACTIC_MODEL;
 export const TACTICS: Tactic[] = ["attacking", "balanced", "defensive"];

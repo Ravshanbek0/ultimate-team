@@ -25,6 +25,7 @@ export function ModelCards({ report, names }: { report: DuelReport; names: Repor
           const extras = [
             m.chemAttack !== 0 ? t("battle.report.method.chem", { v: signed(m.chemAttack) }) : "",
             m.tacticAttack !== 0 ? t("battle.report.method.tactic", { v: signed(m.tacticAttack) }) : "",
+            m.edge !== 0 ? t("battle.report.method.edge", { v: signed(m.edge) }) : "",
           ].filter(Boolean);
           const chem = extras.length > 0 ? ` (${extras.join(", ")})` : "";
           return (

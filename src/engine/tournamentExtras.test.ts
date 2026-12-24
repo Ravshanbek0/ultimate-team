@@ -49,6 +49,17 @@ describe("tactics", () => {
     expect(dog("defensive").draw).toBeGreaterThan(dog("attacking").draw);
   });
 
+  it("the player's edge raises their own expected goals and lowers the opponent's, and is recorded in the report", () => {
+    const base = previewDuel(strong, midWeak).xg;
+    const edged = previewDuel(strong, midWeak, { edge: { A: 3 } }).xg;
+    expect(edged.A).toBeGreaterThan(base.A);
+    expect(edged.B).toBeLessThan(base.B);
+    const report = simulateDuel(4, strong, midWeak, { edge: { A: 3 } });
+    expect(report.model.A.edge).toBe(3);
+    expect(report.model.B.edge).toBe(0);
+    expect(simulateDuel(4, strong, midWeak).model.A.edge).toBe(0); // no edge unless asked for (1v1)
+  });
+
   it("the report records the tactic it was played with", () => {
     const report = simulateDuel(3, strong, weak, { tactics: { A: "attacking" } });
     expect(report.model.A.tacticAttack).toBeGreaterThan(0);
