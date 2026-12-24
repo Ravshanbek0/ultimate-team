@@ -140,7 +140,8 @@ export function rankTable(rng: RNG, matches: UclLeagueMatch[], teamIds: string[]
 
 type Strengths = Pick<UclTeam, "attack" | "defense" | "gk">;
 
-function leg(rng: RNG, home: Strengths, away: Strengths): [number, number] {
+/** One 90-minute match: [home goals, away goals]. */
+export function playLegGoals(rng: RNG, home: Strengths, away: Strengths): [number, number] {
   return [poissonRandom(rng, computeLambda(home.attack, away.defense, true)), poissonRandom(rng, computeLambda(away.attack, home.defense, false))];
 }
 
@@ -149,8 +150,8 @@ function leg(rng: RNG, home: Strengths, away: Strengths): [number, number] {
  * second leg (at the second leg's host), then penalties (goalkeeper-weighted, as everywhere else).
  */
 export function playTwoLegs(rng: RNG, round: UclRound, a: UclTeam, b: UclTeam): UclTie {
-  const [h1, a1] = leg(rng, a, b);
-  const [h2, a2] = leg(rng, b, a);
+  const [h1, a1] = playLegGoals(rng, a, b);
+  const [h2, a2] = playLegGoals(rng, b, a);
   let aggA = h1 + a2;
   let aggB = a1 + h2;
   let extraTime = false;
@@ -201,7 +202,7 @@ export function playFinal(rng: RNG, a: UclTeam, b: UclTeam): UclTie {
 }
 
 /** Play-off ties grouped by the round-of-16 seeds that their winners will meet. */
-const PLAYOFF_GROUPS = [
+export const PLAYOFF_GROUPS = [
   { seeded: [15, 16], unseeded: [17, 18], r16Seeds: [1, 2] },
   { seeded: [13, 14], unseeded: [19, 20], r16Seeds: [3, 4] },
   { seeded: [11, 12], unseeded: [21, 22], r16Seeds: [5, 6] },
@@ -209,15 +210,15 @@ const PLAYOFF_GROUPS = [
 ] as const;
 
 /** Quarter-final pairings by round-of-16 seed (seeds 1 and 2 can only meet in the final), then the semi-finals. */
-const QF_PAIRS: [number, number][] = [[1, 8], [2, 7], [3, 6], [4, 5]];
-const SF_PAIRS: [number, number][] = [[0, 2], [1, 3]];
+export const QF_PAIRS: [number, number][] = [[1, 8], [2, 7], [3, 6], [4, 5]];
+export const SF_PAIRS: [number, number][] = [[0, 2], [1, 3]];
 
 /** Plays one whole season: league phase, play-offs, knockout rounds and the final. */
 export function simulateUclOnce(rng: RNG, teams: UclTeam[]): UclRunResult {
   const byId = new Map(teams.map((t) => [t.id, t]));
   const ids = teams.map((t) => t.id);
   const matches: UclLeagueMatch[] = drawLeaguePhase(rng, teams).map((f) => {
-    const [hg, ag] = leg(rng, byId.get(f.homeId)!, byId.get(f.awayId)!);
+    const [hg, ag] = playLegGoals(rng, byId.get(f.homeId)!, byId.get(f.awayId)!);
     return { homeId: f.homeId, awayId: f.awayId, homeGoals: hg, awayGoals: ag };
   });
   const table = rankTable(rng, matches, ids);

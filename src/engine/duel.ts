@@ -401,6 +401,8 @@ function buildReasons(ctx: ReasonContext): DuelReason[] {
 export interface DuelOptions {
   /** Pre-match tactic per side; a missing side plays "balanced" (the 1v1 mode passes none). */
   tactics?: Partial<Record<Side, Tactic>>;
+  /** The side playing at home (gets the usual home advantage); omitted = neutral ground, as in 1v1 and the World Cup. */
+  home?: Side;
 }
 
 /** The strengths a duel is drawn from: raw team strength, chemistry, then the tactic shift. */
@@ -417,8 +419,8 @@ function duelSetup(xiA: XIEntry[], xiB: XIEntry[], options: DuelOptions) {
   const strengthA = withTactic(applyChemistry(baseA, chemistry.A), "A");
   const strengthB = withTactic(applyChemistry(baseB, chemistry.B), "B");
   const xg: Record<Side, number> = {
-    A: computeLambda(strengthA.attack, strengthB.defense, false),
-    B: computeLambda(strengthB.attack, strengthA.defense, false),
+    A: computeLambda(strengthA.attack, strengthB.defense, options.home === "A"),
+    B: computeLambda(strengthB.attack, strengthA.defense, options.home === "B"),
   };
   return { baseA, baseB, chemistry, strengthA, strengthB, xg, shift };
 }
@@ -437,13 +439,13 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
   const xi: Record<Side, XIEntry[]> = { A: xiA, B: xiB };
 
   // The score: one Poisson draw per team from its expected goals (side A first, then side B).
-  const { goalsA, goalsB } = simulateMatch(mulberry32(seed + 1), strengthA, strengthB, false, false);
+  const { goalsA, goalsB } = simulateMatch(mulberry32(seed + 1), strengthA, strengthB, options.home === "A", options.home === "B");
   const goals: Record<Side, number> = { A: goalsA, B: goalsB };
   const winner: Side | null = goalsA === goalsB ? null : goalsA > goalsB ? "A" : "B";
 
   const xg: Record<Side, number> = {
-    A: computeLambda(strengthA.attack, strengthB.defense, false),
-    B: computeLambda(strengthB.attack, strengthA.defense, false),
+    A: computeLambda(strengthA.attack, strengthB.defense, options.home === "A"),
+    B: computeLambda(strengthB.attack, strengthA.defense, options.home === "B"),
   };
   const power: Record<Side, number> = {
     A: (strengthA.attack + strengthA.defense) / 2,

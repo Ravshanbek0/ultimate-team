@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useT } from "../../../i18n";
 import { Button } from "../../../components/Button/Button";
 import { getPlayer, isDraftComplete, useDraftStore } from "../../../stores/draftStore";
+import { useUclTournamentStore } from "../../../stores/uclTournamentStore";
 import type { XIEntry } from "../../../engine/strength";
 import type { UclMonteCarloResult, UclScenarioKind } from "../../../engine/uclMonteCarlo";
 import type { UclSimMessage, UclSimRequest } from "../../../workers/uclSim.worker";
@@ -87,6 +88,11 @@ export function UclResultsPage() {
     };
   }, [result, scenarioKind, xi]);
 
+  const startTournament = () => {
+    useUclTournamentStore.getState().begin(xi, t("results.yourTeamName"));
+    navigate("/ucl-tournament");
+  };
+
   if (!complete) return null;
 
   return (
@@ -112,6 +118,13 @@ export function UclResultsPage() {
         </section>
       ) : (
         <>
+          <section className={styles.playCard}>
+            <p className={styles.playHint}>{t("ucl.play.hint")}</p>
+            <Button variant="primary" onClick={startTournament}>
+              {t("results.playTournament")}
+            </Button>
+          </section>
+
           <nav className={styles.tabs} role="tablist">
             {TABS.map((key) => (
               <button

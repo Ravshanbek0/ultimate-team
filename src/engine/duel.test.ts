@@ -234,3 +234,22 @@ describe("man of the match", () => {
     expect(lines.GK / games).toBeLessThan(0.2);
   });
 });
+
+describe("simulateDuel home advantage", () => {
+  it("the home side gets the usual home advantage in its expected goals and in the score draw; neutral ground is unchanged", () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const { xiA, xiB } = teams(seed);
+      const neutral = simulateDuel(seed, xiA, xiB);
+      const homeA = simulateDuel(seed, xiA, xiB, { home: "A" });
+      const homeB = simulateDuel(seed, xiA, xiB, { home: "B" });
+      expect(homeA.model.A.xg).toBeGreaterThanOrEqual(neutral.model.A.xg);
+      expect(homeA.model.B.xg).toBeCloseTo(neutral.model.B.xg, 10);
+      expect(homeB.model.B.xg).toBeGreaterThanOrEqual(neutral.model.B.xg);
+      expect(homeB.model.A.xg).toBeCloseTo(neutral.model.A.xg, 10);
+      const adjA = applyChemistry(computeTeamStrength(xiA), computeChemistry(xiA));
+      const adjB = applyChemistry(computeTeamStrength(xiB), computeChemistry(xiB));
+      const plain = simulateMatch(mulberry32(seed + 1), adjA, adjB, true, false);
+      expect([homeA.goalsA, homeA.goalsB]).toEqual([plain.goalsA, plain.goalsB]);
+    }
+  });
+});
