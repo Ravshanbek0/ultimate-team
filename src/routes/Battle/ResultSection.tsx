@@ -38,6 +38,7 @@ export function ResultSection({ finalState, mySide, myName, opponentName, getPla
   // Remembered by the store (and saved) so a reload after the broadcast does not make it play again.
   const liveDone = useBattleStore((s) => s.liveDone);
   const setLiveDone = useBattleStore((s) => s.setLiveDone);
+  const penaltyError = useBattleStore((s) => s.penaltyError);
 
   const [pitchTab, setPitchTab] = useState<"mine" | "opponent">("mine");
   const names: ReportNames = useMemo(() => ({ mine: myName, opponent: opponentName, mySide }), [myName, opponentName, mySide]);
@@ -45,7 +46,10 @@ export function ResultSection({ finalState, mySide, myName, opponentName, getPla
   const report = myResult?.report;
   const isDraw = report ? report.goalsA === report.goalsB : false;
   const shootoutOpen = isDraw && !opponentHashMismatch && shootout?.status !== "finished";
-  const showLive = Boolean(myResult) && !liveDone;
+  // The opponent may start the shootout while I am still watching (a slow client must not block it): go straight to it.
+  const shootoutStarted = Boolean(shootout && shootout.status !== "waiting");
+  const watched = liveDone || (isDraw && shootoutStarted);
+  const showLive = Boolean(myResult) && !watched;
 
   const finishLive = () => {
     setLiveDone();
@@ -70,7 +74,7 @@ export function ResultSection({ finalState, mySide, myName, opponentName, getPla
         />
       )}
 
-      {myResult && liveDone && shootoutOpen && (
+      {myResult && watched && shootoutOpen && (
         <PenaltyShootout
           shootout={shootout}
           names={names}
@@ -78,10 +82,11 @@ export function ResultSection({ finalState, mySide, myName, opponentName, getPla
           onPick={pickPenalty}
           onTick={penaltyTick}
           myPick={penaltyPick}
+          waitingText={penaltyError ? t(`battle.pen.error.${penaltyError}`) : undefined}
         />
       )}
 
-      {myResult && liveDone && !shootoutOpen && (
+      {myResult && watched && !shootoutOpen && (
         <>
           <div className={styles.finalScore}>
             <span className={styles.scoreLine}>
@@ -104,7 +109,7 @@ export function ResultSection({ finalState, mySide, myName, opponentName, getPla
         </>
       )}
 
-      {(!myResult || (liveDone && !shootoutOpen)) && (
+      {(!myResult || (watched && !shootoutOpen)) && (
         <>
           {myResult && <h3 className={styles.resultTitle}>{t("battle.report.squads")}</h3>}
           <div className={styles.tabs} role="tablist">

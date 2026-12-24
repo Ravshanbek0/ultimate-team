@@ -15,7 +15,8 @@ import {
   type AuctionState,
 } from "../engine/auction";
 import type { XIEntry } from "../engine/strength";
-import { simulateDuel, type DuelReport } from "../engine/duel";
+import { simulateDuel, type DuelReport, type PlayedMatch } from "../engine/duel";
+import { playVerdict, type PlayVerdict } from "../engine/duelVerdict";
 import {
   penaltyCommit,
   replayShootout,
@@ -40,7 +41,9 @@ import {
   writeFinalTeam,
   rejoinRoom,
   writeResultHash,
+  writePlayedResult,
   type JoinRoomError,
+  type MatchMode,
   type Room,
   type RoomAuctionEvent,
   type RoomPenaltyEvent,
@@ -93,10 +96,29 @@ interface BattleProgress {
   revealed: boolean;
   liveDone: boolean;
   pick: PenaltyPick | null;
+  /** My hand-played match (matchMode "play"), kept so a reload does not make me play it again. */
+  played: PlayedMatch | null;
+}
+
+/** A saved hand-played match, or null when it is missing or malformed. */
+function validPlayed(raw: unknown): PlayedMatch | null {
+  if (!isRecord(raw) || !Array.isArray(raw.goals)) return null;
+  const goals: PlayedMatch["goals"] = [];
+  for (const g of raw.goals) {
+    if (!isRecord(g) || (g.side !== "A" && g.side !== "B") || typeof g.minute !== "number" || typeof g.scorerId !== "string") return null;
+    goals.push({ side: g.side, minute: g.minute, scorerId: g.scorerId, assistId: typeof g.assistId === "string" ? g.assistId : null });
+  }
+  const st = raw.stats;
+  const stats =
+    isRecord(st) &&
+    [st.possessionA, st.shotsA, st.shotsB, st.onTargetA, st.onTargetB].every((n) => typeof n === "number")
+      ? (st as unknown as NonNullable<PlayedMatch["stats"]>)
+      : undefined;
+  return { goals, stats };
 }
 
 function loadProgress(roomId: string): BattleProgress {
-  const fresh: BattleProgress = { roomId, revealed: false, liveDone: false, pick: null };
+  const fresh: BattleProgress = { roomId, revealed: false, liveDone: false, pick: null, played: null };
   const raw = readSaved(PROGRESS_KEY);
   if (!isRecord(raw) || raw.roomId !== roomId) return fresh;
   const pick = raw.pick;
@@ -105,7 +127,7 @@ function loadProgress(roomId: string): BattleProgress {
     const dir = pick.dir;
     if (dir === "L" || dir === "C" || dir === "R") validPick = { kick: pick.kick, dir, salt: pick.salt };
   }
-  return { roomId, revealed: raw.revealed === true, liveDone: raw.liveDone === true, pick: validPick };
+  return { roomId, revealed: raw.revealed === true, liveDone: raw.liveDone === true, pick: validPick, played: validPlayed(raw.played) };
 }
 
 function saveProgress(roomId: string, patch: Partial<Omit<BattleProgress, "roomId">>): void {
@@ -124,6 +146,10 @@ export function matchResultHash(seed: number, goalsA: number, goalsB: number): s
 
 /** Section 6: "If a player is offline > 30s during building/playing, the other player wins by forfeit." */
 const FORFEIT_TIMEOUT_MS = 30_000;
+/** How long a player who is ready for the shootout waits for a slow opponent before starting without them. */
+export const PENALTY_READY_GRACE_MS = 45_000;
+/** Do not retry a failed `start` write more often than this. */
+const PENALTY_START_RETRY_MS = 4_000;
 
 /**
  * Only a client's own locally-replayed state is authoritative for it; see engine/auction.ts's
@@ -172,6 +198,11 @@ interface BattleMatchResult {
   report: DuelReport;
   /** Both starting XIs (used by the live 2D view to place the players). */
   xi: Record<AuctionSide, XIEntry[]>;
+  /**
+   * Which side of `report` and `xi` is me. My own side after a simulated match (the report is the one shared
+   * match); always "A" after a hand-played one, because there the report is my own match against the computer.
+   */
+  reportMine: AuctionSide;
 }
 
 /** My own hidden pick for a kick, kept only in memory until it is revealed (never written in the clear). */
@@ -197,13 +228,17 @@ interface BattleState {
   /** The penalty shootout, replayed from the shared event log (null until the auction is complete). */
   shootout: ShootoutState | null;
   penaltyPick: PenaltyPick | null;
+  /** Why the shootout could not be started or marked ready (shown instead of an endless "waiting"). */
+  penaltyError: "denied" | "failed" | null;
   /** The live broadcast of the match has been watched (or skipped); saved across a reload. */
   liveDone: boolean;
+  /** I am in the middle of my hand-played match (the Battle page then hides the auction header). */
+  matchPlaying: boolean;
 
   init: () => void;
   signUp: (email: string, password: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
-  hostRoom: (name: string, formation: FormationName, budgetM: number) => Promise<string>;
+  hostRoom: (name: string, formation: FormationName, budgetM: number, matchMode?: MatchMode) => Promise<string>;
   joinRoom: (name: string, code: string) => Promise<boolean>;
   leaveRoom: () => void;
   bid: (slotId: string, amount: number) => void;
@@ -211,6 +246,9 @@ interface BattleState {
   tickIfExpired: () => void;
   checkForfeit: () => void;
   revealMatch: () => void;
+  /** Hand-played rooms: my own match against the computer-controlled opponent XI is over. */
+  submitPlayed: (played: PlayedMatch) => void;
+  setMatchPlaying: (playing: boolean) => void;
   markPenaltyReady: () => void;
   pickPenalty: (dir: PenaltyDir) => void;
   penaltyTick: () => void;
@@ -224,12 +262,17 @@ let unsubPenalty: (() => void) | null = null;
 let latestEvents: RoomAuctionEvent[] = [];
 let latestPenaltyEvents: RoomPenaltyEvent[] = [];
 let penaltyStartSubmitted = false;
+/** When this client first saw its own "ready for the shootout" flag in the room (starts the wait for a slow opponent). */
+let myReadyObservedAt: number | null = null;
+let lastStartAttemptAt = 0;
 let lastPenaltyTimeoutAt = 0;
 const revealedKicks = new Set<number>();
 let lastTickSubmittedAt = 0;
 let finalTeamWritten = false;
 /** After a reload: the match had already been simulated, so do it again as soon as both squads are known. */
 let autoReveal = false;
+/** After a reload: my hand-played match from the saved progress, rebuilt as soon as both squads are known. */
+let savedPlayed: PlayedMatch | null = null;
 
 function stopSubscriptions(): void {
   unsubRoom?.();
@@ -241,11 +284,14 @@ function stopSubscriptions(): void {
   latestEvents = [];
   latestPenaltyEvents = [];
   penaltyStartSubmitted = false;
+  myReadyObservedAt = null;
+  lastStartAttemptAt = 0;
   lastPenaltyTimeoutAt = 0;
   revealedKicks.clear();
   lastTickSubmittedAt = 0;
   finalTeamWritten = false;
   autoReveal = false;
+  savedPlayed = null;
 }
 
 export const useBattleStore = create<BattleState>((set, get) => ({
@@ -262,6 +308,8 @@ export const useBattleStore = create<BattleState>((set, get) => ({
   resuming: loadActiveRoom() !== null,
   shootout: null,
   penaltyPick: null,
+  penaltyError: null,
+  matchPlaying: false,
   liveDone: false,
 
   init: () => {
@@ -291,10 +339,10 @@ export const useBattleStore = create<BattleState>((set, get) => ({
     set({ uid: user.uid });
   },
 
-  hostRoom: async (name, formation, budgetM) => {
+  hostRoom: async (name, formation, budgetM, matchMode = "sim") => {
     const uid = get().uid;
     if (!uid) throw new Error("Not signed in");
-    const { roomId, code } = await createRoom(uid, name, formation, budgetM);
+    const { roomId, code } = await createRoom(uid, name, formation, budgetM, matchMode);
     get().leaveRoom();
     attachRoom(roomId, set, get);
     return code;
@@ -328,6 +376,8 @@ export const useBattleStore = create<BattleState>((set, get) => ({
       myResult: null,
       shootout: null,
       penaltyPick: null,
+      penaltyError: null,
+      matchPlaying: false,
       opponentHashMismatch: false,
       bidError: null,
       joinError: null,
@@ -405,7 +455,7 @@ export const useBattleStore = create<BattleState>((set, get) => ({
     const opponentGoals = mySide === "A" ? report.goalsB : report.goalsA;
 
     const hash = matchResultHash(room.seed, report.goalsA, report.goalsB);
-    set({ myResult: { myGoals, opponentGoals, hash, report, xi: { A: xiA, B: xiB } } });
+    set({ myResult: { myGoals, opponentGoals, hash, report, xi: { A: xiA, B: xiB }, reportMine: mySide } });
     saveProgress(get().roomId!, { revealed: true });
     void writeResultHash(get().roomId!, uid, hash);
   },
@@ -416,11 +466,24 @@ export const useBattleStore = create<BattleState>((set, get) => ({
     if (roomId) saveProgress(roomId, { liveDone: true });
   },
 
+  setMatchPlaying: (playing) => set({ matchPlaying: playing }),
+
+  submitPlayed: (played) => {
+    const { roomId, uid } = get();
+    if (!roomId || !uid || get().myResult) return;
+    const result = applyPlayed(played, get, set);
+    if (!result) return;
+    saveProgress(roomId, { played });
+    writePlayedResult(roomId, uid, { goalsFor: result.myGoals, goalsAgainst: result.opponentGoals }).catch((err: unknown) => {
+      set({ penaltyError: errorKind(err) });
+    });
+  },
+
   markPenaltyReady: () => {
-    const { roomId, uid, myResult } = get();
-    if (!roomId || !uid || !myResult || myResult.report.goalsA !== myResult.report.goalsB) return;
-    markPenaltyReady(roomId, uid).catch(() => {
-      // Not fatal: the next state change retries nothing, but the shootout also starts once the other side is ready.
+    const { roomId, uid } = get();
+    if (!roomId || !uid || !isTie(get())) return;
+    markPenaltyReady(roomId, uid).catch((err: unknown) => {
+      set({ penaltyError: errorKind(err) });
     });
   },
 
@@ -449,7 +512,9 @@ export const useBattleStore = create<BattleState>((set, get) => ({
   },
 
   penaltyTick: () => {
-    const { roomId, uid, mySide, shootout } = get();
+    const { roomId, uid, mySide, shootout, room } = get();
+    // Still waiting for the other side: the clock below may now allow starting without them.
+    if (roomId && room && shootout?.status === "waiting") maybeStartShootout(roomId, room, shootout, set, get);
     const current = shootout?.current;
     if (!roomId || !uid || !mySide || !current) return;
     const now = Date.now();
@@ -466,6 +531,92 @@ function randomSalt(): string {
   if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(bytes);
   else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** The verdict of a hand-played room, or null until both players' own matches are over. */
+export function playedVerdict(room: Room | null, uid: string | null): PlayVerdict | null {
+  if (!room || !uid || room.matchMode !== "play") return null;
+  const mine = room.players?.[uid]?.played;
+  const opponent = Object.entries(room.players ?? {}).find(([id]) => id !== uid)?.[1]?.played;
+  if (!mine || !opponent) return null;
+  return playVerdict(mine, opponent);
+}
+
+/** Is the match level, so that a penalty shootout decides it? (A simulated match: equal goals. A hand-played one: equal verdict.) */
+function isTie(state: BattleState): boolean {
+  const { room, myResult, uid } = state;
+  if (!room || !myResult) return false;
+  if (room.matchMode === "play") return playedVerdict(room, uid)?.winner === "tie";
+  return myResult.report.goalsA === myResult.report.goalsB;
+}
+
+/** Builds my own report from a hand-played match (I am side A of it, the opponent's XI is played by the computer). */
+function applyPlayed(
+  played: PlayedMatch,
+  get: () => BattleState,
+  set: (partial: Partial<BattleState>) => void,
+): BattleMatchResult | null {
+  const { room, finalState, uid } = get();
+  if (!room || !finalState || !uid) return null;
+  const mySide = sideForUid(room, uid);
+  if (!mySide) return null;
+  const mine = buildXI(finalState, mySide);
+  const theirs = buildXI(finalState, mySide === "A" ? "B" : "A");
+  if (mine.length === 0 || theirs.length === 0) return null;
+  const report = simulateDuel(hashSeed(`${room.seed}#played${mySide}`), mine, theirs, { played });
+  const result: BattleMatchResult = {
+    myGoals: report.goalsA,
+    opponentGoals: report.goalsB,
+    hash: "",
+    report,
+    xi: { A: mine, B: theirs },
+    reportMine: "A",
+  };
+  set({ myResult: result, matchPlaying: false });
+  return result;
+}
+
+/** "denied" when the Realtime Database refused the write (rules not published), otherwise "failed". */
+function errorKind(err: unknown): "denied" | "failed" {
+  const text = String((err as { code?: unknown; message?: unknown } | null)?.code ?? "") + String((err as { message?: unknown } | null)?.message ?? "");
+  return /permission[_ -]?denied/i.test(text) ? "denied" : "failed";
+}
+
+/**
+ * Writes the shootout's `start` event once both players have finished watching, or once this player has been
+ * ready for `PENALTY_READY_GRACE_MS` and the other one still has not (a background tab or a stuck client must not
+ * block the shootout forever; a kick nobody answers is settled automatically by its own time limit).
+ */
+function maybeStartShootout(
+  roomId: string,
+  room: RoomWithId,
+  shootout: ShootoutState,
+  set: (partial: Partial<BattleState>) => void,
+  get: () => BattleState,
+): void {
+  const { uid, mySide } = get();
+  if (!uid || !mySide || shootout.status !== "waiting" || penaltyStartSubmitted) return;
+  const entries = Object.entries(room.players ?? {});
+  if (entries.length !== 2) return;
+  if (!room.players[uid]?.penaltyReady) {
+    myReadyObservedAt = null;
+    return;
+  }
+  const now = Date.now();
+  if (myReadyObservedAt === null) myReadyObservedAt = now;
+  const bothReady = entries.every(([, p]) => p.penaltyReady);
+  if (!bothReady && now - myReadyObservedAt < PENALTY_READY_GRACE_MS) return;
+  if (now - lastStartAttemptAt < PENALTY_START_RETRY_MS) return;
+  lastStartAttemptAt = now;
+  penaltyStartSubmitted = true;
+  submitPenaltyEvent(roomId, { uid, side: mySide, type: "start" })
+    .then(() => {
+      if (get().penaltyError) set({ penaltyError: null });
+    })
+    .catch((err: unknown) => {
+      penaltyStartSubmitted = false; // try again a little later
+      set({ penaltyError: errorKind(err) });
+    });
 }
 
 /** Replays the shootout from the shared log, then starts it, reveals my pick or both as needed. */
@@ -486,13 +637,7 @@ function syncShootout(
   const shootout = replayShootout(room.seed, buildXI(finalState, "A"), buildXI(finalState, "B"), events);
   set({ shootout });
 
-  const players = Object.values(room.players ?? {});
-  if (shootout.status === "waiting" && !penaltyStartSubmitted && players.length === 2 && players.every((p) => p.penaltyReady)) {
-    penaltyStartSubmitted = true;
-    submitPenaltyEvent(roomId, { uid, side: mySide, type: "start" }).catch(() => {
-      penaltyStartSubmitted = false; // try again on the next update
-    });
-  }
+  maybeStartShootout(roomId, room, shootout, set, get);
 
   const current = shootout.current;
   const pick = get().penaltyPick;
@@ -532,6 +677,11 @@ function recomputeAndApply(
     if (autoReveal && !get().myResult) {
       autoReveal = false;
       get().revealMatch();
+    }
+    if (room.matchMode === "play" && savedPlayed && !get().myResult) {
+      const played = savedPlayed;
+      savedPlayed = null;
+      applyPlayed(played, get, set);
     }
 
     if (!finalTeamWritten && mySide && uid) {
@@ -588,6 +738,7 @@ function attachRoom(
 ): void {
   const progress = loadProgress(roomId);
   autoReveal = progress.revealed;
+  savedPlayed = progress.played;
   set({ roomId, liveDone: progress.liveDone, penaltyPick: progress.pick });
   saveActiveRoom(roomId);
 

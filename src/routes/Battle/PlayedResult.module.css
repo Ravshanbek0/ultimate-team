@@ -1,0 +1,73 @@
+.intro {
+  margin: 0;
+  max-width: 34ch;
+  text-align: center;
+  color: var(--color-text-dim);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.verdict {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+}
+
+.verdict[data-winner="me"] {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-bg-elevated));
+}
+
+.verdict[data-winner="opponent"] {
+  border-color: var(--color-danger);
+}
+
+.headline {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  text-align: center;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: 0.9rem;
+}
+
+.row span {
+  min-width: 0;
+  color: var(--color-text-dim);
+}
+
+.row b {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  white-space: nowrap;
+}
+
+.row small {
+  font-family: var(--font-body, inherit);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--color-text-dim);
+}
+
+.reason {
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--color-text-dim);
+}

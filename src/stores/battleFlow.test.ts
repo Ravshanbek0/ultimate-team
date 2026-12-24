@@ -6,6 +6,8 @@ import { positionPenalty } from "../engine/strength";
 import { POSITION_PENALTY } from "../engine/config";
 import type { Room, RoomAuctionEvent, RoomPenaltyEvent, RoomWithId } from "../firebase/rooms";
 import type { PenaltyDir } from "../engine/penalty";
+import type { PlayedMatch } from "../engine/duel";
+import { createArcade, stepArcade, playedMatch, NO_INPUT } from "../engine/arcade";
 
 /**
  * Two real `battleStore` instances (one per player, each with its own module graph) talking
@@ -24,6 +26,8 @@ class FakeDatabase {
   penaltyEvents = new Map<string, RoomPenaltyEvent[]>();
   penaltyListeners = new Map<string, Set<Listener<RoomPenaltyEvent[]>>>();
   nextId = 1;
+  /** When set, writing a penalty event fails like a Realtime Database rule rejection. */
+  denyPenaltyEvents = false;
 
   snapshot(roomId: string): RoomWithId | null {
     const room = this.rooms.get(roomId);
@@ -72,7 +76,7 @@ async function makeClient(db: FakeDatabase, uid: string) {
     const actual = await vi.importActual<typeof import("../firebase/rooms")>("../firebase/rooms");
     return {
       ...actual,
-      createRoom: async (hostUid: string, name: string, formation: string, budgetM: number) => {
+      createRoom: async (hostUid: string, name: string, formation: string, budgetM: number, matchMode = "sim") => {
         const roomId = `room${db.nextId++}`;
         db.rooms.set(roomId, {
           code: "ABCDE",
@@ -80,6 +84,7 @@ async function makeClient(db: FakeDatabase, uid: string) {
           status: "waiting",
           seed: 424242,
           budgetM,
+          matchMode,
           hostUid,
           createdAt: Date.now(),
           players: { [hostUid]: { name, formation, team: {}, ready: false, online: true } },
@@ -128,6 +133,7 @@ async function makeClient(db: FakeDatabase, uid: string) {
         return () => set.delete(cb);
       },
       submitPenaltyEvent: async (roomId: string, event: Omit<RoomPenaltyEvent, "at">) => {
+        if (db.denyPenaltyEvents) throw Object.assign(new Error("PERMISSION_DENIED: Permission denied"), { code: "PERMISSION_DENIED" });
         const list = db.penaltyEvents.get(roomId) ?? [];
         db.penaltyEvents.set(roomId, list);
         list.push({ ...event, at: Date.now() } as RoomPenaltyEvent);
@@ -135,6 +141,8 @@ async function makeClient(db: FakeDatabase, uid: string) {
       },
       markPenaltyReady: async (roomId: string, writerUid: string) =>
         db.patchPlayer(roomId, writerUid, { penaltyReady: true }),
+      writePlayedResult: async (roomId: string, writerUid: string, played: { goalsFor: number; goalsAgainst: number }) =>
+        db.patchPlayer(roomId, writerUid, { played }),
       writeFinalTeam: async (roomId: string, writerUid: string, team: Record<string, string | null>) =>
         db.patchPlayer(roomId, writerUid, { team, ready: true }),
       setRoomStatus: async (roomId: string, status: Room["status"]) => {
@@ -154,6 +162,9 @@ async function makeClient(db: FakeDatabase, uid: string) {
 type Client = Awaited<ReturnType<typeof makeClient>>;
 
 const flush = () => vi.advanceTimersByTimeAsync(0);
+
+/** Mirrors PENALTY_READY_GRACE_MS in battleStore.ts (not imported: each client loads its own copy of the store). */
+const GRACE_MS = 45_000;
 
 async function step(ms = 1000) {
   await vi.advanceTimersByTimeAsync(ms);
@@ -196,9 +207,9 @@ async function playWholeAuction(host: Client, guest: Client): Promise<void> {
   throw new Error("auction did not finish");
 }
 
-async function startRoom(db: FakeDatabase) {
+async function startRoom(db: FakeDatabase, matchMode: "sim" | "play" = "sim") {
   const host = await makeClient(db, "host-uid");
-  await host.useBattleStore.getState().hostRoom("Host", "4-3-3", 250);
+  await host.useBattleStore.getState().hostRoom("Host", "4-3-3", 250, matchMode);
   const guest = await makeClient(db, "guest-uid");
   expect(await guest.useBattleStore.getState().joinRoom("Guest", "ABCDE")).toBe(true);
   await flush();
@@ -340,6 +351,165 @@ describe("1v1 flow with two clients", () => {
     expect(h.winner).not.toBeNull();
     expect(h.kicks.every((k) => !k.shotAuto && !k.diveAuto)).toBe(true);
     expect(h.score[h.winner!]).toBeGreaterThan(h.score[h.winner === "A" ? "B" : "A"]);
+  });
+
+  describe("a room where each player plays the final match by hand against the computer", () => {
+    /** The match a player "plays": the engine's own computer plays both sides (the same code a person's inputs feed). */
+    function handPlayed(client: Client, seed: string): PlayedMatch {
+      const fin = client.useBattleStore.getState().finalState!;
+      const mySide = client.useBattleStore.getState().mySide!;
+      const other = mySide === "A" ? "B" : "A";
+      const xi = (side: "A" | "B") =>
+        fin.slots.flatMap((slot) => {
+          const player = PLAYERS.find((p) => p.id === fin.sides[side].assignments[slot.id]);
+          return player ? [{ slot, player }] : [];
+        });
+      const g = createArcade({ seed, xiA: xi(mySide), xiB: xi(other), autopilot: true });
+      for (let i = 0; i < 100_000 && g.phase !== "ended"; i++) stepArcade(g, NO_INPUT);
+      return playedMatch(g);
+    }
+
+    it("each player's own result is written to the room, and both clients reach the same verdict", async () => {
+      const db = new FakeDatabase();
+      const { host, guest } = await startRoom(db, "play");
+      await playWholeAuction(host, guest);
+      await flush();
+
+      const hostPlayed = handPlayed(host, "h");
+      host.useBattleStore.getState().submitPlayed(hostPlayed);
+      await flush();
+      const hostResult = host.useBattleStore.getState().myResult!;
+      expect(hostResult.reportMine).toBe("A");
+      expect(hostResult.myGoals).toBe(hostPlayed.goals.filter((g) => g.side === "A").length);
+      expect(db.rooms.get("room1")!.players["host-uid"].played).toEqual({ goalsFor: hostResult.myGoals, goalsAgainst: hostResult.opponentGoals });
+      expect(host.playedVerdict(host.useBattleStore.getState().room, "host-uid")).toBeNull(); // the guest has not played yet
+
+      guest.useBattleStore.getState().submitPlayed(handPlayed(guest, "g"));
+      await flush();
+      await flush();
+      const hv = host.playedVerdict(host.useBattleStore.getState().room, "host-uid")!;
+      const gv = guest.playedVerdict(guest.useBattleStore.getState().room, "guest-uid")!;
+      expect(hv).toBeTruthy();
+      expect(hv.gd).toEqual({ me: gv.gd.opponent, opponent: gv.gd.me });
+      const flip = { me: "opponent", opponent: "me", tie: "tie" } as const;
+      expect(gv.winner).toBe(flip[hv.winner]);
+    });
+
+    it("a level result goes to the penalty shootout, which the two players then play as usual", async () => {
+      const db = new FakeDatabase();
+      const { host, guest } = await startRoom(db, "play");
+      await playWholeAuction(host, guest);
+      await flush();
+      for (const c of [host, guest]) c.useBattleStore.getState().submitPlayed({ goals: [] }); // 0-0 for both
+      await flush();
+      await flush();
+      expect(host.playedVerdict(host.useBattleStore.getState().room, "host-uid")?.winner).toBe("tie");
+      for (const c of [host, guest]) c.useBattleStore.getState().markPenaltyReady();
+      await flush();
+      await flush();
+      expect(host.useBattleStore.getState().shootout?.status).toBe("running");
+      expect(guest.useBattleStore.getState().shootout?.status).toBe("running");
+    });
+
+    it("a result that is not level does not start a shootout", async () => {
+      const db = new FakeDatabase();
+      const { host, guest } = await startRoom(db, "play");
+      await playWholeAuction(host, guest);
+      await flush();
+      const scorer = (c: Client) => {
+        const fin = c.useBattleStore.getState().finalState!;
+        const side = c.useBattleStore.getState().mySide!;
+        return fin.sides[side].assignments[fin.slots.find((sl) => sl.position === "ST")!.id]!;
+      };
+      host.useBattleStore.getState().submitPlayed({ goals: [{ side: "A", minute: 10, scorerId: scorer(host), assistId: null }] }); // 1-0
+      guest.useBattleStore.getState().submitPlayed({ goals: [] }); // 0-0
+      await flush();
+      await flush();
+      expect(host.playedVerdict(host.useBattleStore.getState().room, "host-uid")?.winner).toBe("me");
+      host.useBattleStore.getState().markPenaltyReady();
+      guest.useBattleStore.getState().markPenaltyReady();
+      await flush();
+      expect(db.rooms.get("room1")!.players["host-uid"].penaltyReady).toBeUndefined();
+    });
+
+    it("a reload after the match brings the same report back instead of asking to play again", async () => {
+      const db = new FakeDatabase();
+      const { host, guest } = await startRoom(db, "play");
+      await playWholeAuction(host, guest);
+      await flush();
+      host.useBattleStore.getState().submitPlayed(handPlayed(host, "h"));
+      await flush();
+      const before = host.useBattleStore.getState().myResult!;
+
+      const reloaded = await makeClient(db, "host-uid");
+      reloaded.useBattleStore.getState().init();
+      await flush();
+      await flush();
+      const after = reloaded.useBattleStore.getState().myResult;
+      expect(after).toBeTruthy();
+      expect(after!.report).toEqual(before.report);
+      expect(after!.myGoals).toBe(before.myGoals);
+    });
+  });
+
+  it("a slow opponent cannot block the shootout forever: it starts after the grace period without them", async () => {
+    const db = new FakeDatabase();
+    const { host, guest } = await startRoom(db);
+    await playWholeAuction(host, guest);
+    await flush();
+    host.useBattleStore.getState().revealMatch();
+    guest.useBattleStore.getState().revealMatch();
+    await flush();
+    for (const c of [host, guest]) {
+      const r = c.useBattleStore.getState().myResult!;
+      c.useBattleStore.setState({ myResult: { ...r, report: { ...r.report, goalsA: 2, goalsB: 2 } } });
+    }
+    host.useBattleStore.getState().markPenaltyReady(); // the guest is still watching (or in a background tab)
+    await flush();
+    host.useBattleStore.getState().penaltyTick();
+    await flush();
+    expect(host.useBattleStore.getState().shootout?.status).toBe("waiting");
+
+    await step(GRACE_MS - 5_000);
+    host.useBattleStore.getState().penaltyTick();
+    await flush();
+    expect(host.useBattleStore.getState().shootout?.status).toBe("waiting"); // not yet
+
+    await step(6_000);
+    host.useBattleStore.getState().penaltyTick();
+    await flush();
+    await flush();
+    expect(host.useBattleStore.getState().shootout?.status).toBe("running");
+    expect(guest.useBattleStore.getState().shootout?.status).toBe("running"); // the guest's screen jumps to it too
+  });
+
+  it("when the server refuses the shootout start, the player gets an error instead of an endless wait", async () => {
+    const db = new FakeDatabase();
+    const { host, guest } = await startRoom(db);
+    await playWholeAuction(host, guest);
+    await flush();
+    host.useBattleStore.getState().revealMatch();
+    guest.useBattleStore.getState().revealMatch();
+    await flush();
+    for (const c of [host, guest]) {
+      const r = c.useBattleStore.getState().myResult!;
+      c.useBattleStore.setState({ myResult: { ...r, report: { ...r.report, goalsA: 0, goalsB: 0 } } });
+    }
+    db.denyPenaltyEvents = true;
+    host.useBattleStore.getState().markPenaltyReady();
+    guest.useBattleStore.getState().markPenaltyReady();
+    await flush();
+    await flush();
+    expect(host.useBattleStore.getState().shootout?.status).toBe("waiting");
+    expect(host.useBattleStore.getState().penaltyError).toBe("denied");
+
+    db.denyPenaltyEvents = false; // the rules were published: the next attempt works and clears the message
+    await step(5_000);
+    host.useBattleStore.getState().penaltyTick();
+    await flush();
+    await flush();
+    expect(host.useBattleStore.getState().shootout?.status).toBe("running");
+    expect(host.useBattleStore.getState().penaltyError).toBeNull();
   });
 
   it("a kick where one player never picks is settled by the timeout with an automatic pick", async () => {

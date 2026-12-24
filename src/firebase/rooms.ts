@@ -39,7 +39,12 @@ export interface RoomPlayer {
   resultHash?: string;
   /** Set once this player has finished watching a drawn match and is ready for the penalty shootout. */
   penaltyReady?: boolean;
+  /** "Play it by hand" rooms: how this player's own match against the opponent's XI ended (written once, when it is over). */
+  played?: { goalsFor: number; goalsAgainst: number };
 }
+
+/** How the final match is decided: simulated for both (default), or each player plays it by hand against the computer. */
+export type MatchMode = "sim" | "play";
 
 export interface Room {
   code: string;
@@ -48,6 +53,8 @@ export interface Room {
   /** Shared seed for the auction's lot order and, later, the match simulation. */
   seed: number;
   budgetM: number;
+  /** Absent in rooms made before this existed: treated as "sim". */
+  matchMode?: MatchMode;
   hostUid: string;
   /** A number once the server resolves it; briefly a serverTimestamp() placeholder object right after creation. */
   createdAt: number | object;
@@ -109,6 +116,7 @@ export async function createRoom(
   hostName: string,
   formation: FormationName,
   budgetM: number,
+  matchMode: MatchMode = "sim",
 ): Promise<{ roomId: string; code: string }> {
   const db = getFirebaseDb();
   const newRoomRef = push(ref(db, "rooms"));
@@ -124,6 +132,7 @@ export async function createRoom(
     status: "waiting",
     seed,
     budgetM,
+    matchMode,
     hostUid,
     createdAt: serverTimestamp(),
     players: {
@@ -253,6 +262,12 @@ export async function submitPenaltyEvent(roomId: string, event: Omit<RoomPenalty
   // Realtime Database rejects `undefined` values, so only the fields that are set are written.
   const clean = Object.fromEntries(Object.entries(event).filter(([, value]) => value !== undefined));
   await push(ref(db, `rooms/${roomId}/penaltyEvents`), { ...clean, at: serverTimestamp() });
+}
+
+/** Records how this player's own hand-played match ended, so both clients can compare the two results. */
+export async function writePlayedResult(roomId: string, uid: string, played: { goalsFor: number; goalsAgainst: number }): Promise<void> {
+  const db = getFirebaseDb();
+  await update(ref(db, `rooms/${roomId}/players/${uid}`), { played });
 }
 
 /** Marks this player as done watching a drawn match, so the shootout can start for both at once. */

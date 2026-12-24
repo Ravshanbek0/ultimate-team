@@ -54,6 +54,7 @@ export function LobbyPage() {
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [hostError, setHostError] = useState(false);
+  const [matchMode, setMatchMode] = useState<"sim" | "play">("sim");
 
   useEffect(() => {
     try {
@@ -100,7 +101,7 @@ export function LobbyPage() {
     setBusy(true);
     setHostError(false);
     try {
-      const roomCode = await hostRoom(effectiveName, formation, AUCTION_BUDGET_DEFAULT_M);
+      const roomCode = await hostRoom(effectiveName, formation, AUCTION_BUDGET_DEFAULT_M, matchMode);
       setCode(roomCode);
       setMode("hosting");
     } catch {
@@ -208,6 +209,23 @@ export function LobbyPage() {
             onChange={(e) => setName(e.target.value)}
             maxLength={20}
           />
+          <div className={styles.modeBox} role="group" aria-label={t("lobby.matchMode.title")}>
+            <span className={styles.modeTitle}>{t("lobby.matchMode.title")}</span>
+            <div className={styles.modeRow}>
+              {(["sim", "play"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={matchMode === m}
+                  className={`${styles.modeBtn} ${matchMode === m ? styles.modeBtnActive : ""}`}
+                  onClick={() => setMatchMode(m)}
+                >
+                  {t(`lobby.matchMode.${m}`)}
+                </button>
+              ))}
+            </div>
+            <p className={styles.modeHint}>{t(`lobby.matchMode.${matchMode}Hint`)}</p>
+          </div>
           <Button variant="primary" onClick={handleHost} disabled={busy}>
             {t("lobby.createRoom")}
           </Button>

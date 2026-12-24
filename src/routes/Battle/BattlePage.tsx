@@ -12,10 +12,13 @@ import playersData from "../../data/players.json";
 import { useBattleStore } from "../../stores/battleStore";
 import { SquadSheet } from "./SquadSheet";
 import { ResultSection } from "./ResultSection";
+import { PlayedResult } from "./PlayedResult";
 import { usePurchaseNotice } from "./usePurchaseNotice";
 import styles from "./BattlePage.module.css";
 
 const PLAYERS_BY_ID = new Map((playersData as Player[]).map((p) => [p.id, p]));
+/** A stable lookup (the result screens use it in memo dependencies). */
+const getPlayer = (id: string): Player | undefined => PLAYERS_BY_ID.get(id);
 
 function minimumBid(basePrice: number, highestBid: number): number {
   return highestBid > 0 ? highestBid + AUCTION_BID_INCREMENT_M : basePrice;
@@ -38,6 +41,7 @@ export function BattlePage() {
   const tickIfExpired = useBattleStore((s) => s.tickIfExpired);
   const checkForfeit = useBattleStore((s) => s.checkForfeit);
   const leaveRoom = useBattleStore((s) => s.leaveRoom);
+  const matchPlaying = useBattleStore((s) => s.matchPlaying);
 
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
   const [squadOpen, setSquadOpen] = useState(false);
@@ -151,13 +155,16 @@ export function BattlePage() {
 
   return (
     <main className={styles.battle}>
-      <header className={styles.header}>
-        <button type="button" className={styles.back} onClick={leaveToHome}>
-          <span aria-hidden="true">‹</span> {t("battle.leave")}
-        </button>
-        <h1 className={styles.title}>{t("lobby.title")}</h1>
-      </header>
+      {!matchPlaying && (
+        <header className={styles.header}>
+          <button type="button" className={styles.back} onClick={leaveToHome}>
+            <span aria-hidden="true">‹</span> {t("battle.leave")}
+          </button>
+          <h1 className={styles.title}>{t("lobby.title")}</h1>
+        </header>
+      )}
 
+      {!matchPlaying && (
       <section className={styles.scoreboard}>
         {sideCard(myName ?? "", myBudget, filledOf(mySide), true, iAmHighest)}
         <span className={styles.vs}>{t("battle.vs")}</span>
@@ -169,6 +176,7 @@ export function BattlePage() {
           !!lot && lot.highestBidder === otherSide,
         )}
       </section>
+      )}
 
       {!auctionState && <p className={styles.status}>{t("common.loading")}</p>}
 
@@ -311,13 +319,22 @@ export function BattlePage() {
         />
       )}
 
-      {finalState && (
+      {finalState && room.matchMode === "play" && (
+        <PlayedResult
+          finalState={finalState}
+          mySide={mySide}
+          myName={myName ?? ""}
+          opponentName={opponentName}
+          getPlayer={getPlayer}
+        />
+      )}
+      {finalState && room.matchMode !== "play" && (
         <ResultSection
           finalState={finalState}
           mySide={mySide}
           myName={myName ?? ""}
           opponentName={opponentName}
-          getPlayer={(id) => PLAYERS_BY_ID.get(id)}
+          getPlayer={getPlayer}
         />
       )}
     </main>
