@@ -5,6 +5,7 @@ import { Button } from "../../components/Button/Button";
 import { useBattleStore } from "../../stores/battleStore";
 import { useDraftStore } from "../../stores/draftStore";
 import { AUCTION_BUDGET_DEFAULT_M } from "../../engine/config";
+import { FORMATIONS, type FormationName } from "../../engine/formations";
 import styles from "./LobbyPage.module.css";
 
 type Mode = "choice" | "host" | "join" | "hosting";
@@ -30,7 +31,7 @@ function authErrorKey(code: unknown): string {
 export function LobbyPage() {
   const t = useT();
   const navigate = useNavigate();
-  const formation = useDraftStore((s) => s.formation);
+  const storedFormation = useDraftStore((s) => s.formation);
 
   const uid = useBattleStore((s) => s.uid);
   const room = useBattleStore((s) => s.room);
@@ -55,6 +56,8 @@ export function LobbyPage() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [hostError, setHostError] = useState(false);
   const [matchMode, setMatchMode] = useState<"sim" | "play">("sim");
+  // The room's formation is picked here, starting from the one chosen on the home screen.
+  const [formation, setFormation] = useState<FormationName>(storedFormation);
 
   useEffect(() => {
     try {
@@ -209,6 +212,23 @@ export function LobbyPage() {
             onChange={(e) => setName(e.target.value)}
             maxLength={20}
           />
+          <div className={styles.modeBox} role="group" aria-label={t("home.formation")}>
+            <span className={styles.modeTitle}>{t("home.formation")}</span>
+            <div className={styles.formationGrid}>
+              {(Object.keys(FORMATIONS) as FormationName[]).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  aria-pressed={formation === f}
+                  className={`${styles.modeBtn} ${formation === f ? styles.modeBtnActive : ""}`}
+                  onClick={() => setFormation(f)}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+            <p className={styles.modeHint}>{t("lobby.formationHint")}</p>
+          </div>
           <div className={styles.modeBox} role="group" aria-label={t("lobby.matchMode.title")}>
             <span className={styles.modeTitle}>{t("lobby.matchMode.title")}</span>
             <div className={styles.modeRow}>

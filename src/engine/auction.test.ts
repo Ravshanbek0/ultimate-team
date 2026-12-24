@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { FormationSlot } from "./formations";
+import playersData from "../data/players.json";
+import { FORMATIONS, type FormationName, type FormationSlot } from "./formations";
 import type { Player } from "./types";
 import { createRng } from "./rng";
 import { priceFor } from "./pricing";
@@ -13,6 +14,7 @@ import {
   tick,
   type AuctionEvent,
   type AuctionLotState,
+  type AuctionResult,
   type AuctionSideState,
   type AuctionState,
 } from "./auction";
@@ -532,4 +534,43 @@ describe("closing a lot as soon as nothing is left to wait for", () => {
     if (!result.ok) throw new Error("expected bid to succeed");
     expect(result.state.sides.A.assignments.ST).toBe("striker");
   });
+});
+
+describe("every formation can be auctioned on the real 75+ pool", () => {
+  const real = auctionPool(playersData as unknown as Player[]);
+  const realById = new Map(real.map((p) => [p.id, p]));
+
+  for (const formation of Object.keys(FORMATIONS) as FormationName[]) {
+    it(`${formation}: a simple bidding bot ends with two complete, distinct XIs`, () => {
+      for (const seed of ["f1", "f2", "f3"]) {
+        let state = createAuction(createRng(`${formation}-${seed}`), real, realById, formation, 280, 0);
+        let now = 0;
+        for (let guard = 0; state.status !== "complete" && guard < 2000; guard++) {
+          const lot = state.currentLot;
+          if (!lot) break;
+          now += 1000;
+          // Side A bids the base price on its first open slot the player fits; B then passes.
+          let next: AuctionResult = { ok: false, error: "INVALID_SLOT" };
+          for (const slot of state.slots) {
+            next = placeBid(state, realById, guard % 2 === 0 ? "A" : "B", slot.id, lot.basePrice, now);
+            if (next.ok) break;
+          }
+          if (!next.ok) {
+            next = passLot(state, realById, "A", now);
+            if (next.ok) next = passLot(next.state, realById, "B", now);
+          } else if (next.state.currentLot?.playerId === lot.playerId) {
+            const other = guard % 2 === 0 ? "B" : "A";
+            const passed = passLot(next.state, realById, other, now);
+            if (passed.ok) next = passed;
+          }
+          state = next.ok ? next.state : tick(state, realById, now + 60_000);
+        }
+        const done = autoFillRemaining({ ...state, status: "complete", currentLot: null }, real);
+        const all = [...Object.values(done.sides.A.assignments), ...Object.values(done.sides.B.assignments)];
+        expect(all.every((v) => v !== null)).toBe(true);
+        expect(new Set(all).size).toBe(all.length);
+        expect(all).toHaveLength(22);
+      }
+    });
+  }
 });
