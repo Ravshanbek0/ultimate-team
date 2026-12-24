@@ -41,11 +41,15 @@ export interface SquadTierPools {
 }
 
 /** Partitions squads into ELITE/GOLD/SILVER/BRONZE pools by team strength, strongest squads first. */
-export function buildSquadTierPools(squads: Squad[], playersById: Map<string, Player>): SquadTierPools {
+export function buildSquadTierPools(
+  squads: Squad[],
+  playersById: Map<string, Player>,
+  fractions: { ELITE: number; GOLD: number; SILVER: number } = SQUAD_TIER_POOL_FRACTIONS,
+): SquadTierPools {
   const ranked = [...squads].sort((a, b) => squadStrength(b, playersById) - squadStrength(a, playersById));
-  const eliteCount = Math.round(ranked.length * SQUAD_TIER_POOL_FRACTIONS.ELITE);
-  const goldCount = Math.round(ranked.length * SQUAD_TIER_POOL_FRACTIONS.GOLD);
-  const silverCount = Math.round(ranked.length * SQUAD_TIER_POOL_FRACTIONS.SILVER);
+  const eliteCount = Math.round(ranked.length * fractions.ELITE);
+  const goldCount = Math.round(ranked.length * fractions.GOLD);
+  const silverCount = Math.round(ranked.length * fractions.SILVER);
   return {
     ELITE: ranked.slice(0, eliteCount),
     GOLD: ranked.slice(eliteCount, eliteCount + goldCount),

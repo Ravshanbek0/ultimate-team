@@ -1,0 +1,722 @@
+[
+ {
+  "id": "psg-ucl",
+  "kind": "club",
+  "code": "PSG",
+  "name": "Paris Saint-Germain",
+  "year": 2027,
+  "playerIds": [
+   "lucas-chevalier-ucl",
+   "achraf-hakimi-ucl",
+   "marquinhos-ucl",
+   "willian-pacho-ucl",
+   "nuno-mendes-ucl",
+   "joao-neves-ucl",
+   "vitinha-ucl",
+   "fabian-ruiz-ucl",
+   "desire-doue-ucl",
+   "ousmane-dembele-ucl",
+   "khvicha-kvaratskhelia-ucl"
+  ]
+ },
+ {
+  "id": "bayern-ucl",
+  "kind": "club",
+  "code": "BAY",
+  "name": "Bayern Munich",
+  "year": 2027,
+  "playerIds": [
+   "manuel-neuer-ucl",
+   "josip-stanisic-ucl",
+   "dayot-upamecano-ucl",
+   "jonathan-tah-ucl",
+   "alphonso-davies-ucl",
+   "aleksandar-pavlovic-ucl",
+   "joshua-kimmich-ucl",
+   "jamal-musiala-ucl",
+   "michael-olise-ucl",
+   "harry-kane-ucl",
+   "luis-diaz-ucl"
+  ]
+ },
+ {
+  "id": "real-madrid-ucl",
+  "kind": "club",
+  "code": "RMA",
+  "name": "Real Madrid",
+  "year": 2027,
+  "playerIds": [
+   "thibaut-courtois-ucl",
+   "trent-alexander-arnold-ucl",
+   "eder-militao-ucl",
+   "dean-huijsen-ucl",
+   "marc-cucurella-ucl",
+   "aurelien-tchouameni-ucl",
+   "federico-valverde-ucl",
+   "jude-bellingham-ucl",
+   "bernardo-silva-ucl",
+   "kylian-mbappe-ucl",
+   "vinicius-junior-ucl"
+  ]
+ },
+ {
+  "id": "liverpool-ucl",
+  "kind": "club",
+  "code": "LIV",
+  "name": "Liverpool",
+  "year": 2027,
+  "playerIds": [
+   "alisson-becker-ucl",
+   "jeremie-frimpong-ucl",
+   "virgil-van-dijk-ucl",
+   "ronald-araujo-ucl",
+   "milos-kerkez-ucl",
+   "ryan-gravenberch-ucl",
+   "dominik-szoboszlai-ucl",
+   "florian-wirtz-ucl",
+   "bradley-barcola-ucl",
+   "hugo-ekitike-ucl",
+   "cody-gakpo-ucl"
+  ]
+ },
+ {
+  "id": "inter-ucl",
+  "kind": "club",
+  "code": "INT",
+  "name": "Inter Milan",
+  "year": 2027,
+  "playerIds": [
+   "josep-martinez-ucl",
+   "luis-henrique-ucl",
+   "manuel-akanji-ucl",
+   "alessandro-bastoni-ucl",
+   "federico-dimarco-ucl",
+   "hakan-calhanoglu-ucl",
+   "nicolo-barella-ucl",
+   "piotr-zielinski-ucl",
+   "curtis-jones-ucl",
+   "lautaro-martinez-ucl",
+   "marcus-thuram-ucl"
+  ]
+ },
+ {
+  "id": "man-city-ucl",
+  "kind": "club",
+  "code": "MCI",
+  "name": "Manchester City",
+  "year": 2027,
+  "playerIds": [
+   "gianluigi-donnarumma-ucl",
+   "matheus-nunes-ucl",
+   "ruben-dias-ucl",
+   "marc-guehi-ucl",
+   "josko-gvardiol-ucl",
+   "mateo-kovacic-ucl",
+   "enzo-fernandez-ucl",
+   "phil-foden-ucl",
+   "rayan-cherki-ucl",
+   "erling-haaland-ucl",
+   "antoine-semenyo-ucl"
+  ]
+ },
+ {
+  "id": "arsenal-ucl",
+  "kind": "club",
+  "code": "ARS",
+  "name": "Arsenal",
+  "year": 2027,
+  "playerIds": [
+   "david-raya-ucl",
+   "jurrien-timber-ucl",
+   "william-saliba-ucl",
+   "gabriel-magalhaes-ucl",
+   "riccardo-calafiori-ucl",
+   "martin-zubimendi-ucl",
+   "declan-rice-ucl",
+   "martin-degaard-ucl",
+   "bukayo-saka-ucl",
+   "viktor-gyokeres-ucl",
+   "eberechi-eze-ucl"
+  ]
+ },
+ {
+  "id": "barcelona-ucl",
+  "kind": "club",
+  "code": "BAR",
+  "name": "FC Barcelona",
+  "year": 2027,
+  "playerIds": [
+   "joan-garcia-ucl",
+   "jules-kounde-ucl",
+   "pau-cubarsi-ucl",
+   "andreas-christensen-ucl",
+   "alejandro-balde-ucl",
+   "rodri-ucl",
+   "pedri-ucl",
+   "frenkie-de-jong-ucl",
+   "lamine-yamal-ucl",
+   "gabriel-jesus-ucl",
+   "raphinha-ucl"
+  ]
+ },
+ {
+  "id": "atletico-ucl",
+  "kind": "club",
+  "code": "ATM",
+  "name": "Atlético Madrid",
+  "year": 2027,
+  "playerIds": [
+   "jan-oblak-ucl",
+   "marcos-llorente-ucl",
+   "cristian-romero-ucl",
+   "robin-le-normand-ucl",
+   "alejandro-grimaldo-ucl",
+   "pablo-barrios-ucl",
+   "alex-baena-ucl",
+   "koke-ucl",
+   "ademola-lookman-ucl",
+   "julian-alvarez-ucl",
+   "lee-kang-in-ucl"
+  ]
+ },
+ {
+  "id": "dortmund-ucl",
+  "kind": "club",
+  "code": "BVB",
+  "name": "Borussia Dortmund",
+  "year": 2027,
+  "playerIds": [
+   "gregor-kobel-ucl",
+   "julian-ryerson-ucl",
+   "waldemar-anton-ucl",
+   "nico-schlotterbeck-ucl",
+   "ramy-bensebaini-ucl",
+   "felix-nmecha-ucl",
+   "marcel-sabitzer-ucl",
+   "jobe-bellingham-ucl",
+   "maximilian-beier-ucl",
+   "serhou-guirassy-ucl",
+   "ethan-nwaneri-ucl"
+  ]
+ },
+ {
+  "id": "roma-ucl",
+  "kind": "club",
+  "code": "ROM",
+  "name": "AS Roma",
+  "year": 2027,
+  "playerIds": [
+   "mile-svilar-ucl",
+   "wesley-ucl",
+   "evan-ndicka-ucl",
+   "gianluca-mancini-ucl",
+   "angelino-ucl",
+   "manu-kone-ucl",
+   "lorenzo-pellegrini-ucl",
+   "bryan-cristante-ucl",
+   "matias-soule-ucl",
+   "donyell-malen-ucl",
+   "paulo-dybala-ucl"
+  ]
+ },
+ {
+  "id": "sporting-ucl",
+  "kind": "club",
+  "code": "SCP",
+  "name": "Sporting CP",
+  "year": 2027,
+  "playerIds": [
+   "rui-silva-ucl",
+   "georgios-vagiannidis-ucl",
+   "goncalo-inacio-ucl",
+   "zeno-debast-ucl",
+   "nuno-santos-ucl",
+   "joao-simoes-ucl",
+   "daniel-braganca-ucl",
+   "rodrigo-zalazar-ucl",
+   "geny-catamo-ucl",
+   "luis-suarez-ucl",
+   "pedro-goncalves-ucl"
+  ]
+ },
+ {
+  "id": "aston-villa-ucl",
+  "kind": "club",
+  "code": "AVL",
+  "name": "Aston Villa",
+  "year": 2027,
+  "playerIds": [
+   "zion-suzuki-ucl",
+   "matty-cash-ucl",
+   "pau-torres-ucl",
+   "tyrone-mings-ucl",
+   "ian-maatsen-ucl",
+   "boubacar-kamara-ucl",
+   "amadou-onana-ucl",
+   "john-mcginn-ucl",
+   "alejandro-garnacho-ucl",
+   "nicolas-jackson-ucl",
+   "emiliano-buendia-ucl"
+  ]
+ },
+ {
+  "id": "porto-ucl",
+  "kind": "club",
+  "code": "POR",
+  "name": "FC Porto",
+  "year": 2027,
+  "playerIds": [
+   "diogo-costa-ucl",
+   "alberto-costa-ucl",
+   "jakub-kiwior-ucl",
+   "nehuen-perez-ucl",
+   "zaidu-sanusi-ucl",
+   "alan-varela-ucl",
+   "hwang-in-beom-ucl",
+   "gabri-veiga-ucl",
+   "pepe-ucl",
+   "samu-aghehowa-ucl",
+   "william-gomes-ucl"
+  ]
+ },
+ {
+  "id": "man-united-ucl",
+  "kind": "club",
+  "code": "MUN",
+  "name": "Manchester United",
+  "year": 2027,
+  "playerIds": [
+   "senne-lammens-ucl",
+   "diogo-dalot-ucl",
+   "matthijs-de-ligt-ucl",
+   "lisandro-martinez-ucl",
+   "luke-shaw-ucl",
+   "manuel-ugarte-ucl",
+   "bruno-fernandes-ucl",
+   "kobbie-mainoo-ucl",
+   "bryan-mbeumo-ucl",
+   "benjamin-sesko-ucl",
+   "matheus-cunha-ucl"
+  ]
+ },
+ {
+  "id": "club-brugge-ucl",
+  "kind": "club",
+  "code": "BRU",
+  "name": "Club Brugge",
+  "year": 2027,
+  "playerIds": [
+   "yann-sommer-ucl",
+   "hugo-siquet-ucl",
+   "brandon-mechele-ucl",
+   "joel-ordonez-ucl",
+   "matteo-dams-ucl",
+   "alejandro-granados-ucl",
+   "hans-vanaken-ucl",
+   "hugo-vetlesen-ucl",
+   "carlos-forbs-ucl",
+   "nicolo-tresoldi-ucl",
+   "jan-virgili-ucl"
+  ]
+ },
+ {
+  "id": "psv-ucl",
+  "kind": "club",
+  "code": "PSV",
+  "name": "PSV Eindhoven",
+  "year": 2027,
+  "playerIds": [
+   "matej-kovar-ucl",
+   "sergino-dest-ucl",
+   "ryan-flamingo-ucl",
+   "armando-obispo-ucl",
+   "mauro-junior-ucl",
+   "jerdy-schouten-ucl",
+   "paul-wanner-ucl",
+   "sven-mijnans-ucl",
+   "dennis-man-ucl",
+   "ricardo-pepi-ucl",
+   "esmir-bajraktarevic-ucl"
+  ]
+ },
+ {
+  "id": "betis-ucl",
+  "kind": "club",
+  "code": "BET",
+  "name": "Real Betis",
+  "year": 2027,
+  "playerIds": [
+   "alvaro-valles-ucl",
+   "hector-bellerin-ucl",
+   "natan-ucl",
+   "marc-bartra-ucl",
+   "junior-firpo-ucl",
+   "marc-roca-ucl",
+   "giovani-lo-celso-ucl",
+   "isco-ucl",
+   "abde-ezzalzouli-ucl",
+   "cucho-hernandez-ucl",
+   "antony-ucl"
+  ]
+ },
+ {
+  "id": "feyenoord-ucl",
+  "kind": "club",
+  "code": "FEY",
+  "name": "Feyenoord",
+  "year": 2027,
+  "playerIds": [
+   "tjark-ernst-ucl",
+   "bart-nieuwkoop-ucl",
+   "thomas-beelen-ucl",
+   "tsuyoshi-watanabe-ucl",
+   "gijs-smal-ucl",
+   "jakub-moder-ucl",
+   "luciano-valente-ucl",
+   "sem-steijn-ucl",
+   "anis-hadj-moussa-ucl",
+   "gaoussou-diarra-ucl",
+   "goncalo-borges-ucl"
+  ]
+ },
+ {
+  "id": "lille-ucl",
+  "kind": "club",
+  "code": "LIL",
+  "name": "Lille",
+  "year": 2027,
+  "playerIds": [
+   "berke-ozer-ucl",
+   "tiago-santos-ucl",
+   "nathan-ngoy-ucl",
+   "alexsandro-ucl",
+   "romain-perraud-ucl",
+   "benjamin-andre-ucl",
+   "nabil-bentaleb-ucl",
+   "hakon-haraldsson-ucl",
+   "osame-sahraoui-ucl",
+   "olivier-giroud-ucl",
+   "ethan-mbappe-ucl"
+  ]
+ },
+ {
+  "id": "bodo-glimt-ucl",
+  "kind": "club",
+  "code": "BOD",
+  "name": "Bodø/Glimt",
+  "year": 2027,
+  "playerIds": [
+   "nikita-haikin-ucl",
+   "haitam-aleesami-ucl",
+   "odin-bj-rtuft-ucl",
+   "villads-nielsen-ucl",
+   "isak-dybvik-maatta-ucl",
+   "patrick-berg-ucl",
+   "sondre-auklend-ucl",
+   "ulrik-saltnes-ucl",
+   "jens-petter-hauge-ucl",
+   "andreas-helmersen-ucl",
+   "ola-brynhildsen-ucl"
+  ]
+ },
+ {
+  "id": "napoli-ucl",
+  "kind": "club",
+  "code": "NAP",
+  "name": "SSC Napoli",
+  "year": 2027,
+  "playerIds": [
+   "vanja-milinkovic-savic-ucl",
+   "giovanni-di-lorenzo-ucl",
+   "amir-rrahmani-ucl",
+   "alessandro-buongiorno-ucl",
+   "mathias-olivera-ucl",
+   "stanislav-lobotka-ucl",
+   "scott-mctominay-ucl",
+   "kevin-de-bruyne-ucl",
+   "david-neres-ucl",
+   "rasmus-h-jlund-ucl",
+   "noa-lang-ucl"
+  ]
+ },
+ {
+  "id": "leipzig-ucl",
+  "kind": "club",
+  "code": "RBL",
+  "name": "RB Leipzig",
+  "year": 2027,
+  "playerIds": [
+   "maarten-vandevoordt-ucl",
+   "ridle-baku-ucl",
+   "castello-lukeba-ucl",
+   "willi-orban-ucl",
+   "david-raum-ucl",
+   "nicolas-seiwald-ucl",
+   "christoph-baumgartner-ucl",
+   "neil-el-aynaoui-ucl",
+   "johan-bakayoko-ucl",
+   "christopher-nkunku-ucl",
+   "antonio-nusa-ucl"
+  ]
+ },
+ {
+  "id": "villarreal-ucl",
+  "kind": "club",
+  "code": "VIL",
+  "name": "Villarreal",
+  "year": 2027,
+  "playerIds": [
+   "luiz-junior-ucl",
+   "alex-freeman-ucl",
+   "logan-costa-ucl",
+   "juan-foyth-ucl",
+   "sergi-cardona-ucl",
+   "pape-gueye-ucl",
+   "alberto-moleiro-ucl",
+   "santi-comesana-ucl",
+   "nicolas-pepe-ucl",
+   "georges-mikautadze-ucl",
+   "gerard-moreno-ucl"
+  ]
+ },
+ {
+  "id": "fenerbahce-ucl",
+  "kind": "club",
+  "code": "FEN",
+  "name": "Fenerbahçe",
+  "year": 2027,
+  "playerIds": [
+   "ederson-ucl",
+   "nelson-semedo-ucl",
+   "milan-skriniar-ucl",
+   "nathan-ake-ucl",
+   "archie-brown-ucl",
+   "n-golo-kante-ucl",
+   "marco-asensio-ucl",
+   "matteo-guendouzi-ucl",
+   "mason-greenwood-ucl",
+   "romelu-lukaku-ucl",
+   "kerem-akturkoglu-ucl"
+  ]
+ },
+ {
+  "id": "shakhtar-ucl",
+  "kind": "club",
+  "code": "SHA",
+  "name": "Shakhtar Donetsk",
+  "year": 2027,
+  "playerIds": [
+   "dmytro-riznyk-ucl",
+   "oleksandr-karavayev-ucl",
+   "mykola-matviyenko-ucl",
+   "valeriy-bondar-ucl",
+   "alaa-ghram-ucl",
+   "marlon-gomes-ucl",
+   "oleh-ocheretko-ucl",
+   "newerton-ucl",
+   "eguinaldo-ucl",
+   "kaua-elias-ucl",
+   "pedrinho-ucl"
+  ]
+ },
+ {
+  "id": "galatasaray-ucl",
+  "kind": "club",
+  "code": "GAL",
+  "name": "Galatasaray",
+  "year": 2027,
+  "playerIds": [
+   "ugurcan-cak-r-ucl",
+   "wilfried-singo-ucl",
+   "davinson-sanchez-ucl",
+   "abdulkerim-bardakc-ucl",
+   "eren-elmal-ucl",
+   "lucas-torreira-ucl",
+   "ilkay-gundogan-ucl",
+   "gabriel-sara-ucl",
+   "leroy-sane-ucl",
+   "victor-osimhen-ucl",
+   "rafael-leao-ucl"
+  ]
+ },
+ {
+  "id": "slavia-ucl",
+  "kind": "club",
+  "code": "SLA",
+  "name": "Slavia Prague",
+  "year": 2027,
+  "playerIds": [
+   "ondrej-kolar-ucl",
+   "stepan-chaloupek-ucl",
+   "tomas-holes-ucl",
+   "david-zima-ucl",
+   "david-jurasek-ucl",
+   "michal-sadilek-ucl",
+   "lukas-provod-ucl",
+   "oskar-kubiak-ucl",
+   "ivan-schranz-ucl",
+   "mojmir-chytil-ucl",
+   "david-moses-ucl"
+  ]
+ },
+ {
+  "id": "slovan-ucl",
+  "kind": "club",
+  "code": "SLO",
+  "name": "Slovan Bratislava",
+  "year": 2027,
+  "playerIds": [
+   "aleksandar-popovic-ucl",
+   "samuel-kozlovsky-ucl",
+   "kevin-wimmer-ucl",
+   "svetozar-markovic-ucl",
+   "kenan-bajric-ucl",
+   "artur-gajdos-ucl",
+   "leo-hofstadter-ucl",
+   "danylo-ihnatenko-ucl",
+   "tigran-barseghyan-ucl",
+   "mykola-kukharevych-ucl",
+   "nino-marcelli-ucl"
+  ]
+ },
+ {
+  "id": "stuttgart-ucl",
+  "kind": "club",
+  "code": "STU",
+  "name": "VfB Stuttgart",
+  "year": 2027,
+  "playerIds": [
+   "fabian-bredlow-ucl",
+   "josha-vagnoman-ucl",
+   "jeff-chabot-ucl",
+   "dan-axel-zagadou-ucl",
+   "maximilian-mittelstadt-ucl",
+   "angelo-stiller-ucl",
+   "atakan-karazor-ucl",
+   "bilal-el-khannouss-ucl",
+   "chris-fuhrich-ucl",
+   "deniz-undav-ucl",
+   "jamie-leweling-ucl"
+  ]
+ },
+ {
+  "id": "aek-ucl",
+  "kind": "club",
+  "code": "AEK",
+  "name": "AEK Athens",
+  "year": 2027,
+  "playerIds": [
+   "thomas-strakosha-ucl",
+   "lazaros-rota-ucl",
+   "domagoj-vida-ucl",
+   "harold-moukoudi-ucl",
+   "charalampos-lykogiannis-ucl",
+   "razvan-marin-ucl",
+   "lovro-majer-ucl",
+   "petros-mantalos-ucl",
+   "joao-mario-ucl",
+   "luka-jovic-ucl",
+   "oleksandr-zubkov-ucl"
+  ]
+ },
+ {
+  "id": "lask-ucl",
+  "kind": "club",
+  "code": "LAS",
+  "name": "LASK",
+  "year": 2027,
+  "playerIds": [
+   "lukas-jungwirth-ucl",
+   "florian-flecker-ucl",
+   "andres-andrade-ucl",
+   "miguel-freckleton-ucl",
+   "george-bello-ucl",
+   "alessandro-schopf-ucl",
+   "robert-ljubicic-ucl",
+   "art-smakaj-ucl",
+   "samuel-adeniran-ucl",
+   "sasa-kalajdzic-ucl",
+   "ramiz-harakate-ucl"
+  ]
+ },
+ {
+  "id": "como-ucl",
+  "kind": "club",
+  "code": "COM",
+  "name": "Como",
+  "year": 2027,
+  "playerIds": [
+   "jean-butez-ucl",
+   "yan-couto-ucl",
+   "trevoh-chalobah-ucl",
+   "marc-oliver-kempf-ucl",
+   "alex-valle-ucl",
+   "samuele-ricci-ucl",
+   "nico-paz-ucl",
+   "luis-milla-ucl",
+   "assane-diao-ucl",
+   "moise-kean-ucl",
+   "martin-baturina-ucl"
+  ]
+ },
+ {
+  "id": "lens-ucl",
+  "kind": "club",
+  "code": "LEN",
+  "name": "RC Lens",
+  "year": 2027,
+  "playerIds": [
+   "robin-risser-ucl",
+   "ruben-aguilar-ucl",
+   "jean-clair-todibo-ucl",
+   "samson-baidoo-ucl",
+   "matthieu-udol-ucl",
+   "amadou-haidara-ucl",
+   "florian-thauvin-ucl",
+   "yacine-titraoui-ucl",
+   "florian-sotoca-ucl",
+   "odsonne-edouard-ucl",
+   "thorgan-hazard-ucl"
+  ]
+ },
+ {
+  "id": "viking-ucl",
+  "kind": "club",
+  "code": "VIK",
+  "name": "Viking FK",
+  "year": 2027,
+  "playerIds": [
+   "arild-stb-ucl",
+   "herman-haugen-ucl",
+   "viljar-vevatne-ucl",
+   "henrik-heggheim-ucl",
+   "sondre-bj-rshol-ucl",
+   "kristoffer-askildsen-ucl",
+   "joe-bell-ucl",
+   "henrik-bj-rdal-ucl",
+   "zlatko-tripic-ucl",
+   "veton-berisha-ucl",
+   "peter-christiansen-ucl"
+  ]
+ },
+ {
+  "id": "sabah-ucl",
+  "kind": "club",
+  "code": "SAB",
+  "name": "Sabah FK",
+  "year": 2027,
+  "playerIds": [
+   "amin-ramazanov-ucl",
+   "akim-zedadka-ucl",
+   "aden-mccarthy-ucl",
+   "steve-solvet-ucl",
+   "tymoteusz-puchacz-ucl",
+   "ivan-lepinjica-ucl",
+   "aleksey-isayev-ucl",
+   "zinedine-ould-khaled-ucl",
+   "kaheem-parris-ucl",
+   "carlos-eduardo-ucl",
+   "umarali-rakhmonaliev-ucl"
+  ]
+ }
+]

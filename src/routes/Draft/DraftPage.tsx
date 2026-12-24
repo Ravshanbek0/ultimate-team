@@ -14,6 +14,7 @@ export function DraftPage() {
   const t = useT();
   const navigate = useNavigate();
 
+  const competition = useDraftStore((s) => s.competition);
   const formation = useDraftStore((s) => s.formation);
   const slots = useDraftStore((s) => s.slots);
   const assignments = useDraftStore((s) => s.assignments);
@@ -61,6 +62,7 @@ export function DraftPage() {
         <span className={styles.progress}>
           {filledCount}/{total}
         </span>
+        <span className={styles.competition}>{t(`draft.comp.${competition}`)}</span>
       </header>
 
       <div className={styles.pitchWrap}>
@@ -76,8 +78,12 @@ export function DraftPage() {
 
       <section className={styles.sheet} aria-live="polite">
         {complete ? (
-          <Button variant="primary" className={styles.wide} onClick={() => navigate("/results/draft")}>
-            {t("draft.simulate")}
+          <Button
+            variant="primary"
+            className={styles.wide}
+            onClick={() => navigate(competition === "ucl" ? "/results/ucl" : "/results/draft")}
+          >
+            {t(competition === "ucl" ? "draft.simulateUcl" : "draft.simulate")}
           </Button>
         ) : (
           <>

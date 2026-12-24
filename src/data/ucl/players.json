@@ -1,0 +1,4394 @@
+[
+ {
+  "id": "lucas-chevalier-ucl",
+  "name": "Lucas Chevalier",
+  "nation": "FRA",
+  "positions": [
+   "GK"
+  ],
+  "rating": 80,
+  "attack": 30,
+  "defense": 60,
+  "gk": 80
+ },
+ {
+  "id": "achraf-hakimi-ucl",
+  "name": "Achraf Hakimi",
+  "nation": "MAR",
+  "positions": [
+   "RB"
+  ],
+  "rating": 85,
+  "attack": 70,
+  "defense": 87
+ },
+ {
+  "id": "marquinhos-ucl",
+  "name": "Marquinhos",
+  "nation": "BRA",
+  "positions": [
+   "CB"
+  ],
+  "rating": 82,
+  "attack": 57,
+  "defense": 90
+ },
+ {
+  "id": "willian-pacho-ucl",
+  "name": "Willian Pacho",
+  "nation": "ECU",
+  "positions": [
+   "CB"
+  ],
+  "rating": 80,
+  "attack": 55,
+  "defense": 88
+ },
+ {
+  "id": "nuno-mendes-ucl",
+  "name": "Nuno Mendes",
+  "nation": "POR",
+  "positions": [
+   "LB"
+  ],
+  "rating": 85,
+  "attack": 70,
+  "defense": 87
+ },
+ {
+  "id": "joao-neves-ucl",
+  "name": "João Neves",
+  "nation": "POR",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 82,
+  "attack": 67,
+  "defense": 87
+ },
+ {
+  "id": "vitinha-ucl",
+  "name": "Vitinha",
+  "nation": "POR",
+  "positions": [
+   "CM"
+  ],
+  "rating": 86,
+  "attack": 78,
+  "defense": 78
+ },
+ {
+  "id": "fabian-ruiz-ucl",
+  "name": "Fabián Ruiz",
+  "nation": "ESP",
+  "positions": [
+   "CM"
+  ],
+  "rating": 80,
+  "attack": 72,
+  "defense": 72
+ },
+ {
+  "id": "desire-doue-ucl",
+  "name": "Désiré Doué",
+  "nation": "FRA",
+  "positions": [
+   "RW"
+  ],
+  "rating": 86,
+  "attack": 88,
+  "defense": 61
+ },
+ {
+  "id": "ousmane-dembele-ucl",
+  "name": "Ousmane Dembélé",
+  "nation": "FRA",
+  "positions": [
+   "ST"
+  ],
+  "rating": 88,
+  "attack": 93,
+  "defense": 58
+ },
+ {
+  "id": "khvicha-kvaratskhelia-ucl",
+  "name": "Khvicha Kvaratskhelia",
+  "nation": "GEO",
+  "positions": [
+   "LW"
+  ],
+  "rating": 86,
+  "attack": 88,
+  "defense": 61
+ },
+ {
+  "id": "manuel-neuer-ucl",
+  "name": "Manuel Neuer",
+  "nation": "GER",
+  "positions": [
+   "GK"
+  ],
+  "rating": 76,
+  "attack": 26,
+  "defense": 56,
+  "gk": 76
+ },
+ {
+  "id": "josip-stanisic-ucl",
+  "name": "Josip Stanišić",
+  "nation": "CRO",
+  "positions": [
+   "RB"
+  ],
+  "rating": 76,
+  "attack": 61,
+  "defense": 78
+ },
+ {
+  "id": "dayot-upamecano-ucl",
+  "name": "Dayot Upamecano",
+  "nation": "FRA",
+  "positions": [
+   "CB"
+  ],
+  "rating": 79,
+  "attack": 54,
+  "defense": 87
+ },
+ {
+  "id": "jonathan-tah-ucl",
+  "name": "Jonathan Tah",
+  "nation": "GER",
+  "positions": [
+   "CB"
+  ],
+  "rating": 79,
+  "attack": 54,
+  "defense": 87
+ },
+ {
+  "id": "alphonso-davies-ucl",
+  "name": "Alphonso Davies",
+  "nation": "CAN",
+  "positions": [
+   "LB"
+  ],
+  "rating": 82,
+  "attack": 67,
+  "defense": 84
+ },
+ {
+  "id": "aleksandar-pavlovic-ucl",
+  "name": "Aleksandar Pavlović",
+  "nation": "GER",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 78,
+  "attack": 63,
+  "defense": 83
+ },
+ {
+  "id": "joshua-kimmich-ucl",
+  "name": "Joshua Kimmich",
+  "nation": "GER",
+  "positions": [
+   "CM"
+  ],
+  "rating": 87,
+  "attack": 79,
+  "defense": 79
+ },
+ {
+  "id": "jamal-musiala-ucl",
+  "name": "Jamal Musiala",
+  "nation": "GER",
+  "positions": [
+   "CM"
+  ],
+  "rating": 87,
+  "attack": 79,
+  "defense": 79
+ },
+ {
+  "id": "michael-olise-ucl",
+  "name": "Michael Olise",
+  "nation": "FRA",
+  "positions": [
+   "RW"
+  ],
+  "rating": 84,
+  "attack": 86,
+  "defense": 59
+ },
+ {
+  "id": "harry-kane-ucl",
+  "name": "Harry Kane",
+  "nation": "ENG",
+  "positions": [
+   "ST"
+  ],
+  "rating": 91,
+  "attack": 96,
+  "defense": 61
+ },
+ {
+  "id": "luis-diaz-ucl",
+  "name": "Luis Díaz",
+  "nation": "COL",
+  "positions": [
+   "LW"
+  ],
+  "rating": 86,
+  "attack": 88,
+  "defense": 61
+ },
+ {
+  "id": "thibaut-courtois-ucl",
+  "name": "Thibaut Courtois",
+  "nation": "BEL",
+  "positions": [
+   "GK"
+  ],
+  "rating": 86,
+  "attack": 36,
+  "defense": 66,
+  "gk": 86
+ },
+ {
+  "id": "trent-alexander-arnold-ucl",
+  "name": "Trent Alexander-Arnold",
+  "nation": "ENG",
+  "positions": [
+   "RB"
+  ],
+  "rating": 85,
+  "attack": 70,
+  "defense": 87
+ },
+ {
+  "id": "eder-militao-ucl",
+  "name": "Éder Militão",
+  "nation": "BRA",
+  "positions": [
+   "CB"
+  ],
+  "rating": 83,
+  "attack": 58,
+  "defense": 91
+ },
+ {
+  "id": "dean-huijsen-ucl",
+  "name": "Dean Huijsen",
+  "nation": "ESP",
+  "positions": [
+   "CB"
+  ],
+  "rating": 84,
+  "attack": 59,
+  "defense": 92
+ },
+ {
+  "id": "marc-cucurella-ucl",
+  "name": "Marc Cucurella",
+  "nation": "ESP",
+  "positions": [
+   "LB"
+  ],
+  "rating": 77,
+  "attack": 62,
+  "defense": 79
+ },
+ {
+  "id": "aurelien-tchouameni-ucl",
+  "name": "Aurélien Tchouaméni",
+  "nation": "FRA",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 82,
+  "attack": 67,
+  "defense": 87
+ },
+ {
+  "id": "federico-valverde-ucl",
+  "name": "Federico Valverde",
+  "nation": "URU",
+  "positions": [
+   "CM"
+  ],
+  "rating": 84,
+  "attack": 76,
+  "defense": 76
+ },
+ {
+  "id": "jude-bellingham-ucl",
+  "name": "Jude Bellingham",
+  "nation": "ENG",
+  "positions": [
+   "CM"
+  ],
+  "rating": 86,
+  "attack": 78,
+  "defense": 78
+ },
+ {
+  "id": "bernardo-silva-ucl",
+  "name": "Bernardo Silva",
+  "nation": "POR",
+  "positions": [
+   "RW"
+  ],
+  "rating": 84,
+  "attack": 86,
+  "defense": 59
+ },
+ {
+  "id": "kylian-mbappe-ucl",
+  "name": "Kylian Mbappé",
+  "nation": "FRA",
+  "positions": [
+   "ST"
+  ],
+  "rating": 94,
+  "attack": 99,
+  "defense": 64
+ },
+ {
+  "id": "vinicius-junior-ucl",
+  "name": "Vinícius Júnior",
+  "nation": "BRA",
+  "positions": [
+   "LW"
+  ],
+  "rating": 84,
+  "attack": 86,
+  "defense": 59
+ },
+ {
+  "id": "alisson-becker-ucl",
+  "name": "Alisson Becker",
+  "nation": "BRA",
+  "positions": [
+   "GK"
+  ],
+  "rating": 85,
+  "attack": 35,
+  "defense": 65,
+  "gk": 85
+ },
+ {
+  "id": "jeremie-frimpong-ucl",
+  "name": "Jeremie Frimpong",
+  "nation": "NED",
+  "positions": [
+   "RB"
+  ],
+  "rating": 80,
+  "attack": 65,
+  "defense": 82
+ },
+ {
+  "id": "virgil-van-dijk-ucl",
+  "name": "Virgil van Dijk",
+  "nation": "NED",
+  "positions": [
+   "CB"
+  ],
+  "rating": 84,
+  "attack": 59,
+  "defense": 92
+ },
+ {
+  "id": "ronald-araujo-ucl",
+  "name": "Ronald Araújo",
+  "nation": "URU",
+  "positions": [
+   "CB"
+  ],
+  "rating": 83,
+  "attack": 58,
+  "defense": 91
+ },
+ {
+  "id": "milos-kerkez-ucl",
+  "name": "Milos Kerkez",
+  "nation": "HUN",
+  "positions": [
+   "LB"
+  ],
+  "rating": 80,
+  "attack": 65,
+  "defense": 82
+ },
+ {
+  "id": "ryan-gravenberch-ucl",
+  "name": "Ryan Gravenberch",
+  "nation": "NED",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 82,
+  "attack": 67,
+  "defense": 87
+ },
+ {
+  "id": "dominik-szoboszlai-ucl",
+  "name": "Dominik Szoboszlai",
+  "nation": "HUN",
+  "positions": [
+   "CM"
+  ],
+  "rating": 85,
+  "attack": 77,
+  "defense": 77
+ },
+ {
+  "id": "florian-wirtz-ucl",
+  "name": "Florian Wirtz",
+  "nation": "GER",
+  "positions": [
+   "CM"
+  ],
+  "rating": 84,
+  "attack": 76,
+  "defense": 76
+ },
+ {
+  "id": "bradley-barcola-ucl",
+  "name": "Bradley Barcola",
+  "nation": "FRA",
+  "positions": [
+   "RW"
+  ],
+  "rating": 80,
+  "attack": 82,
+  "defense": 55
+ },
+ {
+  "id": "hugo-ekitike-ucl",
+  "name": "Hugo Ekitike",
+  "nation": "FRA",
+  "positions": [
+   "ST"
+  ],
+  "rating": 84,
+  "attack": 89,
+  "defense": 54
+ },
+ {
+  "id": "cody-gakpo-ucl",
+  "name": "Cody Gakpo",
+  "nation": "NED",
+  "positions": [
+   "LW"
+  ],
+  "rating": 82,
+  "attack": 84,
+  "defense": 57
+ },
+ {
+  "id": "josep-martinez-ucl",
+  "name": "Josep Martínez",
+  "nation": "ESP",
+  "positions": [
+   "GK"
+  ],
+  "rating": 76,
+  "attack": 26,
+  "defense": 56,
+  "gk": 76
+ },
+ {
+  "id": "luis-henrique-ucl",
+  "name": "Luis Henrique",
+  "nation": "BRA",
+  "positions": [
+   "RB"
+  ],
+  "rating": 78,
+  "attack": 63,
+  "defense": 80
+ },
+ {
+  "id": "manuel-akanji-ucl",
+  "name": "Manuel Akanji",
+  "nation": "SUI",
+  "positions": [
+   "CB"
+  ],
+  "rating": 80,
+  "attack": 55,
+  "defense": 88
+ },
+ {
+  "id": "alessandro-bastoni-ucl",
+  "name": "Alessandro Bastoni",
+  "nation": "ITA",
+  "positions": [
+   "CB"
+  ],
+  "rating": 86,
+  "attack": 61,
+  "defense": 94
+ },
+ {
+  "id": "federico-dimarco-ucl",
+  "name": "Federico Dimarco",
+  "nation": "ITA",
+  "positions": [
+   "LB"
+  ],
+  "rating": 84,
+  "attack": 69,
+  "defense": 86
+ },
+ {
+  "id": "hakan-calhanoglu-ucl",
+  "name": "Hakan Çalhanoğlu",
+  "nation": "TUR",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 82,
+  "attack": 67,
+  "defense": 87
+ },
+ {
+  "id": "nicolo-barella-ucl",
+  "name": "Nicolò Barella",
+  "nation": "ITA",
+  "positions": [
+   "CM"
+  ],
+  "rating": 85,
+  "attack": 77,
+  "defense": 77
+ },
+ {
+  "id": "piotr-zielinski-ucl",
+  "name": "Piotr Zieliński",
+  "nation": "POL",
+  "positions": [
+   "CM"
+  ],
+  "rating": 80,
+  "attack": 72,
+  "defense": 72
+ },
+ {
+  "id": "curtis-jones-ucl",
+  "name": "Curtis Jones",
+  "nation": "ENG",
+  "positions": [
+   "RW"
+  ],
+  "rating": 77,
+  "attack": 79,
+  "defense": 52
+ },
+ {
+  "id": "lautaro-martinez-ucl",
+  "name": "Lautaro Martínez",
+  "nation": "ARG",
+  "positions": [
+   "ST"
+  ],
+  "rating": 88,
+  "attack": 93,
+  "defense": 58
+ },
+ {
+  "id": "marcus-thuram-ucl",
+  "name": "Marcus Thuram",
+  "nation": "FRA",
+  "positions": [
+   "LW"
+  ],
+  "rating": 84,
+  "attack": 86,
+  "defense": 59
+ },
+ {
+  "id": "gianluigi-donnarumma-ucl",
+  "name": "Gianluigi Donnarumma",
+  "nation": "ITA",
+  "positions": [
+   "GK"
+  ],
+  "rating": 87,
+  "attack": 37,
+  "defense": 67,
+  "gk": 87
+ },
+ {
+  "id": "matheus-nunes-ucl",
+  "name": "Matheus Nunes",
+  "nation": "POR",
+  "positions": [
+   "RB"
+  ],
+  "rating": 80,
+  "attack": 65,
+  "defense": 82
+ },
+ {
+  "id": "ruben-dias-ucl",
+  "name": "Rúben Dias",
+  "nation": "POR",
+  "positions": [
+   "CB"
+  ],
+  "rating": 82,
+  "attack": 57,
+  "defense": 90
+ },
+ {
+  "id": "marc-guehi-ucl",
+  "name": "Marc Guéhi",
+  "nation": "ENG",
+  "positions": [
+   "CB"
+  ],
+  "rating": 80,
+  "attack": 55,
+  "defense": 88
+ },
+ {
+  "id": "josko-gvardiol-ucl",
+  "name": "Joško Gvardiol",
+  "nation": "CRO",
+  "positions": [
+   "LB"
+  ],
+  "rating": 83,
+  "attack": 68,
+  "defense": 85
+ },
+ {
+  "id": "mateo-kovacic-ucl",
+  "name": "Mateo Kovačić",
+  "nation": "CRO",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 76,
+  "attack": 61,
+  "defense": 81
+ },
+ {
+  "id": "enzo-fernandez-ucl",
+  "name": "Enzo Fernández",
+  "nation": "ARG",
+  "positions": [
+   "CM"
+  ],
+  "rating": 78,
+  "attack": 70,
+  "defense": 70
+ },
+ {
+  "id": "phil-foden-ucl",
+  "name": "Phil Foden",
+  "nation": "ENG",
+  "positions": [
+   "CM"
+  ],
+  "rating": 85,
+  "attack": 77,
+  "defense": 77
+ },
+ {
+  "id": "rayan-cherki-ucl",
+  "name": "Rayan Cherki",
+  "nation": "FRA",
+  "positions": [
+   "RW"
+  ],
+  "rating": 85,
+  "attack": 87,
+  "defense": 60
+ },
+ {
+  "id": "erling-haaland-ucl",
+  "name": "Erling Haaland",
+  "nation": "NOR",
+  "positions": [
+   "ST"
+  ],
+  "rating": 91,
+  "attack": 96,
+  "defense": 61
+ },
+ {
+  "id": "antoine-semenyo-ucl",
+  "name": "Antoine Semenyo",
+  "nation": "GHA",
+  "positions": [
+   "LW"
+  ],
+  "rating": 79,
+  "attack": 81,
+  "defense": 54
+ },
+ {
+  "id": "david-raya-ucl",
+  "name": "David Raya",
+  "nation": "ESP",
+  "positions": [
+   "GK"
+  ],
+  "rating": 86,
+  "attack": 36,
+  "defense": 66,
+  "gk": 86
+ },
+ {
+  "id": "jurrien-timber-ucl",
+  "name": "Jurriën Timber",
+  "nation": "NED",
+  "positions": [
+   "RB"
+  ],
+  "rating": 85,
+  "attack": 70,
+  "defense": 87
+ },
+ {
+  "id": "william-saliba-ucl",
+  "name": "William Saliba",
+  "nation": "FRA",
+  "positions": [
+   "CB"
+  ],
+  "rating": 85,
+  "attack": 60,
+  "defense": 93
+ },
+ {
+  "id": "gabriel-magalhaes-ucl",
+  "name": "Gabriel Magalhães",
+  "nation": "BRA",
+  "positions": [
+   "CB"
+  ],
+  "rating": 84,
+  "attack": 59,
+  "defense": 92
+ },
+ {
+  "id": "riccardo-calafiori-ucl",
+  "name": "Riccardo Calafiori",
+  "nation": "ITA",
+  "positions": [
+   "LB"
+  ],
+  "rating": 83,
+  "attack": 68,
+  "defense": 85
+ },
+ {
+  "id": "martin-zubimendi-ucl",
+  "name": "Martín Zubimendi",
+  "nation": "ESP",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 84,
+  "attack": 69,
+  "defense": 89
+ },
+ {
+  "id": "declan-rice-ucl",
+  "name": "Declan Rice",
+  "nation": "ENG",
+  "positions": [
+   "CM"
+  ],
+  "rating": 86,
+  "attack": 78,
+  "defense": 78
+ },
+ {
+  "id": "martin-degaard-ucl",
+  "name": "Martin Ødegaard",
+  "nation": "NOR",
+  "positions": [
+   "CM"
+  ],
+  "rating": 82,
+  "attack": 74,
+  "defense": 74
+ },
+ {
+  "id": "bukayo-saka-ucl",
+  "name": "Bukayo Saka",
+  "nation": "ENG",
+  "positions": [
+   "RW"
+  ],
+  "rating": 89,
+  "attack": 91,
+  "defense": 64
+ },
+ {
+  "id": "viktor-gyokeres-ucl",
+  "name": "Viktor Gyökeres",
+  "nation": "SWE",
+  "positions": [
+   "ST"
+  ],
+  "rating": 79,
+  "attack": 84,
+  "defense": 49
+ },
+ {
+  "id": "eberechi-eze-ucl",
+  "name": "Eberechi Eze",
+  "nation": "ENG",
+  "positions": [
+   "LW"
+  ],
+  "rating": 82,
+  "attack": 84,
+  "defense": 57
+ },
+ {
+  "id": "joan-garcia-ucl",
+  "name": "Joan Garcia",
+  "nation": "ESP",
+  "positions": [
+   "GK"
+  ],
+  "rating": 82,
+  "attack": 32,
+  "defense": 62,
+  "gk": 82
+ },
+ {
+  "id": "jules-kounde-ucl",
+  "name": "Jules Koundé",
+  "nation": "FRA",
+  "positions": [
+   "RB"
+  ],
+  "rating": 81,
+  "attack": 66,
+  "defense": 83
+ },
+ {
+  "id": "pau-cubarsi-ucl",
+  "name": "Pau Cubarsí",
+  "nation": "ESP",
+  "positions": [
+   "CB"
+  ],
+  "rating": 80,
+  "attack": 55,
+  "defense": 88
+ },
+ {
+  "id": "andreas-christensen-ucl",
+  "name": "Andreas Christensen",
+  "nation": "DEN",
+  "positions": [
+   "CB"
+  ],
+  "rating": 80,
+  "attack": 55,
+  "defense": 88
+ },
+ {
+  "id": "alejandro-balde-ucl",
+  "name": "Alejandro Balde",
+  "nation": "ESP",
+  "positions": [
+   "LB"
+  ],
+  "rating": 82,
+  "attack": 67,
+  "defense": 84
+ },
+ {
+  "id": "rodri-ucl",
+  "name": "Rodri",
+  "nation": "ESP",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 87,
+  "attack": 72,
+  "defense": 92
+ },
+ {
+  "id": "pedri-ucl",
+  "name": "Pedri",
+  "nation": "ESP",
+  "positions": [
+   "CM"
+  ],
+  "rating": 88,
+  "attack": 80,
+  "defense": 80
+ },
+ {
+  "id": "frenkie-de-jong-ucl",
+  "name": "Frenkie de Jong",
+  "nation": "NED",
+  "positions": [
+   "CM"
+  ],
+  "rating": 79,
+  "attack": 71,
+  "defense": 71
+ },
+ {
+  "id": "lamine-yamal-ucl",
+  "name": "Lamine Yamal",
+  "nation": "ESP",
+  "positions": [
+   "RW"
+  ],
+  "rating": 88,
+  "attack": 90,
+  "defense": 63
+ },
+ {
+  "id": "gabriel-jesus-ucl",
+  "name": "Gabriel Jesus",
+  "nation": "BRA",
+  "positions": [
+   "ST"
+  ],
+  "rating": 79,
+  "attack": 84,
+  "defense": 49
+ },
+ {
+  "id": "raphinha-ucl",
+  "name": "Raphinha",
+  "nation": "BRA",
+  "positions": [
+   "LW"
+  ],
+  "rating": 86,
+  "attack": 88,
+  "defense": 61
+ },
+ {
+  "id": "jan-oblak-ucl",
+  "name": "Jan Oblak",
+  "nation": "SVN",
+  "positions": [
+   "GK"
+  ],
+  "rating": 86,
+  "attack": 36,
+  "defense": 66,
+  "gk": 86
+ },
+ {
+  "id": "marcos-llorente-ucl",
+  "name": "Marcos Llorente",
+  "nation": "ESP",
+  "positions": [
+   "RB"
+  ],
+  "rating": 82,
+  "attack": 67,
+  "defense": 84
+ },
+ {
+  "id": "cristian-romero-ucl",
+  "name": "Cristian Romero",
+  "nation": "ARG",
+  "positions": [
+   "CB"
+  ],
+  "rating": 82,
+  "attack": 57,
+  "defense": 90
+ },
+ {
+  "id": "robin-le-normand-ucl",
+  "name": "Robin Le Normand",
+  "nation": "ESP",
+  "positions": [
+   "CB"
+  ],
+  "rating": 80,
+  "attack": 55,
+  "defense": 88
+ },
+ {
+  "id": "alejandro-grimaldo-ucl",
+  "name": "Alejandro Grimaldo",
+  "nation": "ESP",
+  "positions": [
+   "LB"
+  ],
+  "rating": 83,
+  "attack": 68,
+  "defense": 85
+ },
+ {
+  "id": "pablo-barrios-ucl",
+  "name": "Pablo Barrios",
+  "nation": "ESP",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 80,
+  "attack": 65,
+  "defense": 85
+ },
+ {
+  "id": "alex-baena-ucl",
+  "name": "Álex Baena",
+  "nation": "ESP",
+  "positions": [
+   "CM"
+  ],
+  "rating": 76,
+  "attack": 68,
+  "defense": 68
+ },
+ {
+  "id": "koke-ucl",
+  "name": "Koke",
+  "nation": "ESP",
+  "positions": [
+   "CM"
+  ],
+  "rating": 78,
+  "attack": 70,
+  "defense": 70
+ },
+ {
+  "id": "ademola-lookman-ucl",
+  "name": "Ademola Lookman",
+  "nation": "NGA",
+  "positions": [
+   "RW"
+  ],
+  "rating": 83,
+  "attack": 85,
+  "defense": 58
+ },
+ {
+  "id": "julian-alvarez-ucl",
+  "name": "Julián Álvarez",
+  "nation": "ARG",
+  "positions": [
+   "ST"
+  ],
+  "rating": 83,
+  "attack": 88,
+  "defense": 53
+ },
+ {
+  "id": "lee-kang-in-ucl",
+  "name": "Lee Kang-in",
+  "nation": "KOR",
+  "positions": [
+   "LW"
+  ],
+  "rating": 79,
+  "attack": 81,
+  "defense": 54
+ },
+ {
+  "id": "gregor-kobel-ucl",
+  "name": "Gregor Kobel",
+  "nation": "SUI",
+  "positions": [
+   "GK"
+  ],
+  "rating": 82,
+  "attack": 32,
+  "defense": 62,
+  "gk": 82
+ },
+ {
+  "id": "julian-ryerson-ucl",
+  "name": "Julian Ryerson",
+  "nation": "NOR",
+  "positions": [
+   "RB"
+  ],
+  "rating": 74,
+  "attack": 59,
+  "defense": 76
+ },
+ {
+  "id": "waldemar-anton-ucl",
+  "name": "Waldemar Anton",
+  "nation": "GER",
+  "positions": [
+   "CB"
+  ],
+  "rating": 80,
+  "attack": 55,
+  "defense": 88
+ },
+ {
+  "id": "nico-schlotterbeck-ucl",
+  "name": "Nico Schlotterbeck",
+  "nation": "GER",
+  "positions": [
+   "CB"
+  ],
+  "rating": 83,
+  "attack": 58,
+  "defense": 91
+ },
+ {
+  "id": "ramy-bensebaini-ucl",
+  "name": "Ramy Bensebaini",
+  "nation": "ALG",
+  "positions": [
+   "LB"
+  ],
+  "rating": 76,
+  "attack": 61,
+  "defense": 78
+ },
+ {
+  "id": "felix-nmecha-ucl",
+  "name": "Felix Nmecha",
+  "nation": "GER",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 72,
+  "attack": 57,
+  "defense": 77
+ },
+ {
+  "id": "marcel-sabitzer-ucl",
+  "name": "Marcel Sabitzer",
+  "nation": "AUT",
+  "positions": [
+   "CM"
+  ],
+  "rating": 76,
+  "attack": 68,
+  "defense": 68
+ },
+ {
+  "id": "jobe-bellingham-ucl",
+  "name": "Jobe Bellingham",
+  "nation": "ENG",
+  "positions": [
+   "CM"
+  ],
+  "rating": 77,
+  "attack": 69,
+  "defense": 69
+ },
+ {
+  "id": "maximilian-beier-ucl",
+  "name": "Maximilian Beier",
+  "nation": "GER",
+  "positions": [
+   "RW"
+  ],
+  "rating": 77,
+  "attack": 79,
+  "defense": 52
+ },
+ {
+  "id": "serhou-guirassy-ucl",
+  "name": "Serhou Guirassy",
+  "nation": "GUI",
+  "positions": [
+   "ST"
+  ],
+  "rating": 83,
+  "attack": 88,
+  "defense": 53
+ },
+ {
+  "id": "ethan-nwaneri-ucl",
+  "name": "Ethan Nwaneri",
+  "nation": "ENG",
+  "positions": [
+   "LW"
+  ],
+  "rating": 75,
+  "attack": 77,
+  "defense": 50
+ },
+ {
+  "id": "mile-svilar-ucl",
+  "name": "Mile Svilar",
+  "nation": "SRB",
+  "positions": [
+   "GK"
+  ],
+  "rating": 84,
+  "attack": 34,
+  "defense": 64,
+  "gk": 84
+ },
+ {
+  "id": "wesley-ucl",
+  "name": "Wesley",
+  "nation": "BRA",
+  "positions": [
+   "RB"
+  ],
+  "rating": 76,
+  "attack": 61,
+  "defense": 78
+ },
+ {
+  "id": "evan-ndicka-ucl",
+  "name": "Evan Ndicka",
+  "nation": "CIV",
+  "positions": [
+   "CB"
+  ],
+  "rating": 80,
+  "attack": 55,
+  "defense": 88
+ },
+ {
+  "id": "gianluca-mancini-ucl",
+  "name": "Gianluca Mancini",
+  "nation": "ITA",
+  "positions": [
+   "CB"
+  ],
+  "rating": 79,
+  "attack": 54,
+  "defense": 87
+ },
+ {
+  "id": "angelino-ucl",
+  "name": "Angeliño",
+  "nation": "ESP",
+  "positions": [
+   "LB"
+  ],
+  "rating": 76,
+  "attack": 61,
+  "defense": 78
+ },
+ {
+  "id": "manu-kone-ucl",
+  "name": "Manu Koné",
+  "nation": "FRA",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 81,
+  "attack": 66,
+  "defense": 86
+ },
+ {
+  "id": "lorenzo-pellegrini-ucl",
+  "name": "Lorenzo Pellegrini",
+  "nation": "ITA",
+  "positions": [
+   "CM"
+  ],
+  "rating": 78,
+  "attack": 70,
+  "defense": 70
+ },
+ {
+  "id": "bryan-cristante-ucl",
+  "name": "Bryan Cristante",
+  "nation": "ITA",
+  "positions": [
+   "CM"
+  ],
+  "rating": 77,
+  "attack": 69,
+  "defense": 69
+ },
+ {
+  "id": "matias-soule-ucl",
+  "name": "Matías Soulé",
+  "nation": "ARG",
+  "positions": [
+   "RW"
+  ],
+  "rating": 80,
+  "attack": 82,
+  "defense": 55
+ },
+ {
+  "id": "donyell-malen-ucl",
+  "name": "Donyell Malen",
+  "nation": "NED",
+  "positions": [
+   "ST"
+  ],
+  "rating": 76,
+  "attack": 81,
+  "defense": 46
+ },
+ {
+  "id": "paulo-dybala-ucl",
+  "name": "Paulo Dybala",
+  "nation": "ARG",
+  "positions": [
+   "LW"
+  ],
+  "rating": 79,
+  "attack": 81,
+  "defense": 54
+ },
+ {
+  "id": "rui-silva-ucl",
+  "name": "Rui Silva",
+  "nation": "POR",
+  "positions": [
+   "GK"
+  ],
+  "rating": 80,
+  "attack": 30,
+  "defense": 60,
+  "gk": 80
+ },
+ {
+  "id": "georgios-vagiannidis-ucl",
+  "name": "Georgios Vagiannidis",
+  "nation": "GRE",
+  "positions": [
+   "RB"
+  ],
+  "rating": 75,
+  "attack": 60,
+  "defense": 77
+ },
+ {
+  "id": "goncalo-inacio-ucl",
+  "name": "Gonçalo Inácio",
+  "nation": "POR",
+  "positions": [
+   "CB"
+  ],
+  "rating": 78,
+  "attack": 53,
+  "defense": 86
+ },
+ {
+  "id": "zeno-debast-ucl",
+  "name": "Zeno Debast",
+  "nation": "BEL",
+  "positions": [
+   "CB"
+  ],
+  "rating": 78,
+  "attack": 53,
+  "defense": 86
+ },
+ {
+  "id": "nuno-santos-ucl",
+  "name": "Nuno Santos",
+  "nation": "POR",
+  "positions": [
+   "LB"
+  ],
+  "rating": 76,
+  "attack": 61,
+  "defense": 78
+ },
+ {
+  "id": "joao-simoes-ucl",
+  "name": "João Simões",
+  "nation": "POR",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 76,
+  "attack": 61,
+  "defense": 81
+ },
+ {
+  "id": "daniel-braganca-ucl",
+  "name": "Daniel Bragança",
+  "nation": "POR",
+  "positions": [
+   "CM"
+  ],
+  "rating": 76,
+  "attack": 68,
+  "defense": 68
+ },
+ {
+  "id": "rodrigo-zalazar-ucl",
+  "name": "Rodrigo Zalazar",
+  "nation": "URU",
+  "positions": [
+   "CM"
+  ],
+  "rating": 74,
+  "attack": 66,
+  "defense": 66
+ },
+ {
+  "id": "geny-catamo-ucl",
+  "name": "Geny Catamo",
+  "nation": "MOZ",
+  "positions": [
+   "RW"
+  ],
+  "rating": 76,
+  "attack": 78,
+  "defense": 51
+ },
+ {
+  "id": "luis-suarez-ucl",
+  "name": "Luis Suárez",
+  "nation": "COL",
+  "positions": [
+   "ST"
+  ],
+  "rating": 74,
+  "attack": 79,
+  "defense": 44
+ },
+ {
+  "id": "pedro-goncalves-ucl",
+  "name": "Pedro Gonçalves",
+  "nation": "POR",
+  "positions": [
+   "LW"
+  ],
+  "rating": 78,
+  "attack": 80,
+  "defense": 53
+ },
+ {
+  "id": "zion-suzuki-ucl",
+  "name": "Zion Suzuki",
+  "nation": "JPN",
+  "positions": [
+   "GK"
+  ],
+  "rating": 68,
+  "attack": 18,
+  "defense": 48,
+  "gk": 68
+ },
+ {
+  "id": "matty-cash-ucl",
+  "name": "Matty Cash",
+  "nation": "POL",
+  "positions": [
+   "RB"
+  ],
+  "rating": 77,
+  "attack": 62,
+  "defense": 79
+ },
+ {
+  "id": "pau-torres-ucl",
+  "name": "Pau Torres",
+  "nation": "ESP",
+  "positions": [
+   "CB"
+  ],
+  "rating": 80,
+  "attack": 55,
+  "defense": 88
+ },
+ {
+  "id": "tyrone-mings-ucl",
+  "name": "Tyrone Mings",
+  "nation": "ENG",
+  "positions": [
+   "CB"
+  ],
+  "rating": 76,
+  "attack": 51,
+  "defense": 84
+ },
+ {
+  "id": "ian-maatsen-ucl",
+  "name": "Ian Maatsen",
+  "nation": "NED",
+  "positions": [
+   "LB"
+  ],
+  "rating": 78,
+  "attack": 63,
+  "defense": 80
+ },
+ {
+  "id": "boubacar-kamara-ucl",
+  "name": "Boubacar Kamara",
+  "nation": "FRA",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 82,
+  "attack": 67,
+  "defense": 87
+ },
+ {
+  "id": "amadou-onana-ucl",
+  "name": "Amadou Onana",
+  "nation": "BEL",
+  "positions": [
+   "CM"
+  ],
+  "rating": 80,
+  "attack": 72,
+  "defense": 72
+ },
+ {
+  "id": "john-mcginn-ucl",
+  "name": "John McGinn",
+  "nation": "SCO",
+  "positions": [
+   "CM"
+  ],
+  "rating": 74,
+  "attack": 66,
+  "defense": 66
+ },
+ {
+  "id": "alejandro-garnacho-ucl",
+  "name": "Alejandro Garnacho",
+  "nation": "ARG",
+  "positions": [
+   "RW"
+  ],
+  "rating": 78,
+  "attack": 80,
+  "defense": 53
+ },
+ {
+  "id": "nicolas-jackson-ucl",
+  "name": "Nicolas Jackson",
+  "nation": "SEN",
+  "positions": [
+   "ST"
+  ],
+  "rating": 76,
+  "attack": 81,
+  "defense": 46
+ },
+ {
+  "id": "emiliano-buendia-ucl",
+  "name": "Emiliano Buendía",
+  "nation": "ARG",
+  "positions": [
+   "LW"
+  ],
+  "rating": 76,
+  "attack": 78,
+  "defense": 51
+ },
+ {
+  "id": "diogo-costa-ucl",
+  "name": "Diogo Costa",
+  "nation": "POR",
+  "positions": [
+   "GK"
+  ],
+  "rating": 83,
+  "attack": 33,
+  "defense": 63,
+  "gk": 83
+ },
+ {
+  "id": "alberto-costa-ucl",
+  "name": "Alberto Costa",
+  "nation": "POR",
+  "positions": [
+   "RB"
+  ],
+  "rating": 74,
+  "attack": 59,
+  "defense": 76
+ },
+ {
+  "id": "jakub-kiwior-ucl",
+  "name": "Jakub Kiwior",
+  "nation": "POL",
+  "positions": [
+   "CB"
+  ],
+  "rating": 76,
+  "attack": 51,
+  "defense": 84
+ },
+ {
+  "id": "nehuen-perez-ucl",
+  "name": "Nehuén Pérez",
+  "nation": "ARG",
+  "positions": [
+   "CB"
+  ],
+  "rating": 76,
+  "attack": 51,
+  "defense": 84
+ },
+ {
+  "id": "zaidu-sanusi-ucl",
+  "name": "Zaidu Sanusi",
+  "nation": "NGA",
+  "positions": [
+   "LB"
+  ],
+  "rating": 72,
+  "attack": 57,
+  "defense": 74
+ },
+ {
+  "id": "alan-varela-ucl",
+  "name": "Alan Varela",
+  "nation": "ARG",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 78,
+  "attack": 63,
+  "defense": 83
+ },
+ {
+  "id": "hwang-in-beom-ucl",
+  "name": "Hwang In-beom",
+  "nation": "KOR",
+  "positions": [
+   "CM"
+  ],
+  "rating": 74,
+  "attack": 66,
+  "defense": 66
+ },
+ {
+  "id": "gabri-veiga-ucl",
+  "name": "Gabri Veiga",
+  "nation": "ESP",
+  "positions": [
+   "CM"
+  ],
+  "rating": 76,
+  "attack": 68,
+  "defense": 68
+ },
+ {
+  "id": "pepe-ucl",
+  "name": "Pepê",
+  "nation": "BRA",
+  "positions": [
+   "RW"
+  ],
+  "rating": 77,
+  "attack": 79,
+  "defense": 52
+ },
+ {
+  "id": "samu-aghehowa-ucl",
+  "name": "Samu Aghehowa",
+  "nation": "ESP",
+  "positions": [
+   "ST"
+  ],
+  "rating": 80,
+  "attack": 85,
+  "defense": 50
+ },
+ {
+  "id": "william-gomes-ucl",
+  "name": "William Gomes",
+  "nation": "BRA",
+  "positions": [
+   "LW"
+  ],
+  "rating": 74,
+  "attack": 76,
+  "defense": 49
+ },
+ {
+  "id": "senne-lammens-ucl",
+  "name": "Senne Lammens",
+  "nation": "BEL",
+  "positions": [
+   "GK"
+  ],
+  "rating": 80,
+  "attack": 30,
+  "defense": 60,
+  "gk": 80
+ },
+ {
+  "id": "diogo-dalot-ucl",
+  "name": "Diogo Dalot",
+  "nation": "POR",
+  "positions": [
+   "RB"
+  ],
+  "rating": 79,
+  "attack": 64,
+  "defense": 81
+ },
+ {
+  "id": "matthijs-de-ligt-ucl",
+  "name": "Matthijs de Ligt",
+  "nation": "NED",
+  "positions": [
+   "CB"
+  ],
+  "rating": 81,
+  "attack": 56,
+  "defense": 89
+ },
+ {
+  "id": "lisandro-martinez-ucl",
+  "name": "Lisandro Martínez",
+  "nation": "ARG",
+  "positions": [
+   "CB"
+  ],
+  "rating": 78,
+  "attack": 53,
+  "defense": 86
+ },
+ {
+  "id": "luke-shaw-ucl",
+  "name": "Luke Shaw",
+  "nation": "ENG",
+  "positions": [
+   "LB"
+  ],
+  "rating": 79,
+  "attack": 64,
+  "defense": 81
+ },
+ {
+  "id": "manuel-ugarte-ucl",
+  "name": "Manuel Ugarte",
+  "nation": "URU",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 74,
+  "attack": 59,
+  "defense": 79
+ },
+ {
+  "id": "bruno-fernandes-ucl",
+  "name": "Bruno Fernandes",
+  "nation": "POR",
+  "positions": [
+   "CM"
+  ],
+  "rating": 86,
+  "attack": 78,
+  "defense": 78
+ },
+ {
+  "id": "kobbie-mainoo-ucl",
+  "name": "Kobbie Mainoo",
+  "nation": "ENG",
+  "positions": [
+   "CM"
+  ],
+  "rating": 79,
+  "attack": 71,
+  "defense": 71
+ },
+ {
+  "id": "bryan-mbeumo-ucl",
+  "name": "Bryan Mbeumo",
+  "nation": "CMR",
+  "positions": [
+   "RW"
+  ],
+  "rating": 82,
+  "attack": 84,
+  "defense": 57
+ },
+ {
+  "id": "benjamin-sesko-ucl",
+  "name": "Benjamin Šeško",
+  "nation": "SVN",
+  "positions": [
+   "ST"
+  ],
+  "rating": 82,
+  "attack": 87,
+  "defense": 52
+ },
+ {
+  "id": "matheus-cunha-ucl",
+  "name": "Matheus Cunha",
+  "nation": "BRA",
+  "positions": [
+   "LW"
+  ],
+  "rating": 77,
+  "attack": 79,
+  "defense": 52
+ },
+ {
+  "id": "yann-sommer-ucl",
+  "name": "Yann Sommer",
+  "nation": "SUI",
+  "positions": [
+   "GK"
+  ],
+  "rating": 79,
+  "attack": 29,
+  "defense": 59,
+  "gk": 79
+ },
+ {
+  "id": "hugo-siquet-ucl",
+  "name": "Hugo Siquet",
+  "nation": "BEL",
+  "positions": [
+   "RB"
+  ],
+  "rating": 72,
+  "attack": 57,
+  "defense": 74
+ },
+ {
+  "id": "brandon-mechele-ucl",
+  "name": "Brandon Mechele",
+  "nation": "BEL",
+  "positions": [
+   "CB"
+  ],
+  "rating": 68,
+  "attack": 43,
+  "defense": 76
+ },
+ {
+  "id": "joel-ordonez-ucl",
+  "name": "Joel Ordóñez",
+  "nation": "ECU",
+  "positions": [
+   "CB"
+  ],
+  "rating": 70,
+  "attack": 45,
+  "defense": 78
+ },
+ {
+  "id": "matteo-dams-ucl",
+  "name": "Matteo Dams",
+  "nation": "BEL",
+  "positions": [
+   "LB"
+  ],
+  "rating": 70,
+  "attack": 55,
+  "defense": 72
+ },
+ {
+  "id": "alejandro-granados-ucl",
+  "name": "Alejandro Granados",
+  "nation": "ESP",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 70,
+  "attack": 55,
+  "defense": 75
+ },
+ {
+  "id": "hans-vanaken-ucl",
+  "name": "Hans Vanaken",
+  "nation": "BEL",
+  "positions": [
+   "CM"
+  ],
+  "rating": 72,
+  "attack": 64,
+  "defense": 64
+ },
+ {
+  "id": "hugo-vetlesen-ucl",
+  "name": "Hugo Vetlesen",
+  "nation": "NOR",
+  "positions": [
+   "CM"
+  ],
+  "rating": 74,
+  "attack": 66,
+  "defense": 66
+ },
+ {
+  "id": "carlos-forbs-ucl",
+  "name": "Carlos Forbs",
+  "nation": "POR",
+  "positions": [
+   "RW"
+  ],
+  "rating": 74,
+  "attack": 76,
+  "defense": 49
+ },
+ {
+  "id": "nicolo-tresoldi-ucl",
+  "name": "Nicolò Tresoldi",
+  "nation": "GER",
+  "positions": [
+   "ST"
+  ],
+  "rating": 74,
+  "attack": 79,
+  "defense": 44
+ },
+ {
+  "id": "jan-virgili-ucl",
+  "name": "Jan Virgili",
+  "nation": "ESP",
+  "positions": [
+   "LW"
+  ],
+  "rating": 72,
+  "attack": 74,
+  "defense": 47
+ },
+ {
+  "id": "matej-kovar-ucl",
+  "name": "Matěj Kovář",
+  "nation": "CZE",
+  "positions": [
+   "GK"
+  ],
+  "rating": 70,
+  "attack": 20,
+  "defense": 50,
+  "gk": 70
+ },
+ {
+  "id": "sergino-dest-ucl",
+  "name": "Sergiño Dest",
+  "nation": "USA",
+  "positions": [
+   "RB"
+  ],
+  "rating": 73,
+  "attack": 58,
+  "defense": 75
+ },
+ {
+  "id": "ryan-flamingo-ucl",
+  "name": "Ryan Flamingo",
+  "nation": "NED",
+  "positions": [
+   "CB"
+  ],
+  "rating": 72,
+  "attack": 47,
+  "defense": 80
+ },
+ {
+  "id": "armando-obispo-ucl",
+  "name": "Armando Obispo",
+  "nation": "CUW",
+  "positions": [
+   "CB"
+  ],
+  "rating": 68,
+  "attack": 43,
+  "defense": 76
+ },
+ {
+  "id": "mauro-junior-ucl",
+  "name": "Mauro Júnior",
+  "nation": "BRA",
+  "positions": [
+   "LB"
+  ],
+  "rating": 76,
+  "attack": 61,
+  "defense": 78
+ },
+ {
+  "id": "jerdy-schouten-ucl",
+  "name": "Jerdy Schouten",
+  "nation": "NED",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 76,
+  "attack": 61,
+  "defense": 81
+ },
+ {
+  "id": "paul-wanner-ucl",
+  "name": "Paul Wanner",
+  "nation": "AUT",
+  "positions": [
+   "CM"
+  ],
+  "rating": 77,
+  "attack": 69,
+  "defense": 69
+ },
+ {
+  "id": "sven-mijnans-ucl",
+  "name": "Sven Mijnans",
+  "nation": "NED",
+  "positions": [
+   "CM"
+  ],
+  "rating": 75,
+  "attack": 67,
+  "defense": 67
+ },
+ {
+  "id": "dennis-man-ucl",
+  "name": "Dennis Man",
+  "nation": "ROU",
+  "positions": [
+   "RW"
+  ],
+  "rating": 75,
+  "attack": 77,
+  "defense": 50
+ },
+ {
+  "id": "ricardo-pepi-ucl",
+  "name": "Ricardo Pepi",
+  "nation": "USA",
+  "positions": [
+   "ST"
+  ],
+  "rating": 77,
+  "attack": 82,
+  "defense": 47
+ },
+ {
+  "id": "esmir-bajraktarevic-ucl",
+  "name": "Esmir Bajraktarević",
+  "nation": "BIH",
+  "positions": [
+   "LW"
+  ],
+  "rating": 72,
+  "attack": 74,
+  "defense": 47
+ },
+ {
+  "id": "alvaro-valles-ucl",
+  "name": "Álvaro Valles",
+  "nation": "ESP",
+  "positions": [
+   "GK"
+  ],
+  "rating": 76,
+  "attack": 26,
+  "defense": 56,
+  "gk": 76
+ },
+ {
+  "id": "hector-bellerin-ucl",
+  "name": "Héctor Bellerín",
+  "nation": "ESP",
+  "positions": [
+   "RB"
+  ],
+  "rating": 74,
+  "attack": 59,
+  "defense": 76
+ },
+ {
+  "id": "natan-ucl",
+  "name": "Natan",
+  "nation": "BRA",
+  "positions": [
+   "CB"
+  ],
+  "rating": 77,
+  "attack": 52,
+  "defense": 85
+ },
+ {
+  "id": "marc-bartra-ucl",
+  "name": "Marc Bartra",
+  "nation": "ESP",
+  "positions": [
+   "CB"
+  ],
+  "rating": 75,
+  "attack": 50,
+  "defense": 83
+ },
+ {
+  "id": "junior-firpo-ucl",
+  "name": "Junior Firpo",
+  "nation": "DOM",
+  "positions": [
+   "LB"
+  ],
+  "rating": 73,
+  "attack": 58,
+  "defense": 75
+ },
+ {
+  "id": "marc-roca-ucl",
+  "name": "Marc Roca",
+  "nation": "ESP",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 74,
+  "attack": 59,
+  "defense": 79
+ },
+ {
+  "id": "giovani-lo-celso-ucl",
+  "name": "Giovani Lo Celso",
+  "nation": "ARG",
+  "positions": [
+   "CM"
+  ],
+  "rating": 79,
+  "attack": 71,
+  "defense": 71
+ },
+ {
+  "id": "isco-ucl",
+  "name": "Isco",
+  "nation": "ESP",
+  "positions": [
+   "CM"
+  ],
+  "rating": 78,
+  "attack": 70,
+  "defense": 70
+ },
+ {
+  "id": "abde-ezzalzouli-ucl",
+  "name": "Abde Ezzalzouli",
+  "nation": "MAR",
+  "positions": [
+   "RW"
+  ],
+  "rating": 80,
+  "attack": 82,
+  "defense": 55
+ },
+ {
+  "id": "cucho-hernandez-ucl",
+  "name": "Cucho Hernández",
+  "nation": "COL",
+  "positions": [
+   "ST"
+  ],
+  "rating": 77,
+  "attack": 82,
+  "defense": 47
+ },
+ {
+  "id": "antony-ucl",
+  "name": "Antony",
+  "nation": "BRA",
+  "positions": [
+   "LW"
+  ],
+  "rating": 79,
+  "attack": 81,
+  "defense": 54
+ },
+ {
+  "id": "tjark-ernst-ucl",
+  "name": "Tjark Ernst",
+  "nation": "GER",
+  "positions": [
+   "GK"
+  ],
+  "rating": 72,
+  "attack": 22,
+  "defense": 52,
+  "gk": 72
+ },
+ {
+  "id": "bart-nieuwkoop-ucl",
+  "name": "Bart Nieuwkoop",
+  "nation": "NED",
+  "positions": [
+   "RB"
+  ],
+  "rating": 71,
+  "attack": 56,
+  "defense": 73
+ },
+ {
+  "id": "thomas-beelen-ucl",
+  "name": "Thomas Beelen",
+  "nation": "NED",
+  "positions": [
+   "CB"
+  ],
+  "rating": 70,
+  "attack": 45,
+  "defense": 78
+ },
+ {
+  "id": "tsuyoshi-watanabe-ucl",
+  "name": "Tsuyoshi Watanabe",
+  "nation": "JPN",
+  "positions": [
+   "CB"
+  ],
+  "rating": 72,
+  "attack": 47,
+  "defense": 80
+ },
+ {
+  "id": "gijs-smal-ucl",
+  "name": "Gijs Smal",
+  "nation": "NED",
+  "positions": [
+   "LB"
+  ],
+  "rating": 70,
+  "attack": 55,
+  "defense": 72
+ },
+ {
+  "id": "jakub-moder-ucl",
+  "name": "Jakub Moder",
+  "nation": "POL",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 72,
+  "attack": 57,
+  "defense": 77
+ },
+ {
+  "id": "luciano-valente-ucl",
+  "name": "Luciano Valente",
+  "nation": "NED",
+  "positions": [
+   "CM"
+  ],
+  "rating": 71,
+  "attack": 63,
+  "defense": 63
+ },
+ {
+  "id": "sem-steijn-ucl",
+  "name": "Sem Steijn",
+  "nation": "NED",
+  "positions": [
+   "CM"
+  ],
+  "rating": 72,
+  "attack": 64,
+  "defense": 64
+ },
+ {
+  "id": "anis-hadj-moussa-ucl",
+  "name": "Anis Hadj Moussa",
+  "nation": "ALG",
+  "positions": [
+   "RW"
+  ],
+  "rating": 68,
+  "attack": 70,
+  "defense": 43
+ },
+ {
+  "id": "gaoussou-diarra-ucl",
+  "name": "Gaoussou Diarra",
+  "nation": "MLI",
+  "positions": [
+   "ST"
+  ],
+  "rating": 70,
+  "attack": 75,
+  "defense": 40
+ },
+ {
+  "id": "goncalo-borges-ucl",
+  "name": "Gonçalo Borges",
+  "nation": "POR",
+  "positions": [
+   "LW"
+  ],
+  "rating": 72,
+  "attack": 74,
+  "defense": 47
+ },
+ {
+  "id": "berke-ozer-ucl",
+  "name": "Berke Özer",
+  "nation": "TUR",
+  "positions": [
+   "GK"
+  ],
+  "rating": 74,
+  "attack": 24,
+  "defense": 54,
+  "gk": 74
+ },
+ {
+  "id": "tiago-santos-ucl",
+  "name": "Tiago Santos",
+  "nation": "POR",
+  "positions": [
+   "RB"
+  ],
+  "rating": 72,
+  "attack": 57,
+  "defense": 74
+ },
+ {
+  "id": "nathan-ngoy-ucl",
+  "name": "Nathan Ngoy",
+  "nation": "BEL",
+  "positions": [
+   "CB"
+  ],
+  "rating": 65,
+  "attack": 40,
+  "defense": 73
+ },
+ {
+  "id": "alexsandro-ucl",
+  "name": "Alexsandro",
+  "nation": "BRA",
+  "positions": [
+   "CB"
+  ],
+  "rating": 74,
+  "attack": 49,
+  "defense": 82
+ },
+ {
+  "id": "romain-perraud-ucl",
+  "name": "Romain Perraud",
+  "nation": "FRA",
+  "positions": [
+   "LB"
+  ],
+  "rating": 72,
+  "attack": 57,
+  "defense": 74
+ },
+ {
+  "id": "benjamin-andre-ucl",
+  "name": "Benjamin André",
+  "nation": "FRA",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 76,
+  "attack": 61,
+  "defense": 81
+ },
+ {
+  "id": "nabil-bentaleb-ucl",
+  "name": "Nabil Bentaleb",
+  "nation": "ALG",
+  "positions": [
+   "CM"
+  ],
+  "rating": 66,
+  "attack": 58,
+  "defense": 58
+ },
+ {
+  "id": "hakon-haraldsson-ucl",
+  "name": "Hákon Haraldsson",
+  "nation": "ISL",
+  "positions": [
+   "CM"
+  ],
+  "rating": 73,
+  "attack": 65,
+  "defense": 65
+ },
+ {
+  "id": "osame-sahraoui-ucl",
+  "name": "Osame Sahraoui",
+  "nation": "MAR",
+  "positions": [
+   "RW"
+  ],
+  "rating": 74,
+  "attack": 76,
+  "defense": 49
+ },
+ {
+  "id": "olivier-giroud-ucl",
+  "name": "Olivier Giroud",
+  "nation": "FRA",
+  "positions": [
+   "ST"
+  ],
+  "rating": 73,
+  "attack": 78,
+  "defense": 43
+ },
+ {
+  "id": "ethan-mbappe-ucl",
+  "name": "Ethan Mbappé",
+  "nation": "FRA",
+  "positions": [
+   "LW"
+  ],
+  "rating": 72,
+  "attack": 74,
+  "defense": 47
+ },
+ {
+  "id": "nikita-haikin-ucl",
+  "name": "Nikita Haikin",
+  "nation": "NOR",
+  "positions": [
+   "GK"
+  ],
+  "rating": 70,
+  "attack": 20,
+  "defense": 50,
+  "gk": 70
+ },
+ {
+  "id": "haitam-aleesami-ucl",
+  "name": "Haitam Aleesami",
+  "nation": "NOR",
+  "positions": [
+   "RB"
+  ],
+  "rating": 67,
+  "attack": 52,
+  "defense": 69
+ },
+ {
+  "id": "odin-bj-rtuft-ucl",
+  "name": "Odin Bjørtuft",
+  "nation": "NOR",
+  "positions": [
+   "CB"
+  ],
+  "rating": 70,
+  "attack": 45,
+  "defense": 78
+ },
+ {
+  "id": "villads-nielsen-ucl",
+  "name": "Villads Nielsen",
+  "nation": "DEN",
+  "positions": [
+   "CB"
+  ],
+  "rating": 68,
+  "attack": 43,
+  "defense": 76
+ },
+ {
+  "id": "isak-dybvik-maatta-ucl",
+  "name": "Isak Dybvik Määttä",
+  "nation": "NOR",
+  "positions": [
+   "LB"
+  ],
+  "rating": 66,
+  "attack": 51,
+  "defense": 68
+ },
+ {
+  "id": "patrick-berg-ucl",
+  "name": "Patrick Berg",
+  "nation": "NOR",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 72,
+  "attack": 57,
+  "defense": 77
+ },
+ {
+  "id": "sondre-auklend-ucl",
+  "name": "Sondre Auklend",
+  "nation": "NOR",
+  "positions": [
+   "CM"
+  ],
+  "rating": 68,
+  "attack": 60,
+  "defense": 60
+ },
+ {
+  "id": "ulrik-saltnes-ucl",
+  "name": "Ulrik Saltnes",
+  "nation": "NOR",
+  "positions": [
+   "CM"
+  ],
+  "rating": 68,
+  "attack": 60,
+  "defense": 60
+ },
+ {
+  "id": "jens-petter-hauge-ucl",
+  "name": "Jens Petter Hauge",
+  "nation": "NOR",
+  "positions": [
+   "RW"
+  ],
+  "rating": 72,
+  "attack": 74,
+  "defense": 47
+ },
+ {
+  "id": "andreas-helmersen-ucl",
+  "name": "Andreas Helmersen",
+  "nation": "NOR",
+  "positions": [
+   "ST"
+  ],
+  "rating": 67,
+  "attack": 72,
+  "defense": 37
+ },
+ {
+  "id": "ola-brynhildsen-ucl",
+  "name": "Ola Brynhildsen",
+  "nation": "NOR",
+  "positions": [
+   "LW"
+  ],
+  "rating": 69,
+  "attack": 71,
+  "defense": 44
+ },
+ {
+  "id": "vanja-milinkovic-savic-ucl",
+  "name": "Vanja Milinković-Savić",
+  "nation": "SRB",
+  "positions": [
+   "GK"
+  ],
+  "rating": 79,
+  "attack": 29,
+  "defense": 59,
+  "gk": 79
+ },
+ {
+  "id": "giovanni-di-lorenzo-ucl",
+  "name": "Giovanni Di Lorenzo",
+  "nation": "ITA",
+  "positions": [
+   "RB"
+  ],
+  "rating": 78,
+  "attack": 63,
+  "defense": 80
+ },
+ {
+  "id": "amir-rrahmani-ucl",
+  "name": "Amir Rrahmani",
+  "nation": "KOS",
+  "positions": [
+   "CB"
+  ],
+  "rating": 79,
+  "attack": 54,
+  "defense": 87
+ },
+ {
+  "id": "alessandro-buongiorno-ucl",
+  "name": "Alessandro Buongiorno",
+  "nation": "ITA",
+  "positions": [
+   "CB"
+  ],
+  "rating": 82,
+  "attack": 57,
+  "defense": 90
+ },
+ {
+  "id": "mathias-olivera-ucl",
+  "name": "Mathías Olivera",
+  "nation": "URU",
+  "positions": [
+   "LB"
+  ],
+  "rating": 74,
+  "attack": 59,
+  "defense": 76
+ },
+ {
+  "id": "stanislav-lobotka-ucl",
+  "name": "Stanislav Lobotka",
+  "nation": "SVK",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 82,
+  "attack": 67,
+  "defense": 87
+ },
+ {
+  "id": "scott-mctominay-ucl",
+  "name": "Scott McTominay",
+  "nation": "SCO",
+  "positions": [
+   "CM"
+  ],
+  "rating": 81,
+  "attack": 73,
+  "defense": 73
+ },
+ {
+  "id": "kevin-de-bruyne-ucl",
+  "name": "Kevin De Bruyne",
+  "nation": "BEL",
+  "positions": [
+   "CM"
+  ],
+  "rating": 82,
+  "attack": 74,
+  "defense": 74
+ },
+ {
+  "id": "david-neres-ucl",
+  "name": "David Neres",
+  "nation": "BRA",
+  "positions": [
+   "RW"
+  ],
+  "rating": 78,
+  "attack": 80,
+  "defense": 53
+ },
+ {
+  "id": "rasmus-h-jlund-ucl",
+  "name": "Rasmus Højlund",
+  "nation": "DEN",
+  "positions": [
+   "ST"
+  ],
+  "rating": 78,
+  "attack": 83,
+  "defense": 48
+ },
+ {
+  "id": "noa-lang-ucl",
+  "name": "Noa Lang",
+  "nation": "NED",
+  "positions": [
+   "LW"
+  ],
+  "rating": 79,
+  "attack": 81,
+  "defense": 54
+ },
+ {
+  "id": "maarten-vandevoordt-ucl",
+  "name": "Maarten Vandevoordt",
+  "nation": "BEL",
+  "positions": [
+   "GK"
+  ],
+  "rating": 80,
+  "attack": 30,
+  "defense": 60,
+  "gk": 80
+ },
+ {
+  "id": "ridle-baku-ucl",
+  "name": "Ridle Baku",
+  "nation": "GER",
+  "positions": [
+   "RB"
+  ],
+  "rating": 75,
+  "attack": 60,
+  "defense": 77
+ },
+ {
+  "id": "castello-lukeba-ucl",
+  "name": "Castello Lukeba",
+  "nation": "FRA",
+  "positions": [
+   "CB"
+  ],
+  "rating": 82,
+  "attack": 57,
+  "defense": 90
+ },
+ {
+  "id": "willi-orban-ucl",
+  "name": "Willi Orbán",
+  "nation": "HUN",
+  "positions": [
+   "CB"
+  ],
+  "rating": 75,
+  "attack": 50,
+  "defense": 83
+ },
+ {
+  "id": "david-raum-ucl",
+  "name": "David Raum",
+  "nation": "GER",
+  "positions": [
+   "LB"
+  ],
+  "rating": 70,
+  "attack": 55,
+  "defense": 72
+ },
+ {
+  "id": "nicolas-seiwald-ucl",
+  "name": "Nicolas Seiwald",
+  "nation": "AUT",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 77,
+  "attack": 62,
+  "defense": 82
+ },
+ {
+  "id": "christoph-baumgartner-ucl",
+  "name": "Christoph Baumgartner",
+  "nation": "AUT",
+  "positions": [
+   "CM"
+  ],
+  "rating": 77,
+  "attack": 69,
+  "defense": 69
+ },
+ {
+  "id": "neil-el-aynaoui-ucl",
+  "name": "Neil El Aynaoui",
+  "nation": "MAR",
+  "positions": [
+   "CM"
+  ],
+  "rating": 71,
+  "attack": 63,
+  "defense": 63
+ },
+ {
+  "id": "johan-bakayoko-ucl",
+  "name": "Johan Bakayoko",
+  "nation": "BEL",
+  "positions": [
+   "RW"
+  ],
+  "rating": 76,
+  "attack": 78,
+  "defense": 51
+ },
+ {
+  "id": "christopher-nkunku-ucl",
+  "name": "Christopher Nkunku",
+  "nation": "FRA",
+  "positions": [
+   "ST"
+  ],
+  "rating": 79,
+  "attack": 84,
+  "defense": 49
+ },
+ {
+  "id": "antonio-nusa-ucl",
+  "name": "Antonio Nusa",
+  "nation": "NOR",
+  "positions": [
+   "LW"
+  ],
+  "rating": 74,
+  "attack": 76,
+  "defense": 49
+ },
+ {
+  "id": "luiz-junior-ucl",
+  "name": "Luiz Júnior",
+  "nation": "BRA",
+  "positions": [
+   "GK"
+  ],
+  "rating": 74,
+  "attack": 24,
+  "defense": 54,
+  "gk": 74
+ },
+ {
+  "id": "alex-freeman-ucl",
+  "name": "Alex Freeman",
+  "nation": "USA",
+  "positions": [
+   "RB"
+  ],
+  "rating": 67,
+  "attack": 52,
+  "defense": 69
+ },
+ {
+  "id": "logan-costa-ucl",
+  "name": "Logan Costa",
+  "nation": "CPV",
+  "positions": [
+   "CB"
+  ],
+  "rating": 76,
+  "attack": 51,
+  "defense": 84
+ },
+ {
+  "id": "juan-foyth-ucl",
+  "name": "Juan Foyth",
+  "nation": "ARG",
+  "positions": [
+   "CB"
+  ],
+  "rating": 77,
+  "attack": 52,
+  "defense": 85
+ },
+ {
+  "id": "sergi-cardona-ucl",
+  "name": "Sergi Cardona",
+  "nation": "ESP",
+  "positions": [
+   "LB"
+  ],
+  "rating": 73,
+  "attack": 58,
+  "defense": 75
+ },
+ {
+  "id": "pape-gueye-ucl",
+  "name": "Pape Gueye",
+  "nation": "SEN",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 74,
+  "attack": 59,
+  "defense": 79
+ },
+ {
+  "id": "alberto-moleiro-ucl",
+  "name": "Alberto Moleiro",
+  "nation": "ESP",
+  "positions": [
+   "CM"
+  ],
+  "rating": 80,
+  "attack": 72,
+  "defense": 72
+ },
+ {
+  "id": "santi-comesana-ucl",
+  "name": "Santi Comesaña",
+  "nation": "ESP",
+  "positions": [
+   "CM"
+  ],
+  "rating": 75,
+  "attack": 67,
+  "defense": 67
+ },
+ {
+  "id": "nicolas-pepe-ucl",
+  "name": "Nicolas Pépé",
+  "nation": "CIV",
+  "positions": [
+   "RW"
+  ],
+  "rating": 68,
+  "attack": 70,
+  "defense": 43
+ },
+ {
+  "id": "georges-mikautadze-ucl",
+  "name": "Georges Mikautadze",
+  "nation": "GEO",
+  "positions": [
+   "ST"
+  ],
+  "rating": 79,
+  "attack": 84,
+  "defense": 49
+ },
+ {
+  "id": "gerard-moreno-ucl",
+  "name": "Gerard Moreno",
+  "nation": "ESP",
+  "positions": [
+   "LW"
+  ],
+  "rating": 75,
+  "attack": 77,
+  "defense": 50
+ },
+ {
+  "id": "ederson-ucl",
+  "name": "Ederson",
+  "nation": "BRA",
+  "positions": [
+   "GK"
+  ],
+  "rating": 84,
+  "attack": 34,
+  "defense": 64,
+  "gk": 84
+ },
+ {
+  "id": "nelson-semedo-ucl",
+  "name": "Nélson Semedo",
+  "nation": "POR",
+  "positions": [
+   "RB"
+  ],
+  "rating": 77,
+  "attack": 62,
+  "defense": 79
+ },
+ {
+  "id": "milan-skriniar-ucl",
+  "name": "Milan Škriniar",
+  "nation": "SVK",
+  "positions": [
+   "CB"
+  ],
+  "rating": 80,
+  "attack": 55,
+  "defense": 88
+ },
+ {
+  "id": "nathan-ake-ucl",
+  "name": "Nathan Aké",
+  "nation": "NED",
+  "positions": [
+   "CB"
+  ],
+  "rating": 79,
+  "attack": 54,
+  "defense": 87
+ },
+ {
+  "id": "archie-brown-ucl",
+  "name": "Archie Brown",
+  "nation": "ENG",
+  "positions": [
+   "LB"
+  ],
+  "rating": 73,
+  "attack": 58,
+  "defense": 75
+ },
+ {
+  "id": "n-golo-kante-ucl",
+  "name": "N'Golo Kanté",
+  "nation": "FRA",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 80,
+  "attack": 65,
+  "defense": 85
+ },
+ {
+  "id": "marco-asensio-ucl",
+  "name": "Marco Asensio",
+  "nation": "ESP",
+  "positions": [
+   "CM"
+  ],
+  "rating": 79,
+  "attack": 71,
+  "defense": 71
+ },
+ {
+  "id": "matteo-guendouzi-ucl",
+  "name": "Mattéo Guendouzi",
+  "nation": "FRA",
+  "positions": [
+   "CM"
+  ],
+  "rating": 78,
+  "attack": 70,
+  "defense": 70
+ },
+ {
+  "id": "mason-greenwood-ucl",
+  "name": "Mason Greenwood",
+  "nation": "ENG",
+  "positions": [
+   "RW"
+  ],
+  "rating": 80,
+  "attack": 82,
+  "defense": 55
+ },
+ {
+  "id": "romelu-lukaku-ucl",
+  "name": "Romelu Lukaku",
+  "nation": "BEL",
+  "positions": [
+   "ST"
+  ],
+  "rating": 83,
+  "attack": 88,
+  "defense": 53
+ },
+ {
+  "id": "kerem-akturkoglu-ucl",
+  "name": "Kerem Aktürkoğlu",
+  "nation": "TUR",
+  "positions": [
+   "LW"
+  ],
+  "rating": 74,
+  "attack": 76,
+  "defense": 49
+ },
+ {
+  "id": "dmytro-riznyk-ucl",
+  "name": "Dmytro Riznyk",
+  "nation": "UKR",
+  "positions": [
+   "GK"
+  ],
+  "rating": 72,
+  "attack": 22,
+  "defense": 52,
+  "gk": 72
+ },
+ {
+  "id": "oleksandr-karavayev-ucl",
+  "name": "Oleksandr Karavayev",
+  "nation": "UKR",
+  "positions": [
+   "RB"
+  ],
+  "rating": 70,
+  "attack": 55,
+  "defense": 72
+ },
+ {
+  "id": "mykola-matviyenko-ucl",
+  "name": "Mykola Matviyenko",
+  "nation": "UKR",
+  "positions": [
+   "CB"
+  ],
+  "rating": 72,
+  "attack": 47,
+  "defense": 80
+ },
+ {
+  "id": "valeriy-bondar-ucl",
+  "name": "Valeriy Bondar",
+  "nation": "UKR",
+  "positions": [
+   "CB"
+  ],
+  "rating": 71,
+  "attack": 46,
+  "defense": 79
+ },
+ {
+  "id": "alaa-ghram-ucl",
+  "name": "Alaa Ghram",
+  "nation": "TUN",
+  "positions": [
+   "LB"
+  ],
+  "rating": 69,
+  "attack": 54,
+  "defense": 71
+ },
+ {
+  "id": "marlon-gomes-ucl",
+  "name": "Marlon Gomes",
+  "nation": "BRA",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 70,
+  "attack": 55,
+  "defense": 75
+ },
+ {
+  "id": "oleh-ocheretko-ucl",
+  "name": "Oleh Ocheretko",
+  "nation": "UKR",
+  "positions": [
+   "CM"
+  ],
+  "rating": 70,
+  "attack": 62,
+  "defense": 62
+ },
+ {
+  "id": "newerton-ucl",
+  "name": "Newerton",
+  "nation": "BRA",
+  "positions": [
+   "CM"
+  ],
+  "rating": 70,
+  "attack": 62,
+  "defense": 62
+ },
+ {
+  "id": "eguinaldo-ucl",
+  "name": "Eguinaldo",
+  "nation": "BRA",
+  "positions": [
+   "RW"
+  ],
+  "rating": 74,
+  "attack": 76,
+  "defense": 49
+ },
+ {
+  "id": "kaua-elias-ucl",
+  "name": "Kauã Elias",
+  "nation": "BRA",
+  "positions": [
+   "ST"
+  ],
+  "rating": 72,
+  "attack": 77,
+  "defense": 42
+ },
+ {
+  "id": "pedrinho-ucl",
+  "name": "Pedrinho",
+  "nation": "BRA",
+  "positions": [
+   "LW"
+  ],
+  "rating": 73,
+  "attack": 75,
+  "defense": 48
+ },
+ {
+  "id": "ugurcan-cak-r-ucl",
+  "name": "Uğurcan Çakır",
+  "nation": "TUR",
+  "positions": [
+   "GK"
+  ],
+  "rating": 71,
+  "attack": 21,
+  "defense": 51,
+  "gk": 71
+ },
+ {
+  "id": "wilfried-singo-ucl",
+  "name": "Wilfried Singo",
+  "nation": "CIV",
+  "positions": [
+   "RB"
+  ],
+  "rating": 78,
+  "attack": 63,
+  "defense": 80
+ },
+ {
+  "id": "davinson-sanchez-ucl",
+  "name": "Davinson Sánchez",
+  "nation": "COL",
+  "positions": [
+   "CB"
+  ],
+  "rating": 72,
+  "attack": 47,
+  "defense": 80
+ },
+ {
+  "id": "abdulkerim-bardakc-ucl",
+  "name": "Abdülkerim Bardakcı",
+  "nation": "TUR",
+  "positions": [
+   "CB"
+  ],
+  "rating": 72,
+  "attack": 47,
+  "defense": 80
+ },
+ {
+  "id": "eren-elmal-ucl",
+  "name": "Eren Elmalı",
+  "nation": "TUR",
+  "positions": [
+   "LB"
+  ],
+  "rating": 76,
+  "attack": 61,
+  "defense": 78
+ },
+ {
+  "id": "lucas-torreira-ucl",
+  "name": "Lucas Torreira",
+  "nation": "URU",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 77,
+  "attack": 62,
+  "defense": 82
+ },
+ {
+  "id": "ilkay-gundogan-ucl",
+  "name": "İlkay Gündoğan",
+  "nation": "GER",
+  "positions": [
+   "CM"
+  ],
+  "rating": 80,
+  "attack": 72,
+  "defense": 72
+ },
+ {
+  "id": "gabriel-sara-ucl",
+  "name": "Gabriel Sara",
+  "nation": "BRA",
+  "positions": [
+   "CM"
+  ],
+  "rating": 78,
+  "attack": 70,
+  "defense": 70
+ },
+ {
+  "id": "leroy-sane-ucl",
+  "name": "Leroy Sané",
+  "nation": "GER",
+  "positions": [
+   "RW"
+  ],
+  "rating": 76,
+  "attack": 78,
+  "defense": 51
+ },
+ {
+  "id": "victor-osimhen-ucl",
+  "name": "Victor Osimhen",
+  "nation": "NGA",
+  "positions": [
+   "ST"
+  ],
+  "rating": 86,
+  "attack": 91,
+  "defense": 56
+ },
+ {
+  "id": "rafael-leao-ucl",
+  "name": "Rafael Leão",
+  "nation": "POR",
+  "positions": [
+   "LW"
+  ],
+  "rating": 85,
+  "attack": 87,
+  "defense": 60
+ },
+ {
+  "id": "ondrej-kolar-ucl",
+  "name": "Ondřej Kolář",
+  "nation": "CZE",
+  "positions": [
+   "GK"
+  ],
+  "rating": 72,
+  "attack": 22,
+  "defense": 52,
+  "gk": 72
+ },
+ {
+  "id": "stepan-chaloupek-ucl",
+  "name": "Štěpán Chaloupek",
+  "nation": "CZE",
+  "positions": [
+   "RB"
+  ],
+  "rating": 69,
+  "attack": 54,
+  "defense": 71
+ },
+ {
+  "id": "tomas-holes-ucl",
+  "name": "Tomáš Holeš",
+  "nation": "CZE",
+  "positions": [
+   "CB"
+  ],
+  "rating": 66,
+  "attack": 41,
+  "defense": 74
+ },
+ {
+  "id": "david-zima-ucl",
+  "name": "David Zima",
+  "nation": "CZE",
+  "positions": [
+   "CB"
+  ],
+  "rating": 72,
+  "attack": 47,
+  "defense": 80
+ },
+ {
+  "id": "david-jurasek-ucl",
+  "name": "David Jurásek",
+  "nation": "CZE",
+  "positions": [
+   "LB"
+  ],
+  "rating": 70,
+  "attack": 55,
+  "defense": 72
+ },
+ {
+  "id": "michal-sadilek-ucl",
+  "name": "Michal Sadílek",
+  "nation": "CZE",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 66,
+  "attack": 51,
+  "defense": 71
+ },
+ {
+  "id": "lukas-provod-ucl",
+  "name": "Lukáš Provod",
+  "nation": "CZE",
+  "positions": [
+   "CM"
+  ],
+  "rating": 67,
+  "attack": 59,
+  "defense": 59
+ },
+ {
+  "id": "oskar-kubiak-ucl",
+  "name": "Oskar Kubiak",
+  "nation": "POL",
+  "positions": [
+   "CM"
+  ],
+  "rating": 66,
+  "attack": 58,
+  "defense": 58
+ },
+ {
+  "id": "ivan-schranz-ucl",
+  "name": "Ivan Schranz",
+  "nation": "SVK",
+  "positions": [
+   "RW"
+  ],
+  "rating": 68,
+  "attack": 70,
+  "defense": 43
+ },
+ {
+  "id": "mojmir-chytil-ucl",
+  "name": "Mojmír Chytil",
+  "nation": "CZE",
+  "positions": [
+   "ST"
+  ],
+  "rating": 69,
+  "attack": 74,
+  "defense": 39
+ },
+ {
+  "id": "david-moses-ucl",
+  "name": "David Moses",
+  "nation": "NGA",
+  "positions": [
+   "LW"
+  ],
+  "rating": 66,
+  "attack": 68,
+  "defense": 41
+ },
+ {
+  "id": "aleksandar-popovic-ucl",
+  "name": "Aleksandar Popović",
+  "nation": "SRB",
+  "positions": [
+   "GK"
+  ],
+  "rating": 66,
+  "attack": 16,
+  "defense": 46,
+  "gk": 66
+ },
+ {
+  "id": "samuel-kozlovsky-ucl",
+  "name": "Samuel Kozlovský",
+  "nation": "SVK",
+  "positions": [
+   "RB"
+  ],
+  "rating": 64,
+  "attack": 49,
+  "defense": 66
+ },
+ {
+  "id": "kevin-wimmer-ucl",
+  "name": "Kevin Wimmer",
+  "nation": "AUT",
+  "positions": [
+   "CB"
+  ],
+  "rating": 66,
+  "attack": 41,
+  "defense": 74
+ },
+ {
+  "id": "svetozar-markovic-ucl",
+  "name": "Svetozar Marković",
+  "nation": "SRB",
+  "positions": [
+   "CB"
+  ],
+  "rating": 63,
+  "attack": 38,
+  "defense": 71
+ },
+ {
+  "id": "kenan-bajric-ucl",
+  "name": "Kenan Bajrić",
+  "nation": "SVN",
+  "positions": [
+   "LB"
+  ],
+  "rating": 64,
+  "attack": 49,
+  "defense": 66
+ },
+ {
+  "id": "artur-gajdos-ucl",
+  "name": "Artur Gajdoš",
+  "nation": "SVK",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 65,
+  "attack": 50,
+  "defense": 70
+ },
+ {
+  "id": "leo-hofstadter-ucl",
+  "name": "Leo Hofstädter",
+  "nation": "SVK",
+  "positions": [
+   "CM"
+  ],
+  "rating": 63,
+  "attack": 55,
+  "defense": 55
+ },
+ {
+  "id": "danylo-ihnatenko-ucl",
+  "name": "Danylo Ihnatenko",
+  "nation": "UKR",
+  "positions": [
+   "CM"
+  ],
+  "rating": 64,
+  "attack": 56,
+  "defense": 56
+ },
+ {
+  "id": "tigran-barseghyan-ucl",
+  "name": "Tigran Barseghyan",
+  "nation": "ARM",
+  "positions": [
+   "RW"
+  ],
+  "rating": 66,
+  "attack": 68,
+  "defense": 41
+ },
+ {
+  "id": "mykola-kukharevych-ucl",
+  "name": "Mykola Kukharevych",
+  "nation": "UKR",
+  "positions": [
+   "ST"
+  ],
+  "rating": 66,
+  "attack": 71,
+  "defense": 36
+ },
+ {
+  "id": "nino-marcelli-ucl",
+  "name": "Nino Marcelli",
+  "nation": "SVK",
+  "positions": [
+   "LW"
+  ],
+  "rating": 64,
+  "attack": 66,
+  "defense": 39
+ },
+ {
+  "id": "fabian-bredlow-ucl",
+  "name": "Fabian Bredlow",
+  "nation": "GER",
+  "positions": [
+   "GK"
+  ],
+  "rating": 70,
+  "attack": 20,
+  "defense": 50,
+  "gk": 70
+ },
+ {
+  "id": "josha-vagnoman-ucl",
+  "name": "Josha Vagnoman",
+  "nation": "GER",
+  "positions": [
+   "RB"
+  ],
+  "rating": 72,
+  "attack": 57,
+  "defense": 74
+ },
+ {
+  "id": "jeff-chabot-ucl",
+  "name": "Jeff Chabot",
+  "nation": "GER",
+  "positions": [
+   "CB"
+  ],
+  "rating": 75,
+  "attack": 50,
+  "defense": 83
+ },
+ {
+  "id": "dan-axel-zagadou-ucl",
+  "name": "Dan-Axel Zagadou",
+  "nation": "FRA",
+  "positions": [
+   "CB"
+  ],
+  "rating": 74,
+  "attack": 49,
+  "defense": 82
+ },
+ {
+  "id": "maximilian-mittelstadt-ucl",
+  "name": "Maximilian Mittelstädt",
+  "nation": "GER",
+  "positions": [
+   "LB"
+  ],
+  "rating": 76,
+  "attack": 61,
+  "defense": 78
+ },
+ {
+  "id": "angelo-stiller-ucl",
+  "name": "Angelo Stiller",
+  "nation": "GER",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 80,
+  "attack": 65,
+  "defense": 85
+ },
+ {
+  "id": "atakan-karazor-ucl",
+  "name": "Atakan Karazor",
+  "nation": "TUR",
+  "positions": [
+   "CM"
+  ],
+  "rating": 73,
+  "attack": 65,
+  "defense": 65
+ },
+ {
+  "id": "bilal-el-khannouss-ucl",
+  "name": "Bilal El Khannouss",
+  "nation": "MAR",
+  "positions": [
+   "CM"
+  ],
+  "rating": 76,
+  "attack": 68,
+  "defense": 68
+ },
+ {
+  "id": "chris-fuhrich-ucl",
+  "name": "Chris Führich",
+  "nation": "GER",
+  "positions": [
+   "RW"
+  ],
+  "rating": 75,
+  "attack": 77,
+  "defense": 50
+ },
+ {
+  "id": "deniz-undav-ucl",
+  "name": "Deniz Undav",
+  "nation": "GER",
+  "positions": [
+   "ST"
+  ],
+  "rating": 80,
+  "attack": 85,
+  "defense": 50
+ },
+ {
+  "id": "jamie-leweling-ucl",
+  "name": "Jamie Leweling",
+  "nation": "GER",
+  "positions": [
+   "LW"
+  ],
+  "rating": 75,
+  "attack": 77,
+  "defense": 50
+ },
+ {
+  "id": "thomas-strakosha-ucl",
+  "name": "Thomas Strakosha",
+  "nation": "ALB",
+  "positions": [
+   "GK"
+  ],
+  "rating": 71,
+  "attack": 21,
+  "defense": 51,
+  "gk": 71
+ },
+ {
+  "id": "lazaros-rota-ucl",
+  "name": "Lazaros Rota",
+  "nation": "GRE",
+  "positions": [
+   "RB"
+  ],
+  "rating": 66,
+  "attack": 51,
+  "defense": 68
+ },
+ {
+  "id": "domagoj-vida-ucl",
+  "name": "Domagoj Vida",
+  "nation": "CRO",
+  "positions": [
+   "CB"
+  ],
+  "rating": 68,
+  "attack": 43,
+  "defense": 76
+ },
+ {
+  "id": "harold-moukoudi-ucl",
+  "name": "Harold Moukoudi",
+  "nation": "CMR",
+  "positions": [
+   "CB"
+  ],
+  "rating": 68,
+  "attack": 43,
+  "defense": 76
+ },
+ {
+  "id": "charalampos-lykogiannis-ucl",
+  "name": "Charalampos Lykogiannis",
+  "nation": "GRE",
+  "positions": [
+   "LB"
+  ],
+  "rating": 68,
+  "attack": 53,
+  "defense": 70
+ },
+ {
+  "id": "razvan-marin-ucl",
+  "name": "Răzvan Marin",
+  "nation": "ROU",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 70,
+  "attack": 55,
+  "defense": 75
+ },
+ {
+  "id": "lovro-majer-ucl",
+  "name": "Lovro Majer",
+  "nation": "CRO",
+  "positions": [
+   "CM"
+  ],
+  "rating": 73,
+  "attack": 65,
+  "defense": 65
+ },
+ {
+  "id": "petros-mantalos-ucl",
+  "name": "Petros Mantalos",
+  "nation": "GRE",
+  "positions": [
+   "CM"
+  ],
+  "rating": 68,
+  "attack": 60,
+  "defense": 60
+ },
+ {
+  "id": "joao-mario-ucl",
+  "name": "João Mário",
+  "nation": "POR",
+  "positions": [
+   "RW"
+  ],
+  "rating": 72,
+  "attack": 74,
+  "defense": 47
+ },
+ {
+  "id": "luka-jovic-ucl",
+  "name": "Luka Jović",
+  "nation": "SRB",
+  "positions": [
+   "ST"
+  ],
+  "rating": 72,
+  "attack": 77,
+  "defense": 42
+ },
+ {
+  "id": "oleksandr-zubkov-ucl",
+  "name": "Oleksandr Zubkov",
+  "nation": "UKR",
+  "positions": [
+   "LW"
+  ],
+  "rating": 70,
+  "attack": 72,
+  "defense": 45
+ },
+ {
+  "id": "lukas-jungwirth-ucl",
+  "name": "Lukas Jungwirth",
+  "nation": "AUT",
+  "positions": [
+   "GK"
+  ],
+  "rating": 66,
+  "attack": 16,
+  "defense": 46,
+  "gk": 66
+ },
+ {
+  "id": "florian-flecker-ucl",
+  "name": "Florian Flecker",
+  "nation": "AUT",
+  "positions": [
+   "RB"
+  ],
+  "rating": 62,
+  "attack": 47,
+  "defense": 64
+ },
+ {
+  "id": "andres-andrade-ucl",
+  "name": "Andrés Andrade",
+  "nation": "PAN",
+  "positions": [
+   "CB"
+  ],
+  "rating": 69,
+  "attack": 44,
+  "defense": 77
+ },
+ {
+  "id": "miguel-freckleton-ucl",
+  "name": "Miguel Freckleton",
+  "nation": "JAM",
+  "positions": [
+   "CB"
+  ],
+  "rating": 62,
+  "attack": 37,
+  "defense": 70
+ },
+ {
+  "id": "george-bello-ucl",
+  "name": "George Bello",
+  "nation": "USA",
+  "positions": [
+   "LB"
+  ],
+  "rating": 67,
+  "attack": 52,
+  "defense": 69
+ },
+ {
+  "id": "alessandro-schopf-ucl",
+  "name": "Alessandro Schöpf",
+  "nation": "AUT",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 65,
+  "attack": 50,
+  "defense": 70
+ },
+ {
+  "id": "robert-ljubicic-ucl",
+  "name": "Robert Ljubičić",
+  "nation": "CRO",
+  "positions": [
+   "CM"
+  ],
+  "rating": 68,
+  "attack": 60,
+  "defense": 60
+ },
+ {
+  "id": "art-smakaj-ucl",
+  "name": "Art Smakaj",
+  "nation": "KOS",
+  "positions": [
+   "CM"
+  ],
+  "rating": 62,
+  "attack": 54,
+  "defense": 54
+ },
+ {
+  "id": "samuel-adeniran-ucl",
+  "name": "Samuel Adeniran",
+  "nation": "USA",
+  "positions": [
+   "RW"
+  ],
+  "rating": 63,
+  "attack": 65,
+  "defense": 38
+ },
+ {
+  "id": "sasa-kalajdzic-ucl",
+  "name": "Saša Kalajdžić",
+  "nation": "AUT",
+  "positions": [
+   "ST"
+  ],
+  "rating": 63,
+  "attack": 68,
+  "defense": 33
+ },
+ {
+  "id": "ramiz-harakate-ucl",
+  "name": "Ramiz Harakaté",
+  "nation": "FRA",
+  "positions": [
+   "LW"
+  ],
+  "rating": 64,
+  "attack": 66,
+  "defense": 39
+ },
+ {
+  "id": "jean-butez-ucl",
+  "name": "Jean Butez",
+  "nation": "FRA",
+  "positions": [
+   "GK"
+  ],
+  "rating": 74,
+  "attack": 24,
+  "defense": 54,
+  "gk": 74
+ },
+ {
+  "id": "yan-couto-ucl",
+  "name": "Yan Couto",
+  "nation": "BRA",
+  "positions": [
+   "RB"
+  ],
+  "rating": 73,
+  "attack": 58,
+  "defense": 75
+ },
+ {
+  "id": "trevoh-chalobah-ucl",
+  "name": "Trevoh Chalobah",
+  "nation": "ENG",
+  "positions": [
+   "CB"
+  ],
+  "rating": 76,
+  "attack": 51,
+  "defense": 84
+ },
+ {
+  "id": "marc-oliver-kempf-ucl",
+  "name": "Marc-Oliver Kempf",
+  "nation": "GER",
+  "positions": [
+   "CB"
+  ],
+  "rating": 72,
+  "attack": 47,
+  "defense": 80
+ },
+ {
+  "id": "alex-valle-ucl",
+  "name": "Álex Valle",
+  "nation": "ESP",
+  "positions": [
+   "LB"
+  ],
+  "rating": 74,
+  "attack": 59,
+  "defense": 76
+ },
+ {
+  "id": "samuele-ricci-ucl",
+  "name": "Samuele Ricci",
+  "nation": "ITA",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 76,
+  "attack": 61,
+  "defense": 81
+ },
+ {
+  "id": "nico-paz-ucl",
+  "name": "Nico Paz",
+  "nation": "ARG",
+  "positions": [
+   "CM"
+  ],
+  "rating": 82,
+  "attack": 74,
+  "defense": 74
+ },
+ {
+  "id": "luis-milla-ucl",
+  "name": "Luis Milla",
+  "nation": "ESP",
+  "positions": [
+   "CM"
+  ],
+  "rating": 74,
+  "attack": 66,
+  "defense": 66
+ },
+ {
+  "id": "assane-diao-ucl",
+  "name": "Assane Diao",
+  "nation": "SEN",
+  "positions": [
+   "RW"
+  ],
+  "rating": 76,
+  "attack": 78,
+  "defense": 51
+ },
+ {
+  "id": "moise-kean-ucl",
+  "name": "Moise Kean",
+  "nation": "ITA",
+  "positions": [
+   "ST"
+  ],
+  "rating": 78,
+  "attack": 83,
+  "defense": 48
+ },
+ {
+  "id": "martin-baturina-ucl",
+  "name": "Martin Baturina",
+  "nation": "CRO",
+  "positions": [
+   "LW"
+  ],
+  "rating": 76,
+  "attack": 78,
+  "defense": 51
+ },
+ {
+  "id": "robin-risser-ucl",
+  "name": "Robin Risser",
+  "nation": "FRA",
+  "positions": [
+   "GK"
+  ],
+  "rating": 75,
+  "attack": 25,
+  "defense": 55,
+  "gk": 75
+ },
+ {
+  "id": "ruben-aguilar-ucl",
+  "name": "Ruben Aguilar",
+  "nation": "FRA",
+  "positions": [
+   "RB"
+  ],
+  "rating": 71,
+  "attack": 56,
+  "defense": 73
+ },
+ {
+  "id": "jean-clair-todibo-ucl",
+  "name": "Jean-Clair Todibo",
+  "nation": "FRA",
+  "positions": [
+   "CB"
+  ],
+  "rating": 79,
+  "attack": 54,
+  "defense": 87
+ },
+ {
+  "id": "samson-baidoo-ucl",
+  "name": "Samson Baidoo",
+  "nation": "AUT",
+  "positions": [
+   "CB"
+  ],
+  "rating": 74,
+  "attack": 49,
+  "defense": 82
+ },
+ {
+  "id": "matthieu-udol-ucl",
+  "name": "Matthieu Udol",
+  "nation": "FRA",
+  "positions": [
+   "LB"
+  ],
+  "rating": 70,
+  "attack": 55,
+  "defense": 72
+ },
+ {
+  "id": "amadou-haidara-ucl",
+  "name": "Amadou Haidara",
+  "nation": "MLI",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 73,
+  "attack": 58,
+  "defense": 78
+ },
+ {
+  "id": "florian-thauvin-ucl",
+  "name": "Florian Thauvin",
+  "nation": "FRA",
+  "positions": [
+   "CM"
+  ],
+  "rating": 75,
+  "attack": 67,
+  "defense": 67
+ },
+ {
+  "id": "yacine-titraoui-ucl",
+  "name": "Yacine Titraoui",
+  "nation": "ALG",
+  "positions": [
+   "CM"
+  ],
+  "rating": 68,
+  "attack": 60,
+  "defense": 60
+ },
+ {
+  "id": "florian-sotoca-ucl",
+  "name": "Florian Sotoca",
+  "nation": "FRA",
+  "positions": [
+   "RW"
+  ],
+  "rating": 72,
+  "attack": 74,
+  "defense": 47
+ },
+ {
+  "id": "odsonne-edouard-ucl",
+  "name": "Odsonne Édouard",
+  "nation": "FRA",
+  "positions": [
+   "ST"
+  ],
+  "rating": 74,
+  "attack": 79,
+  "defense": 44
+ },
+ {
+  "id": "thorgan-hazard-ucl",
+  "name": "Thorgan Hazard",
+  "nation": "BEL",
+  "positions": [
+   "LW"
+  ],
+  "rating": 71,
+  "attack": 73,
+  "defense": 46
+ },
+ {
+  "id": "arild-stb-ucl",
+  "name": "Arild Østbø",
+  "nation": "NOR",
+  "positions": [
+   "GK"
+  ],
+  "rating": 68,
+  "attack": 18,
+  "defense": 48,
+  "gk": 68
+ },
+ {
+  "id": "herman-haugen-ucl",
+  "name": "Herman Haugen",
+  "nation": "NOR",
+  "positions": [
+   "RB"
+  ],
+  "rating": 63,
+  "attack": 48,
+  "defense": 65
+ },
+ {
+  "id": "viljar-vevatne-ucl",
+  "name": "Viljar Vevatne",
+  "nation": "NOR",
+  "positions": [
+   "CB"
+  ],
+  "rating": 66,
+  "attack": 41,
+  "defense": 74
+ },
+ {
+  "id": "henrik-heggheim-ucl",
+  "name": "Henrik Heggheim",
+  "nation": "NOR",
+  "positions": [
+   "CB"
+  ],
+  "rating": 65,
+  "attack": 40,
+  "defense": 73
+ },
+ {
+  "id": "sondre-bj-rshol-ucl",
+  "name": "Sondre Bjørshol",
+  "nation": "NOR",
+  "positions": [
+   "LB"
+  ],
+  "rating": 62,
+  "attack": 47,
+  "defense": 64
+ },
+ {
+  "id": "kristoffer-askildsen-ucl",
+  "name": "Kristoffer Askildsen",
+  "nation": "NOR",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 69,
+  "attack": 54,
+  "defense": 74
+ },
+ {
+  "id": "joe-bell-ucl",
+  "name": "Joe Bell",
+  "nation": "NZL",
+  "positions": [
+   "CM"
+  ],
+  "rating": 65,
+  "attack": 57,
+  "defense": 57
+ },
+ {
+  "id": "henrik-bj-rdal-ucl",
+  "name": "Henrik Bjørdal",
+  "nation": "NOR",
+  "positions": [
+   "CM"
+  ],
+  "rating": 63,
+  "attack": 55,
+  "defense": 55
+ },
+ {
+  "id": "zlatko-tripic-ucl",
+  "name": "Zlatko Tripić",
+  "nation": "NOR",
+  "positions": [
+   "RW"
+  ],
+  "rating": 66,
+  "attack": 68,
+  "defense": 41
+ },
+ {
+  "id": "veton-berisha-ucl",
+  "name": "Veton Berisha",
+  "nation": "NOR",
+  "positions": [
+   "ST"
+  ],
+  "rating": 66,
+  "attack": 71,
+  "defense": 36
+ },
+ {
+  "id": "peter-christiansen-ucl",
+  "name": "Peter Christiansen",
+  "nation": "DEN",
+  "positions": [
+   "LW"
+  ],
+  "rating": 64,
+  "attack": 66,
+  "defense": 39
+ },
+ {
+  "id": "amin-ramazanov-ucl",
+  "name": "Amin Ramazanov",
+  "nation": "AZE",
+  "positions": [
+   "GK"
+  ],
+  "rating": 60,
+  "attack": 10,
+  "defense": 40,
+  "gk": 60
+ },
+ {
+  "id": "akim-zedadka-ucl",
+  "name": "Akim Zedadka",
+  "nation": "ALG",
+  "positions": [
+   "RB"
+  ],
+  "rating": 63,
+  "attack": 48,
+  "defense": 65
+ },
+ {
+  "id": "aden-mccarthy-ucl",
+  "name": "Aden McCarthy",
+  "nation": "RSA",
+  "positions": [
+   "CB"
+  ],
+  "rating": 60,
+  "attack": 35,
+  "defense": 68
+ },
+ {
+  "id": "steve-solvet-ucl",
+  "name": "Steve Solvet",
+  "nation": "GLP",
+  "positions": [
+   "CB"
+  ],
+  "rating": 60,
+  "attack": 35,
+  "defense": 68
+ },
+ {
+  "id": "tymoteusz-puchacz-ucl",
+  "name": "Tymoteusz Puchacz",
+  "nation": "POL",
+  "positions": [
+   "LB"
+  ],
+  "rating": 62,
+  "attack": 47,
+  "defense": 64
+ },
+ {
+  "id": "ivan-lepinjica-ucl",
+  "name": "Ivan Lepinjica",
+  "nation": "CRO",
+  "positions": [
+   "CDM"
+  ],
+  "rating": 60,
+  "attack": 45,
+  "defense": 65
+ },
+ {
+  "id": "aleksey-isayev-ucl",
+  "name": "Aleksey Isayev",
+  "nation": "AZE",
+  "positions": [
+   "CM"
+  ],
+  "rating": 59,
+  "attack": 51,
+  "defense": 51
+ },
+ {
+  "id": "zinedine-ould-khaled-ucl",
+  "name": "Zinédine Ould Khaled",
+  "nation": "FRA",
+  "positions": [
+   "CM"
+  ],
+  "rating": 60,
+  "attack": 52,
+  "defense": 52
+ },
+ {
+  "id": "kaheem-parris-ucl",
+  "name": "Kaheem Parris",
+  "nation": "JAM",
+  "positions": [
+   "RW"
+  ],
+  "rating": 62,
+  "attack": 64,
+  "defense": 37
+ },
+ {
+  "id": "carlos-eduardo-ucl",
+  "name": "Carlos Eduardo",
+  "nation": "BRA",
+  "positions": [
+   "ST"
+  ],
+  "rating": 61,
+  "attack": 66,
+  "defense": 31
+ },
+ {
+  "id": "umarali-rakhmonaliev-ucl",
+  "name": "Umarali Rakhmonaliev",
+  "nation": "UZB",
+  "positions": [
+   "LW"
+  ],
+  "rating": 60,
+  "attack": 62,
+  "defense": 35
+ }
+]

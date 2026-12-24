@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "../../i18n";
-import { useDraftStore } from "../../stores/draftStore";
+import { useDraftStore, type Competition } from "../../stores/draftStore";
 import { useBudgetStore } from "../../stores/budgetStore";
 import { FORMATIONS, type FormationName } from "../../engine/formations";
 import styles from "./HomePage.module.css";
@@ -14,8 +15,12 @@ export function HomePage() {
   const setFormation = useDraftStore((s) => s.setFormation);
   const setBudgetFormation = useBudgetStore((s) => s.setFormation);
 
-  const handleStartDraft = () => {
-    setFormation(formation);
+  const setCompetition = useDraftStore((s) => s.setCompetition);
+  const [choosing, setChoosing] = useState(false);
+
+  /** Draft mode asks which competition to play, then starts a fresh draft in it. */
+  const handleStartDraft = (competition: Competition) => {
+    setCompetition(competition);
     navigate("/draft");
   };
 
@@ -68,7 +73,7 @@ export function HomePage() {
       </section>
 
       <nav className={styles.modes}>
-        <button type="button" className={`${styles.mode} ${styles.modePrimary}`} onClick={handleStartDraft}>
+        <button type="button" className={`${styles.mode} ${styles.modePrimary}`} onClick={() => setChoosing(true)}>
           <span className={styles.modeText}>
             <span className={styles.modeTitle}>{t("home.playDraft")}</span>
             <span className={styles.modeDesc}>{t("home.draftDesc")}</span>
@@ -90,6 +95,32 @@ export function HomePage() {
           <span className={styles.chevron} aria-hidden="true">›</span>
         </button>
       </nav>
+
+      {choosing && (
+        <div className={styles.overlay} role="presentation" onClick={() => setChoosing(false)}>
+          <section
+            className={styles.chooser}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("home.chooseCompetition")}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 className={styles.chooserTitle}>{t("home.chooseCompetition")}</h2>
+            {(["worldcup", "ucl"] as const).map((competition) => (
+              <button key={competition} type="button" className={styles.choice} onClick={() => handleStartDraft(competition)}>
+                <span className={styles.modeText}>
+                  <span className={styles.modeTitle}>{t(`home.comp.${competition}`)}</span>
+                  <span className={styles.modeDesc}>{t(`home.comp.${competition}Desc`)}</span>
+                </span>
+                <span className={styles.chevron} aria-hidden="true">›</span>
+              </button>
+            ))}
+            <button type="button" className={styles.chooserClose} onClick={() => setChoosing(false)}>
+              {t("home.comp.close")}
+            </button>
+          </section>
+        </div>
+      )}
     </main>
   );
 }

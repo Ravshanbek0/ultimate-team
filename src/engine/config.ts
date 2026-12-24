@@ -97,6 +97,17 @@ export const SQUAD_TIER_POOL_FRACTIONS = {
   SILVER: 0.29,
 } as const;
 
+/**
+ * The same pools for the UCL mode's 36 clubs (ranked by the average rating of their XI). The clubs are
+ * sorted into four tiers by strength, so the draw still favours the big names on an ELITE/GOLD spin.
+ * Tuned with `npm run simulate-draft -- ucl`.
+ */
+export const UCL_SQUAD_TIER_POOL_FRACTIONS = {
+  ELITE: 0.08,
+  GOLD: 0.17,
+  SILVER: 0.28,
+} as const;
+
 /** Rating thresholds classifying a player card as ELITE/GOLD/SILVER/BRONZE for the tier badge. */
 export const PLAYER_TIER_THRESHOLDS = {
   ELITE: 86,

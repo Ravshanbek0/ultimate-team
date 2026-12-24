@@ -1,0 +1,49 @@
+{
+ "season": "2026-27",
+ "pots": {
+  "1": [
+   "psg-ucl",
+   "bayern-ucl",
+   "real-madrid-ucl",
+   "liverpool-ucl",
+   "inter-ucl",
+   "man-city-ucl",
+   "arsenal-ucl",
+   "barcelona-ucl",
+   "atletico-ucl"
+  ],
+  "2": [
+   "dortmund-ucl",
+   "roma-ucl",
+   "sporting-ucl",
+   "aston-villa-ucl",
+   "porto-ucl",
+   "man-united-ucl",
+   "club-brugge-ucl",
+   "psv-ucl",
+   "betis-ucl"
+  ],
+  "3": [
+   "feyenoord-ucl",
+   "lille-ucl",
+   "bodo-glimt-ucl",
+   "napoli-ucl",
+   "leipzig-ucl",
+   "villarreal-ucl",
+   "fenerbahce-ucl",
+   "shakhtar-ucl",
+   "galatasaray-ucl"
+  ],
+  "4": [
+   "slavia-ucl",
+   "slovan-ucl",
+   "stuttgart-ucl",
+   "aek-ucl",
+   "lask-ucl",
+   "como-ucl",
+   "lens-ucl",
+   "viking-ucl",
+   "sabah-ucl"
+  ]
+ }
+}

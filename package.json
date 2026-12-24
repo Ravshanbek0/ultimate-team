@@ -13,6 +13,7 @@
     "validate-data": "tsx scripts/validate-data.ts",
     "simulate-draft": "tsx scripts/simulate-draft.ts",
     "build-ratings": "tsx scripts/build-ratings.ts",
+    "build-ucl-data": "tsx scripts/build-ucl-data.ts",
     "preview": "vite preview"
   },
   "dependencies": {

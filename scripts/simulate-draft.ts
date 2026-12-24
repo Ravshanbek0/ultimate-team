@@ -1,5 +1,7 @@
 import playersData from "../src/data/players.json" with { type: "json" };
 import squadsData from "../src/data/squads.json" with { type: "json" };
+import uclPlayersData from "../src/data/ucl/players.json" with { type: "json" };
+import uclSquadsData from "../src/data/ucl/squads.json" with { type: "json" };
 import type { Player, Squad } from "../src/engine/types.ts";
 import { FORMATIONS, type FormationName } from "../src/engine/formations.ts";
 import {
@@ -11,7 +13,7 @@ import {
   rollSpinTier,
   type Tier,
 } from "../src/engine/draftTiers.ts";
-import { MIN_OFFER_RATING } from "../src/engine/config.ts";
+import { MIN_OFFER_RATING, UCL_SQUAD_TIER_POOL_FRACTIONS } from "../src/engine/config.ts";
 import { mulberry32 } from "../src/engine/rng.ts";
 
 /**
@@ -26,11 +28,16 @@ import { mulberry32 } from "../src/engine/rng.ts";
  * distribution (median 67, only ~1.5% of players rated 86+), not a generic club-player scale.
  */
 
-const PLAYERS = playersData as Player[];
-const SQUADS = squadsData as Squad[];
+/** `npm run simulate-draft -- ucl` checks the Champions League pool instead of the World Cup one. */
+const UCL = process.argv.includes("ucl");
+const PLAYERS = (UCL ? uclPlayersData : playersData) as Player[];
+const SQUADS = (UCL ? uclSquadsData : squadsData) as Squad[];
 const PLAYERS_BY_ID = new Map(PLAYERS.map((p) => [p.id, p]));
 
-const SQUAD_TIER_POOLS = buildSquadTierPools(SQUADS, PLAYERS_BY_ID);
+const SQUAD_TIER_POOLS = UCL
+  ? buildSquadTierPools(SQUADS, PLAYERS_BY_ID, UCL_SQUAD_TIER_POOL_FRACTIONS)
+  : buildSquadTierPools(SQUADS, PLAYERS_BY_ID);
+console.log(`Pool: ${UCL ? "UEFA Champions League (36 clubs)" : "World Cup 2026 (48 teams)"}`);
 
 const SPIN_ROLL_TRIALS = 10_000;
 const TRIALS_PER_FORMATION = 5000;
@@ -39,7 +46,8 @@ const TRIALS_PER_FORMATION = 5000;
 // 79.48-80.10, avg ELITE/XI 2.01-2.25, zero-ELITE 0.00% (after squads were cut to one real starting XI each,
 // CLAUDE.md section 19, every draft completes and ELITE players show up more often than before). These targets give headroom.
 const TARGET_MIN_AVG_RATING = 78;
-const TARGET_ELITE_RANGE: [number, number] = [1.2, 2.5];
+// The 36 UCL clubs are the strongest XIs in the world, so ELITE players (86+) show up a little more often (measured 2.2-2.8).
+const TARGET_ELITE_RANGE: [number, number] = process.argv.includes("ucl") ? [1.2, 3.0] : [1.2, 2.5];
 const TARGET_MAX_ZERO_ELITE_PCT = 20;
 /** Informational only: a player rated below this counts as "weak" in the per-XI report. */
 const WEAK_RATING = 74;

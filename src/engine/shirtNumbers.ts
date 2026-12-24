@@ -1,4 +1,5 @@
 import numbers from "../data/shirtNumbers.json";
+import uclNumbers from "../data/ucl/shirtNumbers.json";
 import type { Player } from "./types";
 
 /**
@@ -8,7 +9,8 @@ import type { Player } from "./types";
  * keeps it; the other gets the nearest similar number (7 -> 17 -> 27 ...).
  */
 
-const NUMBERS = numbers as Record<string, number>;
+/** World Cup squad numbers, plus each Champions League club's own squad numbers (the ids never clash). */
+const NUMBERS: Record<string, number> = { ...(numbers as Record<string, number>), ...(uclNumbers as Record<string, number>) };
 
 /** Global icons whose shirt number is part of their identity; they win a clash over a higher-rated but less famous player. */
 const ICON_BONUS = 10;
