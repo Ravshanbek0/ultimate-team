@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useT } from "../../i18n";
 import { Button } from "../../components/Button/Button";
 import { Pitch } from "../../components/Pitch/Pitch";
-import type { AuctionSide, AuctionState } from "../../engine/auction";
+import { formationOf, slotsOf, type AuctionSide, type AuctionState } from "../../engine/auction";
 import type { Player } from "../../engine/types";
 import { DUEL_LIVE_TIME_SCALE } from "../../engine/config";
 import { useBattleStore } from "../../stores/battleStore";
@@ -127,8 +127,8 @@ export function ResultSection({ finalState, mySide, myName, opponentName, getPla
             ))}
           </div>
           <Pitch
-            formation={finalState.formation}
-            slots={finalState.slots}
+            formation={formationOf(finalState, pitchTab === "mine" ? mySide : otherSide)}
+            slots={slotsOf(finalState, pitchTab === "mine" ? mySide : otherSide)}
             assignments={finalState.sides[pitchTab === "mine" ? mySide : otherSide].assignments}
             getPlayer={getPlayer}
           />

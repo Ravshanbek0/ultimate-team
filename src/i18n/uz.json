@@ -534,7 +534,7 @@
   "battle.play.reason.tie": "Gollar farqi ham, urilgan gollar ham teng",
   "battle.play.penWinner": "Penaltilarda {team} yutdi",
   "battle.play.report": "Sizning o'yiningiz hisoboti ({name}ga qarshi)",
-  "lobby.formationHint": "Ikkala o'yinchi uchun bir xil formatsiya. Ba'zi formatsiyalarda ayrim pozitsiyalar ko'proq.",
+  "lobby.formationHint": "Har bir o'yinchi o'z formatsiyasini tanlaydi — raqibnikidan farq qilishi mumkin.",
   "lobby.matchMode.title": "Yakuniy o'yin",
   "lobby.matchMode.sim": "Simulyatsiya",
   "lobby.matchMode.play": "Qo'lda o'ynash",

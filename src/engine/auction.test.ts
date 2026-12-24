@@ -8,9 +8,11 @@ import {
   auctionPool,
   autoFillRemaining,
   createAuction,
+  formationOf,
   passLot,
   placeBid,
   replayAuctionEvents,
+  slotsOf,
   tick,
   type AuctionEvent,
   type AuctionLotState,
@@ -539,38 +541,60 @@ describe("closing a lot as soon as nothing is left to wait for", () => {
 describe("every formation can be auctioned on the real 75+ pool", () => {
   const real = auctionPool(playersData as unknown as Player[]);
   const realById = new Map(real.map((p) => [p.id, p]));
+  const names = Object.keys(FORMATIONS) as FormationName[];
 
-  for (const formation of Object.keys(FORMATIONS) as FormationName[]) {
-    it(`${formation}: a simple bidding bot ends with two complete, distinct XIs`, () => {
+  // Side A plays each formation in turn; side B always plays a different one (the next in the list).
+  names.forEach((formation, i) => {
+    const other = names[(i + 1) % names.length];
+    it(`${formation} vs ${other}: a simple bidding bot ends with two complete, distinct XIs`, () => {
       for (const seed of ["f1", "f2", "f3"]) {
-        let state = createAuction(createRng(`${formation}-${seed}`), real, realById, formation, 280, 0);
+        let state = createAuction(createRng(`${formation}-${seed}`), real, realById, { A: formation, B: other }, 280, 0);
+        expect(formationOf(state, "A")).toBe(formation);
+        expect(formationOf(state, "B")).toBe(other);
         let now = 0;
         for (let guard = 0; state.status !== "complete" && guard < 2000; guard++) {
           const lot = state.currentLot;
           if (!lot) break;
           now += 1000;
-          // Side A bids the base price on its first open slot the player fits; B then passes.
+          const bidder = guard % 2 === 0 ? "A" : "B";
+          // The bidder offers the base price on its first open slot the player fits; the other side then passes.
           let next: AuctionResult = { ok: false, error: "INVALID_SLOT" };
-          for (const slot of state.slots) {
-            next = placeBid(state, realById, guard % 2 === 0 ? "A" : "B", slot.id, lot.basePrice, now);
+          for (const slot of slotsOf(state, bidder)) {
+            next = placeBid(state, realById, bidder, slot.id, lot.basePrice, now);
             if (next.ok) break;
           }
           if (!next.ok) {
             next = passLot(state, realById, "A", now);
             if (next.ok) next = passLot(next.state, realById, "B", now);
           } else if (next.state.currentLot?.playerId === lot.playerId) {
-            const other = guard % 2 === 0 ? "B" : "A";
-            const passed = passLot(next.state, realById, other, now);
+            const passed = passLot(next.state, realById, bidder === "A" ? "B" : "A", now);
             if (passed.ok) next = passed;
           }
           state = next.ok ? next.state : tick(state, realById, now + 60_000);
         }
         const done = autoFillRemaining({ ...state, status: "complete", currentLot: null }, real);
+        for (const side of ["A", "B"] as const) {
+          for (const slot of slotsOf(done, side)) expect(done.sides[side].assignments[slot.id]).toBeTruthy();
+        }
         const all = [...Object.values(done.sides.A.assignments), ...Object.values(done.sides.B.assignments)];
-        expect(all.every((v) => v !== null)).toBe(true);
         expect(new Set(all).size).toBe(all.length);
         expect(all).toHaveLength(22);
       }
     });
-  }
+  });
+
+  it("a slot that exists only in the other side's formation is rejected", () => {
+    const state = createAuction(createRng("mix"), real, realById, { A: "4-3-3", B: "5-3-2" }, 280, 0);
+    const onlyB = slotsOf(state, "B").find((s) => !slotsOf(state, "A").some((a) => a.id === s.id));
+    expect(onlyB).toBeDefined();
+    const lot = state.currentLot!;
+    expect(placeBid(state, realById, "A", onlyB!.id, lot.basePrice, 0)).toEqual({ ok: false, error: "INVALID_SLOT" });
+  });
+
+  it("without per-side data both sides share `slots` (older states keep working)", () => {
+    const state = makeState();
+    expect(slotsOf(state, "A")).toBe(state.slots);
+    expect(slotsOf(state, "B")).toBe(state.slots);
+    expect(formationOf(state, "B")).toBe("4-3-3");
+  });
 });

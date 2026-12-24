@@ -534,7 +534,7 @@
   "battle.play.reason.tie": "Goal difference and goals scored are both level",
   "battle.play.penWinner": "{team} won on penalties",
   "battle.play.report": "Report of your match (against {name})",
-  "lobby.formationHint": "Both players use the same formation. Some formations need more players in certain positions.",
+  "lobby.formationHint": "Each player picks their own formation; it can differ from the opponent's.",
   "lobby.matchMode.title": "Final match",
   "lobby.matchMode.sim": "Simulation",
   "lobby.matchMode.play": "Play by hand",

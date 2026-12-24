@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pitch } from "../../components/Pitch/Pitch";
 import { playerTier } from "../../engine/draftTiers";
-import type { AuctionSide, AuctionState } from "../../engine/auction";
+import { formationOf, slotsOf, type AuctionSide, type AuctionState } from "../../engine/auction";
 import type { Player } from "../../engine/types";
 import { useT } from "../../i18n";
 import styles from "./SquadSheet.module.css";
@@ -22,6 +22,7 @@ export function SquadSheet({ state, mySide, myName, opponentName, getPlayer, onC
   const side: AuctionSide = viewing === "mine" ? mySide : mySide === "A" ? "B" : "A";
   const { assignments, budgetRemaining } = state.sides[side];
   const filled = Object.values(assignments).filter(Boolean).length;
+  const sideSlots = slotsOf(state, side);
 
   return (
     <div className={styles.backdrop} onClick={onClose}>
@@ -49,15 +50,15 @@ export function SquadSheet({ state, mySide, myName, opponentName, getPlayer, onC
         </div>
 
         <p className={styles.summary}>
-          {t("battle.squadSummary", { filled, total: state.slots.length, budget: budgetRemaining.toFixed(1) })}
+          {t("battle.squadSummary", { filled, total: sideSlots.length, budget: budgetRemaining.toFixed(1) })}
         </p>
 
         <div className={styles.body}>
           <div className={styles.pitchWrap}>
-            <Pitch formation={state.formation} slots={state.slots} assignments={assignments} getPlayer={getPlayer} />
+            <Pitch formation={formationOf(state, side)} slots={sideSlots} assignments={assignments} getPlayer={getPlayer} />
           </div>
           <ul className={styles.list}>
-            {state.slots.map((slot) => {
+            {sideSlots.map((slot) => {
               const player = assignments[slot.id] ? getPlayer(assignments[slot.id]!) : undefined;
               return (
                 <li key={slot.id} className={`${styles.row} ${player ? "" : styles.rowEmpty}`}>

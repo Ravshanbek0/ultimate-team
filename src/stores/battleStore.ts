@@ -9,6 +9,7 @@ import {
   passLot,
   placeBid,
   replayAuctionEvents,
+  slotsOf,
   type AuctionErrorCode,
   type AuctionEvent,
   type AuctionSide,
@@ -165,9 +166,12 @@ export function deriveAuctionState(room: Room, events: RoomAuctionEvent[]): Auct
 
   const hostFormation = room.players[room.hostUid]?.formation;
   if (!hostFormation) return null;
+  // Each player has their own formation; until the guest has joined, the guest's side mirrors the host's.
+  const guestUid = Object.keys(room.players ?? {}).find((id) => id !== room.hostUid);
+  const guestFormation = (guestUid && room.players[guestUid]?.formation) || hostFormation;
 
   const rng = mulberry32(room.seed);
-  const initial = createAuction(rng, AUCTION_PLAYERS, PLAYERS_BY_ID, hostFormation, room.budgetM, room.createdAt);
+  const initial = createAuction(rng, AUCTION_PLAYERS, PLAYERS_BY_ID, { A: hostFormation, B: guestFormation }, room.budgetM, room.createdAt);
 
   const resolvedEvents: AuctionEvent[] = [];
   for (const e of events) {
@@ -182,7 +186,7 @@ export function deriveAuctionState(room: Room, events: RoomAuctionEvent[]): Auct
 
 function buildXI(state: AuctionState, side: AuctionSide): XIEntry[] {
   const entries: XIEntry[] = [];
-  for (const slot of state.slots) {
+  for (const slot of slotsOf(state, side)) {
     const playerId = state.sides[side].assignments[slot.id];
     const player = playerId ? PLAYERS_BY_ID.get(playerId) : undefined;
     if (player) entries.push({ slot, player });
@@ -239,7 +243,7 @@ interface BattleState {
   signUp: (email: string, password: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   hostRoom: (name: string, formation: FormationName, budgetM: number, matchMode?: MatchMode) => Promise<string>;
-  joinRoom: (name: string, code: string) => Promise<boolean>;
+  joinRoom: (name: string, code: string, formation?: FormationName) => Promise<boolean>;
   leaveRoom: () => void;
   bid: (slotId: string, amount: number) => void;
   pass: () => void;
@@ -348,10 +352,10 @@ export const useBattleStore = create<BattleState>((set, get) => ({
     return code;
   },
 
-  joinRoom: async (name, code) => {
+  joinRoom: async (name, code, formation) => {
     const uid = get().uid;
     if (!uid) throw new Error("Not signed in");
-    const result = await joinRoomByCode(uid, name, code);
+    const result = await joinRoomByCode(uid, name, code, formation);
     if ("error" in result) {
       set({ joinError: result.error });
       return false;

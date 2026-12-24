@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useT } from "../../i18n";
 import { Button } from "../../components/Button/Button";
 import { Pitch } from "../../components/Pitch/Pitch";
-import type { AuctionSide, AuctionState } from "../../engine/auction";
+import { formationOf, slotsOf, type AuctionSide, type AuctionState } from "../../engine/auction";
 import type { XIEntry } from "../../engine/strength";
 import type { Player } from "../../engine/types";
 import { playedVerdict, useBattleStore } from "../../stores/battleStore";
@@ -23,7 +23,7 @@ interface Props {
 
 function xiOf(state: AuctionState, side: AuctionSide, getPlayer: (id: string) => Player | undefined): XIEntry[] {
   const entries: XIEntry[] = [];
-  for (const slot of state.slots) {
+  for (const slot of slotsOf(state, side)) {
     const id = state.sides[side].assignments[slot.id];
     const player = id ? getPlayer(id) : undefined;
     if (player) entries.push({ slot, player });
@@ -95,7 +95,7 @@ export function PlayedResult({ finalState, mySide, myName, opponentName, getPlay
       <section className={styles.result}>
         <h2 className={styles.resultTitle}>{t("battle.play.title")}</h2>
         <p className={playStyles.intro}>{t("battle.play.intro", { name: opponentName })}</p>
-        <Pitch formation={finalState.formation} slots={finalState.slots} assignments={finalState.sides[mySide].assignments} getPlayer={getPlayer} />
+        <Pitch formation={formationOf(finalState, mySide)} slots={slotsOf(finalState, mySide)} assignments={finalState.sides[mySide].assignments} getPlayer={getPlayer} />
         <div className={styles.dock}>
           <Button variant="primary" className={styles.bidBtn} onClick={() => setMatchPlaying(true)}>
             {t("battle.play.start")}

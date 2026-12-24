@@ -21,9 +21,9 @@ import type { PenaltyDir } from "../engine/penalty";
 /**
  * Realtime Database battle-room logic (section 6), for the budget-duel/Auction 1v1 mode only --
  * random matchmaking (`queue/{uid}`), snake draft, Elo and the Firestore leaderboard are out of
- * scope here (no elo.ts or Firestore wiring exists yet; see CLAUDE.md section 13). A room's two
- * sides always share one `formation`, chosen by the host at creation, since the Auction engine
- * (section 12) bids both sides into one shared set of slots.
+ * scope here (no elo.ts or Firestore wiring exists yet; see CLAUDE.md section 13). Each player
+ * has their own `formation` (the host picks theirs at creation, the guest when joining); the
+ * Auction engine keeps a separate set of slots for each side (CLAUDE.md section 52).
  */
 
 export type RoomStatus = "waiting" | "building" | "playing" | "finished" | "abandoned";
@@ -148,6 +148,7 @@ export async function joinRoomByCode(
   uid: string,
   name: string,
   code: string,
+  formation?: FormationName,
 ): Promise<{ roomId: string } | { error: JoinRoomError }> {
   const db = getFirebaseDb();
   const matchQuery = query(ref(db, "rooms"), orderByChild("code"), equalTo(code.toUpperCase()));
@@ -177,9 +178,10 @@ export async function joinRoomByCode(
   if (room.status !== "waiting") return { error: "ALREADY_STARTED" };
   if (existingPlayers.length >= 2) return { error: "FULL" };
 
-  const hostFormation = room.players[room.hostUid].formation;
+  // The joiner picks their own formation; if none is given they get the host's.
+  const joinFormation = formation ?? room.players[room.hostUid].formation;
   await update(ref(db, `rooms/${foundId}`), {
-    [`players/${uid}`]: { name, formation: hostFormation, team: {}, ready: false, online: true },
+    [`players/${uid}`]: { name, formation: joinFormation, team: {}, ready: false, online: true },
     status: "building",
   });
   setupPresence(foundId, uid);

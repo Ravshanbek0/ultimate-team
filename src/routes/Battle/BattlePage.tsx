@@ -6,7 +6,7 @@ import { TierBadge } from "../../components/TierBadge/TierBadge";
 import { playerTier } from "../../engine/draftTiers";
 import { positionPenalty } from "../../engine/strength";
 import { POSITION_PENALTY, AUCTION_BID_INCREMENT_M, AUCTION_LOT_DURATION_MS } from "../../engine/config";
-import type { AuctionSide } from "../../engine/auction";
+import { slotsOf, type AuctionSide } from "../../engine/auction";
 import type { Player } from "../../engine/types";
 import playersData from "../../data/players.json";
 import { useBattleStore } from "../../stores/battleStore";
@@ -72,7 +72,7 @@ export function BattlePage() {
   const myOpenEligibleSlots = useMemo(() => {
     if (!auctionState || !mySide || !lotPlayer) return [];
     const mySideState = auctionState.sides[mySide];
-    return auctionState.slots.filter(
+    return slotsOf(auctionState, mySide).filter(
       (slot) =>
         !mySideState.assignments[slot.id] &&
         positionPenalty(slot.position, lotPlayer.positions) >= POSITION_PENALTY.SAME_LINE,
@@ -131,7 +131,7 @@ export function BattlePage() {
     );
   }
 
-  const slotTotal = auctionState?.slots.length ?? 0;
+  const slotTotal = auctionState && mySide ? slotsOf(auctionState, mySide).length : 0;
   const filledOf = (side: AuctionSide): number =>
     auctionState ? Object.values(auctionState.sides[side].assignments).filter(Boolean).length : 0;
   const myBudget = auctionState?.sides[mySide].budgetRemaining ?? room.budgetM;

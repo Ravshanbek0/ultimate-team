@@ -6,6 +6,8 @@ import { positionPenalty } from "../engine/strength";
 import { POSITION_PENALTY } from "../engine/config";
 import type { Room, RoomAuctionEvent, RoomPenaltyEvent, RoomWithId } from "../firebase/rooms";
 import type { PenaltyDir } from "../engine/penalty";
+import { formationOf, slotsOf } from "../engine/auction";
+import type { FormationName } from "../engine/formations";
 import type { PlayedMatch } from "../engine/duel";
 import { createArcade, stepArcade, playedMatch, NO_INPUT } from "../engine/arcade";
 
@@ -92,12 +94,12 @@ async function makeClient(db: FakeDatabase, uid: string) {
         db.events.set(roomId, []);
         return { roomId, code: "ABCDE" };
       },
-      joinRoomByCode: async (joinUid: string, name: string, code: string) => {
+      joinRoomByCode: async (joinUid: string, name: string, code: string, formation?: string) => {
         const found = [...db.rooms.entries()].find(([, r]) => r.code === code);
         if (!found) return { error: "NOT_FOUND" };
         const [roomId, room] = found;
         if (!room.players[joinUid]) {
-          room.players[joinUid] = { name, formation: room.players[room.hostUid].formation, team: {}, ready: false, online: true };
+          room.players[joinUid] = { name, formation: (formation as FormationName | undefined) ?? room.players[room.hostUid].formation, team: {}, ready: false, online: true };
           room.status = "building";
           db.notifyRoom(roomId);
         }
@@ -179,7 +181,7 @@ async function playTurn(client: Client, salt: number): Promise<void> {
   if (lot.passedBy.includes(mySide) || lot.highestBidder === mySide) return;
   const player = PLAYERS.find((p) => p.id === lot.playerId)!;
   const minBid = lot.highestBid > 0 ? lot.highestBid + 1 : lot.basePrice;
-  const slot = auctionState.slots.find(
+  const slot = slotsOf(auctionState, mySide).find(
     (s) => !auctionState.sides[mySide].assignments[s.id] && positionPenalty(s.position, player.positions) >= POSITION_PENALTY.SAME_LINE,
   );
   const want = priceFor(player) * (0.75 + ((salt * 37) % 100) / 100);
@@ -207,11 +209,15 @@ async function playWholeAuction(host: Client, guest: Client): Promise<void> {
   throw new Error("auction did not finish");
 }
 
-async function startRoom(db: FakeDatabase, matchMode: "sim" | "play" = "sim") {
+async function startRoom(
+  db: FakeDatabase,
+  matchMode: "sim" | "play" = "sim",
+  formations: { host: FormationName; guest?: FormationName } = { host: "4-3-3" },
+) {
   const host = await makeClient(db, "host-uid");
-  await host.useBattleStore.getState().hostRoom("Host", "4-3-3", 250, matchMode);
+  await host.useBattleStore.getState().hostRoom("Host", formations.host, 250, matchMode);
   const guest = await makeClient(db, "guest-uid");
-  expect(await guest.useBattleStore.getState().joinRoom("Guest", "ABCDE")).toBe(true);
+  expect(await guest.useBattleStore.getState().joinRoom("Guest", "ABCDE", formations.guest)).toBe(true);
   await flush();
   return { host, guest };
 }
@@ -304,6 +310,31 @@ describe("1v1 flow with two clients", () => {
     expect(h.myResult!.report.goalsB).toBe(h.myResult!.opponentGoals);
   });
 
+  it("each player can use a different formation: both XIs fill their own formation and the final match still agrees", async () => {
+    const { host, guest } = await startRoom(new FakeDatabase(), "sim", { host: "4-4-2", guest: "3-5-2" });
+    expect(formationOf(host.useBattleStore.getState().auctionState!, "B")).toBe("3-5-2");
+    await playWholeAuction(host, guest);
+    await flush();
+
+    const hostFinal = host.useBattleStore.getState().finalState!;
+    const guestFinal = guest.useBattleStore.getState().finalState!;
+    expect(guestFinal.sides).toEqual(hostFinal.sides);
+    expect(formationOf(hostFinal, "A")).toBe("4-4-2");
+    expect(formationOf(guestFinal, "B")).toBe("3-5-2");
+    for (const side of ["A", "B"] as const) {
+      for (const slot of slotsOf(hostFinal, side)) expect(hostFinal.sides[side].assignments[slot.id]).toBeTruthy();
+    }
+
+    host.useBattleStore.getState().revealMatch();
+    guest.useBattleStore.getState().revealMatch();
+    await flush();
+    const h = host.useBattleStore.getState();
+    const g = guest.useBattleStore.getState();
+    expect(h.myResult!.hash).toBe(g.myResult!.hash);
+    expect(h.opponentHashMismatch).toBe(false);
+    expect(g.opponentHashMismatch).toBe(false);
+  });
+
   it("a drawn match goes to a penalty shootout both players play with hidden picks, and both agree on the winner", async () => {
     const db = new FakeDatabase();
     const { host, guest } = await startRoom(db);
@@ -360,7 +391,7 @@ describe("1v1 flow with two clients", () => {
       const mySide = client.useBattleStore.getState().mySide!;
       const other = mySide === "A" ? "B" : "A";
       const xi = (side: "A" | "B") =>
-        fin.slots.flatMap((slot) => {
+        slotsOf(fin, side).flatMap((slot) => {
           const player = PLAYERS.find((p) => p.id === fin.sides[side].assignments[slot.id]);
           return player ? [{ slot, player }] : [];
         });
@@ -419,7 +450,7 @@ describe("1v1 flow with two clients", () => {
       const scorer = (c: Client) => {
         const fin = c.useBattleStore.getState().finalState!;
         const side = c.useBattleStore.getState().mySide!;
-        return fin.sides[side].assignments[fin.slots.find((sl) => sl.position === "ST")!.id]!;
+        return fin.sides[side].assignments[slotsOf(fin, side).find((sl) => sl.position === "ST")!.id]!;
       };
       host.useBattleStore.getState().submitPlayed({ goals: [{ side: "A", minute: 10, scorerId: scorer(host), assistId: null }] }); // 1-0
       guest.useBattleStore.getState().submitPlayed({ goals: [] }); // 0-0

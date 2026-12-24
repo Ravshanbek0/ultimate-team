@@ -42,8 +42,15 @@ export interface AuctionLotState {
 export type AuctionStatus = "bidding" | "complete";
 
 export interface AuctionState {
+  /** Side A's formation and slots (kept under these names for older callers; see `formationOf`/`slotsOf`). */
   formation: FormationName;
   slots: FormationSlot[];
+  /**
+   * Each side's own formation and slots, when they differ. Absent means both sides use
+   * `formation`/`slots`. Always read them through `formationOf`/`slotsOf`.
+   */
+  sideFormations?: Record<AuctionSide, FormationName>;
+  sideSlots?: Record<AuctionSide, FormationSlot[]>;
   sides: Record<AuctionSide, AuctionSideState>;
   lotQueue: string[];
   currentLot: AuctionLotState | null;
@@ -61,6 +68,16 @@ export interface AuctionState {
   reserveByPosition?: Partial<Record<Position, number>>;
 }
 
+/** The slots `side` is filling (its own formation's). */
+export function slotsOf(state: AuctionState, side: AuctionSide): FormationSlot[] {
+  return state.sideSlots?.[side] ?? state.slots;
+}
+
+/** The formation `side` plays. */
+export function formationOf(state: AuctionState, side: AuctionSide): FormationName {
+  return state.sideFormations?.[side] ?? state.formation;
+}
+
 /** The players that may come up as lots: well-known, high-rated players only (see `AUCTION_MIN_LOT_RATING`). */
 export function auctionPool(players: Player[]): Player[] {
   return players.filter((p) => p.rating >= AUCTION_MIN_LOT_RATING);
@@ -72,8 +89,13 @@ function reserveFor(state: AuctionState, slot: FormationSlot): number {
 }
 
 /** Budget a side must keep for every open slot except `exceptSlotId`. */
-function reserveForOthers(state: AuctionState, assignments: Record<string, string | null>, exceptSlotId: string | null): number {
-  return openSlots(state.slots, assignments)
+function reserveForOthers(
+  state: AuctionState,
+  slots: FormationSlot[],
+  assignments: Record<string, string | null>,
+  exceptSlotId: string | null,
+): number {
+  return openSlots(slots, assignments)
     .filter((s) => s.id !== exceptSlotId)
     .reduce((sum, s) => sum + reserveFor(state, s), 0);
 }
@@ -131,7 +153,7 @@ function hasEligibleOpenSlot(player: Player, slots: FormationSlot[], sideState: 
 }
 
 function lotHasAnyBidder(state: AuctionState, player: Player): boolean {
-  return SIDES.some((side) => hasEligibleOpenSlot(player, state.slots, state.sides[side]));
+  return SIDES.some((side) => hasEligibleOpenSlot(player, slotsOf(state, side), state.sides[side]));
 }
 
 /**
@@ -140,7 +162,7 @@ function lotHasAnyBidder(state: AuctionState, player: Player): boolean {
  * or both sides' XIs are already full.
  */
 function openNextLot(state: AuctionState, playersById: Map<string, Player>, now: number): AuctionState {
-  const bothFull = SIDES.every((side) => openSlots(state.slots, state.sides[side].assignments).length === 0);
+  const bothFull = SIDES.every((side) => openSlots(slotsOf(state, side), state.sides[side].assignments).length === 0);
   if (bothFull) {
     return { ...state, currentLot: null, status: "complete" };
   }
@@ -174,21 +196,26 @@ export function createAuction(
   rng: RNG,
   pool: Player[],
   playersById: Map<string, Player>,
-  formation: FormationName,
+  formation: FormationName | Record<AuctionSide, FormationName>,
   budgetM: number,
   now: number,
 ): AuctionState {
-  const slots = FORMATIONS[formation];
+  const formations: Record<AuctionSide, FormationName> =
+    typeof formation === "string" ? { A: formation, B: formation } : formation;
+  const slotsA = FORMATIONS[formations.A];
+  const slotsB = FORMATIONS[formations.B];
   const lotQueue = shuffleInPlace(
     rng,
     pool.map((p) => p.id),
   );
   const initial: AuctionState = {
-    formation,
-    slots,
+    formation: formations.A,
+    slots: slotsA,
+    sideFormations: formations,
+    sideSlots: { A: slotsA, B: slotsB },
     sides: {
-      A: { budgetRemaining: budgetM, assignments: emptyAssignments(slots) },
-      B: { budgetRemaining: budgetM, assignments: emptyAssignments(slots) },
+      A: { budgetRemaining: budgetM, assignments: emptyAssignments(slotsA) },
+      B: { budgetRemaining: budgetM, assignments: emptyAssignments(slotsB) },
     },
     lotQueue,
     currentLot: null,
@@ -216,9 +243,10 @@ function canStillBid(state: AuctionState, playersById: Map<string, Player>, side
   if (!player) return false;
   const sideState = state.sides[side];
   const minBid = minimumBid(lot);
-  return openSlots(state.slots, sideState.assignments).some((slot) => {
+  const slots = slotsOf(state, side);
+  return openSlots(slots, sideState.assignments).some((slot) => {
     if (positionPenalty(slot.position, player.positions) < POSITION_PENALTY.SAME_LINE) return false;
-    const mostItCanBid = sideState.budgetRemaining - reserveForOthers(state, sideState.assignments, slot.id);
+    const mostItCanBid = sideState.budgetRemaining - reserveForOthers(state, slots, sideState.assignments, slot.id);
     return mostItCanBid + 1e-9 >= minBid;
   });
 }
@@ -239,7 +267,8 @@ export function placeBid(
   if (lot.highestBidder === side) return { ok: false, error: "ALREADY_HIGHEST_BIDDER" };
 
   const sideState = state.sides[side];
-  const slot = state.slots.find((s) => s.id === slotId);
+  const slots = slotsOf(state, side);
+  const slot = slots.find((s) => s.id === slotId);
   if (!slot) return { ok: false, error: "INVALID_SLOT" };
   if (sideState.assignments[slot.id] !== null) return { ok: false, error: "SLOT_ALREADY_FILLED" };
 
@@ -250,7 +279,7 @@ export function placeBid(
   if (amount > sideState.budgetRemaining) return { ok: false, error: "INSUFFICIENT_BUDGET" };
   // Reserve the cheapest price any lot can have for every OTHER open slot, so a winning bid
   // can never strand the bidder with budget too small to ever complete their XI.
-  const reserve = reserveForOthers(state, sideState.assignments, slot.id);
+  const reserve = reserveForOthers(state, slots, sideState.assignments, slot.id);
   if (amount > sideState.budgetRemaining - reserve + 1e-9) return { ok: false, error: "INSUFFICIENT_RESERVE" };
   if (amount < minimumBid(lot)) return { ok: false, error: "BID_TOO_LOW" };
 
@@ -402,12 +431,13 @@ export function autoFillRemaining(state: AuctionState, pool: Player[]): AuctionS
 
   const pickFor = (side: AuctionSide): boolean => {
     const sideState = sides[side];
-    const open = openSlots(state.slots, sideState.assignments);
+    const slots = slotsOf(state, side);
+    const open = openSlots(slots, sideState.assignments);
     if (open.length === 0) return false;
 
     const floor = state.reservePerSlotM ?? PRICE_MIN_M;
     const maxPrice = (slot: FormationSlot): number => {
-      const reserve = reserveForOthers(state, sideState.assignments, slot.id);
+      const reserve = reserveForOthers(state, slots, sideState.assignments, slot.id);
       const hardCap = sideState.budgetRemaining - reserve >= floor ? sideState.budgetRemaining - reserve : sideState.budgetRemaining;
       return Math.min(hardCap, Math.max(sideState.budgetRemaining / open.length, floor));
     };
