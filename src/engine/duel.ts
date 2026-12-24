@@ -164,6 +164,8 @@ function addLiveEvents(
   moments: DuelMoment[],
   xi: Record<Side, XIEntry[]>,
   stats: MatchStats,
+  /** Some drawn goals become penalties; a goal that was played by hand keeps its real scorer. */
+  convertGoals = true,
 ): DuelExtras {
   const m = DUEL_MODEL;
   const minute = () => 1 + Math.floor(rng() * 90);
@@ -195,7 +197,7 @@ function addLiveEvents(
     const takerId = pickPenaltyTaker(xi[side]);
     if (!takerId) continue;
     for (const moment of moments) {
-      if (moment.kind === "goal" && moment.side === side && rng() < m.PENALTY_GOAL_CHANCE) {
+      if (convertGoals && moment.kind === "goal" && moment.side === side && rng() < m.PENALTY_GOAL_CHANCE) {
         moment.penalty = true;
         moment.scorerId = takerId;
         moment.assistId = null;
@@ -407,6 +409,17 @@ export interface DuelOptions {
   home?: Side;
   /** Rating points added to a side's attack and defence (the player's edge in the tournaments; omitted = none, as in 1v1). */
   edge?: Partial<Record<Side, number>>;
+  /**
+   * A match that was played by hand (arcade.ts): its goals (with scorer, assist and minute) and, where known, its
+   * possession and shot counts replace the drawn score and the generated detail. Everything else (saves, cards,
+   * ratings, the explanation) is built around this result exactly as for a drawn one.
+   */
+  played?: PlayedMatch;
+}
+
+export interface PlayedMatch {
+  goals: { side: Side; minute: number; scorerId: string; assistId: string | null }[];
+  stats?: { possessionA: number; shotsA: number; shotsB: number; onTargetA: number; onTargetB: number };
 }
 
 /** The strengths a duel is drawn from: raw team strength, chemistry, then the tactic shift. */
@@ -443,8 +456,13 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
   const { baseA, baseB, chemistry, strengthA, strengthB, shift, edge } = duelSetup(xiA, xiB, options);
   const xi: Record<Side, XIEntry[]> = { A: xiA, B: xiB };
 
-  // The score: one Poisson draw per team from its expected goals (side A first, then side B).
-  const { goalsA, goalsB } = simulateMatch(mulberry32(seed + 1), strengthA, strengthB, options.home === "A", options.home === "B");
+  // The score: one Poisson draw per team from its expected goals (side A first, then side B), or the played result.
+  const { goalsA, goalsB } = options.played
+    ? {
+        goalsA: options.played.goals.filter((g) => g.side === "A").length,
+        goalsB: options.played.goals.filter((g) => g.side === "B").length,
+      }
+    : simulateMatch(mulberry32(seed + 1), strengthA, strengthB, options.home === "A", options.home === "B");
   const goals: Record<Side, number> = { A: goalsA, B: goalsB };
   const winner: Side | null = goalsA === goalsB ? null : goalsA > goalsB ? "A" : "B";
 
@@ -467,11 +485,27 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
     powerA: power.A,
     powerB: power.B,
   });
+  const playedStats = options.played?.stats;
+  if (playedStats) {
+    // real figures from the match that was played, kept consistent with the goals
+    stats.possessionA = Math.min(100, Math.max(0, Math.round(playedStats.possessionA)));
+    stats.possessionB = 100 - stats.possessionA;
+    stats.onTargetA = Math.max(goalsA, playedStats.onTargetA);
+    stats.onTargetB = Math.max(goalsB, playedStats.onTargetB);
+    stats.shotsA = Math.max(stats.onTargetA, playedStats.shotsA);
+    stats.shotsB = Math.max(stats.onTargetB, playedStats.shotsB);
+  }
 
   const moments: DuelMoment[] = [];
-  for (const side of SIDES) {
-    for (const g of generateGoalEvents(detail, side, xi[side], goals[side], 0)) {
-      moments.push({ kind: "goal", minute: g.minute, side, scorerId: g.scorerId, assistId: g.assistId, scoreA: 0, scoreB: 0 });
+  if (options.played) {
+    for (const g of options.played.goals) {
+      moments.push({ kind: "goal", minute: g.minute, side: g.side, scorerId: g.scorerId, assistId: g.assistId, scoreA: 0, scoreB: 0 });
+    }
+  } else {
+    for (const side of SIDES) {
+      for (const g of generateGoalEvents(detail, side, xi[side], goals[side], 0)) {
+        moments.push({ kind: "goal", minute: g.minute, side, scorerId: g.scorerId, assistId: g.assistId, scoreA: 0, scoreB: 0 });
+      }
     }
   }
   for (const side of SIDES) {
@@ -493,7 +527,7 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
       if (playerId) moments.push({ kind: "yellow", minute: 1 + Math.floor(detail() * 90), side, playerId });
     }
   }
-  const extras = addLiveEvents(createRng(`${seed}#duel#live`), moments, xi, stats);
+  const extras = addLiveEvents(createRng(`${seed}#duel#live`), moments, xi, stats, !options.played);
   const kindOrder = { foul: 0, yellow: 1, corner: 2, save: 3, penalty: 4, goal: 5 } as const;
   moments.sort((a, b) => a.minute - b.minute || kindOrder[a.kind] - kindOrder[b.kind]);
   let runA = 0;

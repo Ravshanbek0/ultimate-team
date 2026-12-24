@@ -7,7 +7,7 @@ import type { XIEntry } from "../engine/strength";
 import { hashSeed } from "../engine/rng";
 import { clearSaved, isRecord, readSaved, writeSaved } from "./persist";
 import { USER_EDGE, type Tactic } from "../engine/config";
-import { simulateDuel, type DuelReport } from "../engine/duel";
+import { simulateDuel, type DuelReport, type PlayedMatch } from "../engine/duel";
 import { playExtraTime, type ExtraTimeResult } from "../engine/extraTime";
 import {
   replayShootout,
@@ -32,7 +32,16 @@ const GROUPS = worldcupData.groups as { id: string; teamIds: string[] }[];
 /** The user is always side A in the match report (a World Cup match is on neutral ground). */
 export const USER_SIDE = "A" as const;
 
-export type TournamentPhase = "hub" | "live" | "shootout" | "after" | "done";
+export type TournamentPhase = "hub" | "live" | "arcade" | "shootout" | "after" | "done";
+
+/** A match the user is about to play by hand (engine/arcade.ts). */
+export interface ArcadePending {
+  fixture: UserFixture;
+  /** Seed of the hand-played match (a string: the arcade engine seeds its own rng from it). */
+  seed: string;
+  tactic: Tactic;
+  xiOpp: XIEntry[];
+}
 
 export interface ActiveMatch {
   fixture: UserFixture;
@@ -67,11 +76,18 @@ interface TournamentState {
   shootoutEvents: PenaltyEvent[];
   shootout: ShootoutState | null;
   penaltyPick: { kick: number; dir: PenaltyDir } | null;
+  arcade: ArcadePending | null;
 
   /** Starts a fresh tournament for this XI. */
   begin: (xi: XIEntry[], userName: string, mode?: "draft" | "budget") => void;
   setTactic: (tactic: Tactic) => void;
   kickOff: () => void;
+  /** Plays the next match by hand on the 2D pitch instead of watching it. */
+  startArcade: () => void;
+  /** The hand-played match is over: its result becomes the match report, then extra time / penalties as usual. */
+  arcadeFinished: (played: PlayedMatch) => void;
+  /** Gives up the hand-played match before it ends and returns to the hub (nothing is booked). */
+  arcadeAbort: () => void;
   /** The live broadcast is over (or was skipped). */
   liveFinished: () => void;
   pickPenalty: (dir: PenaltyDir) => void;
@@ -104,6 +120,7 @@ const initial = {
   shootoutEvents: [] as PenaltyEvent[],
   shootout: null,
   penaltyPick: null,
+  arcade: null as ArcadePending | null,
 };
 
 const SAVE_KEY = "ultimate-xi.tournament.v1";
@@ -166,6 +183,32 @@ function restoreTournament(): Partial<TournamentState> | null {
 let finishSeenAt = 0;
 const SHOOTOUT_RESULT_PAUSE_MS = 2500;
 
+/** Builds the whole match (report, extra time, shootout need) for the user's next fixture; `played` is a hand-played result. */
+function buildMatch(play: PlayState, userXi: XIEntry[], tactic: Tactic, played?: PlayedMatch): ActiveMatch | null {
+  const fixture = currentFixture(play);
+  if (!fixture) return null;
+  const seed = hashSeed(`${play.seed}#match${play.results.length}`);
+  const xiOpp = fixture.opponent.xi;
+  const report = simulateDuel(seed, userXi, xiOpp, { tactics: { A: tactic }, edge: { A: USER_EDGE }, played });
+  const level = report.goalsA === report.goalsB;
+  const extra = fixture.knockout && level ? playExtraTime(seed, report, userXi, xiOpp) : null;
+  const goalsUser = report.goalsA + (extra?.goalsA ?? 0);
+  const goalsOpp = report.goalsB + (extra?.goalsB ?? 0);
+  return {
+    fixture,
+    seed,
+    tactic,
+    xiUser: userXi,
+    xiOpp,
+    report,
+    extra,
+    goalsUser,
+    goalsOpp,
+    needsShootout: fixture.knockout && goalsUser === goalsOpp,
+    shootoutScore: null,
+  };
+}
+
 const restored = restoreTournament();
 
 export const useTournamentStore = create<TournamentState>((set, get) => {
@@ -203,35 +246,40 @@ export const useTournamentStore = create<TournamentState>((set, get) => {
     kickOff: () => {
       const { play, userXi, tactic } = get();
       if (!play) return;
-      const fixture = currentFixture(play);
-      if (!fixture) return;
-      const seed = hashSeed(`${play.seed}#match${play.results.length}`);
-      const xiOpp = fixture.opponent.xi;
-      const report = simulateDuel(seed, userXi, xiOpp, { tactics: { A: tactic }, edge: { A: USER_EDGE } });
-      const level = report.goalsA === report.goalsB;
-      const extra = fixture.knockout && level ? playExtraTime(seed, report, userXi, xiOpp) : null;
-      const goalsUser = report.goalsA + (extra?.goalsA ?? 0);
-      const goalsOpp = report.goalsB + (extra?.goalsB ?? 0);
-      const match: ActiveMatch = {
-        fixture,
-        seed,
-        tactic,
-        xiUser: userXi,
-        xiOpp,
-        report,
-        extra,
-        goalsUser,
-        goalsOpp,
-        needsShootout: fixture.knockout && goalsUser === goalsOpp,
-        shootoutScore: null,
-      };
+      const match = buildMatch(play, userXi, tactic);
+      if (!match) return;
       finishSeenAt = 0;
       set({ match, phase: "live", shootoutEvents: [], shootout: null, penaltyPick: null });
     },
 
+    startArcade: () => {
+      const { play, tactic } = get();
+      if (!play) return;
+      const fixture = currentFixture(play);
+      if (!fixture) return;
+      set({
+        arcade: { fixture, seed: `${play.seed}#arcade${play.results.length}`, tactic, xiOpp: fixture.opponent.xi },
+        phase: "arcade",
+        match: null,
+      });
+    },
+
+    arcadeAbort: () => set({ arcade: null, phase: "hub" }),
+
+    arcadeFinished: (played) => {
+      const { play, userXi, tactic, arcade, phase } = get();
+      if (!play || !arcade || phase !== "arcade") return;
+      const match = buildMatch(play, userXi, tactic, played);
+      if (!match) return;
+      finishSeenAt = 0;
+      set({ arcade: null, match });
+      // The match was watched while it was played, so there is no broadcast to show.
+      get().liveFinished();
+    },
+
     liveFinished: () => {
       const { match, phase } = get();
-      if (!match || phase !== "live") return;
+      if (!match || (phase !== "live" && phase !== "arcade")) return;
       if (!match.needsShootout) {
         finalize(match);
         return;

@@ -4,6 +4,7 @@ import { useT } from "../../i18n";
 import { UCL_MATCHDAYS } from "../../engine/uclPlay";
 import { getPlayer } from "../../stores/draftStore";
 import { UCL_USER_SIDE, useUclTournamentStore } from "../../stores/uclTournamentStore";
+import { ArcadeMatch } from "../Arcade/ArcadeMatch";
 import { LiveMatch } from "../Battle/report/LiveMatch";
 import { PenaltyShootout } from "../Battle/report/PenaltyShootout";
 import type { ReportNames } from "../Battle/report/reportText";
@@ -53,7 +54,22 @@ export function UclTournamentPage() {
         <span className={styles.stage}>{stageLabel}</span>
       </header>
 
-      {s.phase === "hub" && <UclHub play={s.play} userXi={s.userXi} tactic={s.tactic} onTactic={s.setTactic} onKickOff={s.kickOff} />}
+      {s.phase === "hub" && (
+        <UclHub play={s.play} userXi={s.userXi} tactic={s.tactic} onTactic={s.setTactic} onKickOff={s.kickOff} onPlay={s.startArcade} />
+      )}
+      {s.phase === "arcade" && s.arcade && (
+        <ArcadeMatch
+          key={s.arcade.seed}
+          seed={s.arcade.seed}
+          tactic={s.arcade.tactic}
+          xiUser={s.userXi}
+          xiOpp={s.arcade.xiOpp}
+          nameUser={s.arcade.fixture.user.name}
+          nameOpp={s.arcade.fixture.opponent.name}
+          onFinish={s.arcadeFinished}
+          onAbort={s.arcadeAbort}
+        />
+      )}
       {s.phase === "live" && match && names && (
         <LiveMatch
           key={match.seed}

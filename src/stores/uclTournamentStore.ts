@@ -7,7 +7,7 @@ import type { XIEntry } from "../engine/strength";
 import { hashSeed } from "../engine/rng";
 import { clearSaved, isRecord, readSaved, writeSaved } from "./persist";
 import { USER_EDGE, type Tactic } from "../engine/config";
-import { simulateDuel, type DuelReport } from "../engine/duel";
+import { simulateDuel, type DuelReport, type PlayedMatch } from "../engine/duel";
 import { playExtraTime, type ExtraTimeResult } from "../engine/extraTime";
 import { replayShootout, type PenaltyDir, type PenaltyEvent, type ShootoutState } from "../engine/penalty";
 import { soloKickEvents } from "../engine/penaltySolo";
@@ -28,7 +28,15 @@ const POTS = uclData.pots as Record<string, string[]>;
 /** The user is always side A in the match report. */
 export const UCL_USER_SIDE = "A" as const;
 
-export type UclTournamentPhase = "hub" | "live" | "shootout" | "after" | "done";
+export type UclTournamentPhase = "hub" | "live" | "arcade" | "shootout" | "after" | "done";
+
+/** A match the user is about to play by hand (engine/arcade.ts). */
+export interface UclArcadePending {
+  fixture: UclUserFixture;
+  seed: string;
+  tactic: Tactic;
+  xiOpp: XIEntry[];
+}
 
 export interface UclActiveMatch {
   fixture: UclUserFixture;
@@ -59,10 +67,14 @@ interface UclTournamentState {
   shootoutEvents: PenaltyEvent[];
   shootout: ShootoutState | null;
   penaltyPick: { kick: number; dir: PenaltyDir } | null;
+  arcade: UclArcadePending | null;
 
   begin: (xi: XIEntry[], userName: string) => void;
   setTactic: (tactic: Tactic) => void;
   kickOff: () => void;
+  startArcade: () => void;
+  arcadeFinished: (played: PlayedMatch) => void;
+  arcadeAbort: () => void;
   liveFinished: () => void;
   pickPenalty: (dir: PenaltyDir) => void;
   penaltyTick: () => void;
@@ -92,6 +104,7 @@ const initial = {
   shootoutEvents: [] as PenaltyEvent[],
   shootout: null,
   penaltyPick: null,
+  arcade: null as UclArcadePending | null,
 };
 
 const SAVE_KEY = "ultimate-xi.uclTournament.v1";
@@ -133,6 +146,35 @@ function restoreSeason(): Partial<UclTournamentState> | null {
   }
 }
 
+/** Builds the whole match (report, extra time, shootout need) for the user's next fixture; `played` is a hand-played result. */
+function buildMatch(play: UclPlayState, userXi: XIEntry[], tactic: Tactic, played?: PlayedMatch): UclActiveMatch | null {
+  const fixture = currentFixture(play);
+  if (!fixture) return null;
+  const seed = hashSeed(`${play.seed}#match${userMatches(play).length}`);
+  const xiOpp = fixture.opponent.xi;
+  const home = fixture.home === "user" ? "A" : fixture.home === "opp" ? "B" : undefined;
+  const report = simulateDuel(seed, userXi, xiOpp, { tactics: { A: tactic }, home, edge: { A: USER_EDGE }, played });
+  const aggregateLevel = (user: number, opp: number) =>
+    (fixture.prior?.user ?? 0) + user === (fixture.prior?.opp ?? 0) + opp;
+  const level = fixture.decider && aggregateLevel(report.goalsA, report.goalsB);
+  const extra = level ? playExtraTime(seed, report, userXi, xiOpp) : null;
+  const goalsUser = report.goalsA + (extra?.goalsA ?? 0);
+  const goalsOpp = report.goalsB + (extra?.goalsB ?? 0);
+  return {
+    fixture,
+    seed,
+    tactic,
+    xiUser: userXi,
+    xiOpp,
+    report,
+    extra,
+    goalsUser,
+    goalsOpp,
+    needsShootout: fixture.decider && aggregateLevel(goalsUser, goalsOpp),
+    shootoutScore: null,
+  };
+}
+
 const restored = restoreSeason();
 
 let finishSeenAt = 0;
@@ -165,38 +207,40 @@ export const useUclTournamentStore = create<UclTournamentState>((set, get) => {
     kickOff: () => {
       const { play, userXi, tactic } = get();
       if (!play) return;
-      const fixture = currentFixture(play);
-      if (!fixture) return;
-      const seed = hashSeed(`${play.seed}#match${userMatches(play).length}`);
-      const xiOpp = fixture.opponent.xi;
-      const home = fixture.home === "user" ? "A" : fixture.home === "opp" ? "B" : undefined;
-      const report = simulateDuel(seed, userXi, xiOpp, { tactics: { A: tactic }, home, edge: { A: USER_EDGE } });
-      const aggregateLevel = (user: number, opp: number) =>
-        (fixture.prior?.user ?? 0) + user === (fixture.prior?.opp ?? 0) + opp;
-      const level = fixture.decider && aggregateLevel(report.goalsA, report.goalsB);
-      const extra = level ? playExtraTime(seed, report, userXi, xiOpp) : null;
-      const goalsUser = report.goalsA + (extra?.goalsA ?? 0);
-      const goalsOpp = report.goalsB + (extra?.goalsB ?? 0);
-      const match: UclActiveMatch = {
-        fixture,
-        seed,
-        tactic,
-        xiUser: userXi,
-        xiOpp,
-        report,
-        extra,
-        goalsUser,
-        goalsOpp,
-        needsShootout: fixture.decider && aggregateLevel(goalsUser, goalsOpp),
-        shootoutScore: null,
-      };
+      const match = buildMatch(play, userXi, tactic);
+      if (!match) return;
       finishSeenAt = 0;
       set({ match, phase: "live", shootoutEvents: [], shootout: null, penaltyPick: null });
     },
 
+    startArcade: () => {
+      const { play, tactic } = get();
+      if (!play) return;
+      const fixture = currentFixture(play);
+      if (!fixture) return;
+      set({
+        arcade: { fixture, seed: `${play.seed}#arcade${userMatches(play).length}`, tactic, xiOpp: fixture.opponent.xi },
+        phase: "arcade",
+        match: null,
+      });
+    },
+
+    arcadeAbort: () => set({ arcade: null, phase: "hub" }),
+
+    arcadeFinished: (played) => {
+      const { play, userXi, tactic, arcade, phase } = get();
+      if (!play || !arcade || phase !== "arcade") return;
+      const match = buildMatch(play, userXi, tactic, played);
+      if (!match) return;
+      finishSeenAt = 0;
+      set({ arcade: null, match });
+      // The match was watched while it was played, so there is no broadcast to show.
+      get().liveFinished();
+    },
+
     liveFinished: () => {
       const { match, phase } = get();
-      if (!match || phase !== "live") return;
+      if (!match || (phase !== "live" && phase !== "arcade")) return;
       if (!match.needsShootout) {
         finalize(match);
         return;

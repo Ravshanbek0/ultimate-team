@@ -312,6 +312,69 @@ export const TACTIC_MODEL = {
 } as const;
 
 /**
+ * The hand-played 2D match (engine/arcade.ts). The pitch is 100 x 64 units (see pitchLayout.ts); all speeds
+ * are units per second, all times seconds. The match is compressed: `MATCH_SECONDS` of play stand for 90 minutes.
+ */
+export const ARCADE = {
+  MATCH_SECONDS: 180,
+  /** Fixed simulation step (the UI calls the simulation this often, whatever the screen's frame rate). */
+  STEP: 1 / 30,
+  KICKOFF_S: 1.4,
+  GOAL_S: 2.6,
+  HALFTIME_S: 2.2,
+  /** A player's top speed: SPEED_BASE + (rating - 60) * SPEED_PER_RATING, clamped. */
+  SPEED_BASE: 10.4,
+  SPEED_PER_RATING: 0.05,
+  SPEED_MIN: 9.4,
+  SPEED_MAX: 12.4,
+  GK_SPEED_FACTOR: 0.8,
+  /** How quickly a player reaches his target velocity (units/s^2). */
+  ACCEL: 42,
+  /** The ball carrier is a little slower than a runner without the ball. */
+  CARRY_FACTOR: 0.93,
+  /** The ball sits this far in front of its carrier. */
+  CARRY_DISTANCE: 1.1,
+  /** Rolling ball: speed is multiplied by exp(-BALL_DRAG * dt). */
+  BALL_DRAG: 0.75,
+  PASS_SPEED_MIN: 24,
+  PASS_SPEED_MAX: 44,
+  SHOT_SPEED: 52,
+  /** A player this close to a loose ball (or a pass meant for him) takes it. */
+  CONTROL_RADIUS: 1.9,
+  /** A player this close to the carrier may tackle, at most once per cooldown. */
+  TACKLE_RADIUS: 2.3,
+  TACKLE_COOLDOWN: 0.75,
+  /** A player who lost the ball (or was just beaten) can not take it back for this long. */
+  STUN_S: 0.6,
+  /** Pass target search: within this cone (cosine) of the intended direction. */
+  PASS_CONE_COS: 0.45,
+  /** Shot aim: the joystick's vertical push moves the aim point this many units off the goal's centre at most. */
+  AIM_RANGE: 6,
+  /** A shot's angle error: SHOT_SPREAD_SKILL * (1 - skill/100) + SHOT_SPREAD_DIST * distance, times a uniform -1..1. */
+  SHOT_SPREAD_SKILL: 0.42,
+  SHOT_SPREAD_DIST: 0.0065,
+  /** Goalkeeper: reaction delay, dive speed and reach (reach grows with his rating). */
+  GK_REACTION_S: 0.22,
+  GK_DIVE_SPEED: 17,
+  GK_REACH_BASE: 2.3,
+  GK_REACH_PER_RATING: 0.021,
+  /** A shot's chance to be blocked by a defender whose body is on its line. */
+  BLOCK_CHANCE: 0.16,
+  /** The computer plays your player for you while you give no input: after this long without the ball / with the ball. */
+  ASSIST_IDLE_S: 0.25,
+  ASSIST_IDLE_BALL_S: 1.5,
+  /** Computer players think this often (seconds, with jitter). */
+  AI_THINK_S: 0.3,
+  AI_SHOOT_RANGE: 21,
+  /** How far team shape follows the ball (0 = not at all) and how far attackers push up / defenders drop. */
+  SHAPE_FOLLOW_X: 0.42,
+  SHAPE_FOLLOW_Y: 0.22,
+  SHAPE_PUSH: 8,
+  /** Line shift for the pre-match tactic (units towards the opponent's goal), and the computer's pressing intensity. */
+  TACTIC_LINE: { attacking: 4, balanced: 0, defensive: -4 },
+} as const;
+
+/**
  * The player's edge in the tournaments they play themselves (World Cup, Champions League): this many
  * rating points are added to the user's team attack and defence before the score is drawn, in the
  * played matches, the odds shown before them and the probability reports alike. It is a difficulty

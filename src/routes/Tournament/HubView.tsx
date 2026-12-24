@@ -13,10 +13,11 @@ interface Props {
   tactic: Tactic;
   onTactic: (tactic: Tactic) => void;
   onKickOff: () => void;
+  onPlay: () => void;
 }
 
 /** Between matches: where the tournament stands, and the next fixture with its tactic choice. */
-export function HubView({ play, userXi, tactic, onTactic, onKickOff }: Props) {
+export function HubView({ play, userXi, tactic, onTactic, onKickOff, onPlay }: Props) {
   const t = useT();
   const fixture = currentFixture(play);
   const played = userResults(play);
@@ -25,7 +26,7 @@ export function HubView({ play, userXi, tactic, onTactic, onKickOff }: Props) {
   return (
     <div className={styles.stack}>
       {fixture && (
-        <FixtureCard play={play} fixture={fixture} userXi={userXi} tactic={tactic} onTactic={onTactic} onKickOff={onKickOff} />
+        <FixtureCard play={play} fixture={fixture} userXi={userXi} tactic={tactic} onTactic={onTactic} onKickOff={onKickOff} onPlay={onPlay} />
       )}
       {play.stage === "group" && <GroupTable play={play} groupId={userGroupId} />}
       {played.length > 0 && (

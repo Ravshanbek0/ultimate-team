@@ -14,16 +14,17 @@ interface Props {
   tactic: Tactic;
   onTactic: (tactic: Tactic) => void;
   onKickOff: () => void;
+  onPlay: () => void;
 }
 
 /** Between matches: the next fixture with its tactic choice, the table or the round's ties, and the user's results. */
-export function UclHub({ play, userXi, tactic, onTactic, onKickOff }: Props) {
+export function UclHub({ play, userXi, tactic, onTactic, onKickOff, onPlay }: Props) {
   const t = useT();
   const fixture = currentFixture(play);
   const played = userMatches(play);
   return (
     <div className={styles.stack}>
-      {fixture && <UclFixtureCard fixture={fixture} userXi={userXi} tactic={tactic} onTactic={onTactic} onKickOff={onKickOff} />}
+      {fixture && <UclFixtureCard fixture={fixture} userXi={userXi} tactic={tactic} onTactic={onTactic} onKickOff={onKickOff} onPlay={onPlay} />}
       {play.stage === "league" ? (
         <UclTable play={play} />
       ) : (

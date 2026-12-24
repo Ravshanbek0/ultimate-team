@@ -15,12 +15,14 @@ interface Props {
   tactic: Tactic;
   onTactic: (tactic: Tactic) => void;
   onKickOff: () => void;
+  /** Play the match by hand on the 2D pitch instead of watching it. */
+  onPlay: () => void;
 }
 
 const pct = (p: number) => `${Math.round(p * 100)}%`;
 
 /** The next match: who, how strong each side is, the odds under the chosen tactic, and kick-off. */
-export function FixtureCard({ fixture, userXi, tactic, onTactic, onKickOff }: Props) {
+export function FixtureCard({ fixture, userXi, tactic, onTactic, onKickOff, onPlay }: Props) {
   const t = useT();
   const mine = useMemo(() => computeTeamStrength(userXi), [userXi]);
   const odds = useMemo(
@@ -85,6 +87,10 @@ export function FixtureCard({ fixture, userXi, tactic, onTactic, onKickOff }: Pr
       <Button variant="primary" className={styles.kickoff} onClick={onKickOff}>
         {t("tour.kickoff")}
       </Button>
+      <Button variant="secondary" className={styles.kickoff} onClick={onPlay}>
+        {t("arcade.play")}
+      </Button>
+      <p className={styles.note}>{t("arcade.playHint")}</p>
     </section>
   );
 }

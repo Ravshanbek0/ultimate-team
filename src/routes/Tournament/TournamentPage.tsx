@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useT } from "../../i18n";
 import { getPlayer } from "../../stores/draftStore";
 import { USER_SIDE, useTournamentStore } from "../../stores/tournamentStore";
+import { ArcadeMatch } from "../Arcade/ArcadeMatch";
 import { LiveMatch } from "../Battle/report/LiveMatch";
 import { PenaltyShootout } from "../Battle/report/PenaltyShootout";
 import type { ReportNames } from "../Battle/report/reportText";
@@ -52,7 +53,7 @@ export function TournamentPage() {
       </header>
 
       {s.phase === "hub" && (
-        <HubView play={s.play} userXi={s.userXi} tactic={s.tactic} onTactic={s.setTactic} onKickOff={s.kickOff} />
+        <HubView play={s.play} userXi={s.userXi} tactic={s.tactic} onTactic={s.setTactic} onKickOff={s.kickOff} onPlay={s.startArcade} />
       )}
       {s.phase === "live" && match && names && (
         <LiveMatch
@@ -63,6 +64,19 @@ export function TournamentPage() {
           xi={{ A: match.xiUser, B: match.xiOpp }}
           extraTime={match.extra ? match.extra.moments : null}
           onDone={s.liveFinished}
+        />
+      )}
+      {s.phase === "arcade" && s.arcade && (
+        <ArcadeMatch
+          key={s.arcade.seed}
+          seed={s.arcade.seed}
+          tactic={s.arcade.tactic}
+          xiUser={s.userXi}
+          xiOpp={s.arcade.xiOpp}
+          nameUser={s.arcade.fixture.user.name}
+          nameOpp={s.arcade.fixture.opponent.name}
+          onFinish={s.arcadeFinished}
+          onAbort={s.arcadeAbort}
         />
       )}
       {s.phase === "shootout" && match && names && (
