@@ -154,20 +154,28 @@
   gap: var(--space-2);
 }
 
-.speed {
-  min-width: 64px;
-  min-height: 44px;
-  padding: 0 var(--space-4);
+.speeds {
+  display: flex;
   border-radius: 999px;
   border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.speed {
+  min-width: 52px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
   color: var(--color-text-dim);
   font-weight: 700;
+}
+
+.speed + .speed {
+  border-left: 1px solid var(--color-border);
 }
 
 .speed[aria-pressed="true"] {
   color: #04170b;
   background: var(--color-accent-strong);
-  border-color: var(--color-accent-strong);
 }
 
 .skip {

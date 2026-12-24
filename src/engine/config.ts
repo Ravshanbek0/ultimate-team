@@ -265,6 +265,15 @@ export const CHEMISTRY_MODEL = {
 export const LIVE_MATCH_MS_PER_MINUTE = 150;
 
 /**
+ * Playback speeds of the live broadcast, as a multiplier on every duration (pauses, passes, scenes).
+ * 1x is deliberately slow so every pass and every scene can be followed; 2x is nearly twice as fast, 3x
+ * about three times as fast (measured: a match with a handful of events takes about 105, 58 and 36 seconds).
+ */
+export type LiveSpeed = 1 | 2 | 3;
+export const LIVE_SPEEDS: readonly LiveSpeed[] = [1, 2, 3];
+export const LIVE_SPEED_TIME_SCALE: Record<LiveSpeed, number> = { 1: 1.8, 2: 1, 3: 0.62 };
+
+/**
  * Pre-match tactic in the playable tournament (engine/duel.ts, optional). It shifts the team's attack
  * and defense rating by a few points before the score is drawn. Attacking raises the goals at both
  * ends (good for the better side, who turns chances into wins); defensive lowers them (good for the

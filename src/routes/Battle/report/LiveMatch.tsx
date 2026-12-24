@@ -5,6 +5,7 @@ import type { Side } from "../../../engine/match";
 import type { XIEntry } from "../../../engine/strength";
 import type { Player } from "../../../engine/types";
 import { layoutMatch } from "../../../engine/pitchLayout";
+import { LIVE_SPEEDS } from "../../../engine/config";
 import { assignShirtNumbers } from "../../../engine/shirtNumbers";
 import type { SceneContext, SceneLabelKind } from "../../../engine/liveScenes";
 import { LivePitch } from "./LivePitch";
@@ -126,14 +127,19 @@ export function LiveMatch({ report, names, getPlayer, onDone, xi, extraTime }: P
       </ol>
 
       <div className={styles.controls}>
-        <button
-          type="button"
-          className={styles.speed}
-          aria-pressed={live.speed === 2}
-          onClick={() => live.setSpeed(live.speed === 1 ? 2 : 1)}
-        >
-          {live.speed === 1 ? "1×" : "2×"}
-        </button>
+        <div className={styles.speeds} role="group" aria-label={t("battle.live.speed")}>
+          {LIVE_SPEEDS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={styles.speed}
+              aria-pressed={live.speed === value}
+              onClick={() => live.setSpeed(value)}
+            >
+              {value}×
+            </button>
+          ))}
+        </div>
         <button type="button" className={styles.skip} onClick={onDone}>
           {t("battle.live.skip")}
         </button>

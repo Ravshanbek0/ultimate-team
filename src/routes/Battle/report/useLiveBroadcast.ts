@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { DuelMoment } from "../../../engine/duel";
 import type { Side } from "../../../engine/match";
-import { LIVE_MATCH_MS_PER_MINUTE } from "../../../engine/config";
+import { LIVE_MATCH_MS_PER_MINUTE, LIVE_SPEED_TIME_SCALE, type LiveSpeed } from "../../../engine/config";
 import {
   ballAtCarrier,
   buildScene,
@@ -29,8 +29,8 @@ export interface Broadcast {
   /** The team a caption belongs to. */
   labelSide: Side | null;
   finished: boolean;
-  speed: 1 | 2;
-  setSpeed: (speed: 1 | 2) => void;
+  speed: LiveSpeed;
+  setSpeed: (speed: LiveSpeed) => void;
 }
 
 const other = (side: Side): Side => (side === "A" ? "B" : "A");
@@ -74,8 +74,8 @@ export function useLiveBroadcast(
     labelSide: null as Side | null,
     finished: false,
   }));
-  const [speed, setSpeedState] = useState<1 | 2>(1);
-  const speedRef = useRef<1 | 2>(1);
+  const [speed, setSpeedState] = useState<LiveSpeed>(1);
+  const speedRef = useRef<LiveSpeed>(1);
   const doneRef = useRef(onDone);
   useEffect(() => {
     doneRef.current = onDone;
@@ -83,7 +83,9 @@ export function useLiveBroadcast(
 
   useEffect(() => {
     let cancelled = false;
-    const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms / speedRef.current));
+    /** Multiplier for every duration at the current speed (read each time, so a change applies at once). */
+    const scale = () => LIVE_SPEED_TIME_SCALE[speedRef.current];
+    const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms * scale()));
     const show = (view: LiveView, labelSide: Side | null = null) => setState((s) => ({ ...s, view, labelSide }));
 
     let play: OpenPlay = kickoffPlay(ctx.mySide, ctx);
@@ -104,14 +106,14 @@ export function useLiveBroadcast(
             label: step.label,
             card: step.card,
             focus: step.focus,
-            moveMs: (step.ms * 0.9) / speedRef.current,
+            moveMs: step.ms * 0.9 * scale(),
           },
         }));
         await sleep(step.ms);
       }
       if (cancelled) return;
       play = playAfter(moment, ctx);
-      show(openPlayView(play, ctx, 700 / speedRef.current));
+      show(openPlayView(play, ctx, 700 * scale()));
     };
 
     const run = async () => {
@@ -123,7 +125,7 @@ export function useLiveBroadcast(
         if (minute % PASS_EVERY_MINUTES === 0) {
           const share = (play.possession === ctx.mySide ? minePossession : 100 - minePossession) / 100;
           play = nextOpenPlay(play, ctx, share, Math.random);
-          show(openPlayView(play, ctx, 420 / speedRef.current));
+          show(openPlayView(play, ctx, 420 * scale()));
         }
         while (next < moments.length && moments[next].minute <= minute) {
           await playScene(next);
@@ -136,7 +138,7 @@ export function useLiveBroadcast(
           if (cancelled) return;
           // the second half is kicked off by the team that did not start the match
           play = kickoffPlay(other(ctx.mySide), ctx);
-          show(openPlayView(play, ctx, 700 / speedRef.current));
+          show(openPlayView(play, ctx, 700 * scale()));
         }
       }
       setState((s) => ({ ...s, finished: true, view: breakView("fullTime", play.possession) }));
@@ -149,7 +151,7 @@ export function useLiveBroadcast(
     };
   }, [moments, ctx, endMinute, minePossession]);
 
-  const setSpeed = (next: 1 | 2) => {
+  const setSpeed = (next: LiveSpeed) => {
     speedRef.current = next;
     setSpeedState(next);
   };
