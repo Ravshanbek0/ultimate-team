@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useT } from "../../../i18n";
 import type { DuelReport } from "../../../engine/duel";
 import type { Side } from "../../../engine/match";
 import type { Player } from "../../../engine/types";
+import { assignShirtNumbers } from "../../../engine/shirtNumbers";
 import { sideName, type ReportNames } from "./reportText";
 import styles from "./DuelReport.module.css";
 
@@ -17,6 +18,11 @@ export function RatingsTab({ report, names, getPlayer }: Props) {
   const [side, setSide] = useState<Side>(names.mySide);
   const other: Side = names.mySide === "A" ? "B" : "A";
   const rows = report.players.filter((p) => p.side === side).sort((a, b) => b.rating - a.rating);
+  const numbers = useMemo(
+    () => assignShirtNumbers(rows.map((r) => getPlayer(r.playerId)).filter((p): p is Player => Boolean(p))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [report, side, getPlayer],
+  );
 
   return (
     <div className={styles.stack}>
@@ -37,7 +43,10 @@ export function RatingsTab({ report, names, getPlayer }: Props) {
       <ul className={styles.ratingList}>
         {rows.map((row) => (
           <li key={row.playerId} className={`${styles.ratingRow} ${row.isMotm ? styles.ratingMotm : ""}`}>
-            <span className={styles.ratingPos}>{row.position}</span>
+            <span className={styles.ratingPos}>
+              <b className={styles.ratingNo}>{numbers[row.playerId]}</b>
+              {row.position}
+            </span>
             <span className={styles.ratingName}>
               {getPlayer(row.playerId)?.name ?? row.playerId}
               {row.isMotm && <em className={styles.motmTag}>★ {t("battle.report.motm")}</em>}

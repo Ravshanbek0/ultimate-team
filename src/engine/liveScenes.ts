@@ -11,7 +11,17 @@ import { GOAL_Y_MAX, GOAL_Y_MIN, PITCH_H, PITCH_W, attackGoalX, type Pt } from "
  * Coordinates: pitch 100 x 64, the user's team attacks to the right (x = 100).
  */
 
-export type SceneLabelKind = "goal" | "penaltyGoal" | "save" | "card" | "foul" | "corner" | "penalty" | "miss";
+export type SceneLabelKind =
+  | "goal"
+  | "penaltyGoal"
+  | "save"
+  | "card"
+  | "foul"
+  | "corner"
+  | "penalty"
+  | "miss"
+  | "halfTime"
+  | "fullTime";
 
 export interface SceneStep {
   /** How long this step lasts (milliseconds at normal speed). */
@@ -281,19 +291,40 @@ export function sceneDuration(steps: SceneStep[]): number {
   return steps.reduce((sum, step) => sum + step.ms, 0);
 }
 
+/** How far a player with the ball has advanced from his usual spot (dribbling forward). */
+const CARRIER_ADVANCE = 5;
+
+/** Where the player who has the ball stands: his usual spot, a few steps towards the opponent's goal. */
+export function carrierSpot(playerId: string, ctx: SceneContext): Pt {
+  const home = ctx.home[playerId];
+  const side = ctx.teamOf[playerId];
+  if (!home || !side) return CENTER_SPOT;
+  return { x: clamp(home.x + dirOf(side, ctx) * CARRIER_ADVANCE, 3, PITCH_W - 3), y: home.y };
+}
+
+/** The ball sits at the carrier's feet, a little in front of him. */
+export function ballAtCarrier(playerId: string, ctx: SceneContext): Pt {
+  const spot = carrierSpot(playerId, ctx);
+  const side = ctx.teamOf[playerId];
+  return { x: clamp(spot.x + (side ? dirOf(side, ctx) : 1) * 1.9, 1, PITCH_W - 1), y: spot.y };
+}
+
 /**
  * Where a player is drawn between scenes: near the usual spot, leaning towards the ball, and the
  * team with the ball pushes up while the other drops back. Goalkeepers stay near their line.
+ * The player who has the ball (`carrier`) stands where `carrierSpot` says.
  */
 export function displayPosition(
   playerId: string,
   ball: Pt,
   possession: Side,
   ctx: SceneContext,
+  carrier: string | null = null,
 ): Pt {
   const home = ctx.home[playerId];
   const side = ctx.teamOf[playerId];
   if (!home || !side) return { x: PITCH_W / 2, y: CENTER_Y };
+  if (carrier === playerId) return carrierSpot(playerId, ctx);
   const dir = dirOf(side, ctx);
   if (ctx.keeperOf[side] === playerId) {
     return { x: home.x, y: clamp(home.y + (ball.y - CENTER_Y) * 0.12, 24, 40) };
@@ -305,11 +336,83 @@ export function displayPosition(
   };
 }
 
-/** The ball's next resting place during open play: it drifts towards the goal of the side that has it. */
-export function nextBallPosition(ball: Pt, possession: Side, ctx: SceneContext, rand: () => number): Pt {
-  const dir = dirOf(possession, ctx);
-  return {
-    x: clamp(ball.x + dir * (rand() * 16 - 5), 10, PITCH_W - 10),
-    y: clamp(ball.y + (rand() - 0.5) * 30, 6, PITCH_H - 6),
-  };
+/** Open play: which team has the ball and which of its players is on it. */
+export interface OpenPlay {
+  carrier: string;
+  possession: Side;
+}
+
+/** The outfield player of a side whose usual spot is closest to a point. */
+function nearestOutfield(side: Side, to: Pt, ctx: SceneContext, exclude: string | null = null): string {
+  const ids = outfield(side, ctx).filter((id) => id !== exclude);
+  let best = ids[0] ?? playersOf(side, ctx)[0];
+  let bestD = Infinity;
+  for (const id of ids) {
+    const p = ctx.home[id];
+    const d = (p.x - to.x) ** 2 + (p.y - to.y) ** 2;
+    if (d < bestD) {
+      bestD = d;
+      best = id;
+    }
+  }
+  return best;
+}
+
+/** The ball is in the middle: the side kicking off starts with the player nearest the centre spot. */
+export function kickoffPlay(side: Side, ctx: SceneContext): OpenPlay {
+  return { carrier: nearestOutfield(side, CENTER_SPOT, ctx), possession: side };
+}
+
+/** Who has the ball once a moment of the match is over: a restart that follows from what happened. */
+export function playAfter(m: DuelMoment, ctx: SceneContext): OpenPlay {
+  const keeperPlay = (side: Side): OpenPlay => ({ carrier: ctx.keeperOf[side] ?? kickoffPlay(side, ctx).carrier, possession: side });
+  switch (m.kind) {
+    case "goal":
+      return kickoffPlay(other(m.side), ctx);
+    case "save":
+      return keeperPlay(other(m.side));
+    case "penalty":
+      return keeperPlay(other(m.side));
+    case "corner":
+      return keeperPlay(other(m.side));
+    case "foul":
+      // free kick for the fouled team, taken by the player who was fouled
+      return { carrier: m.victimId ?? nearestOutfield(other(m.side), ctx.home[m.playerId] ?? CENTER_SPOT, ctx), possession: other(m.side) };
+    case "yellow":
+      return { carrier: nearestOpponent(m.playerId, ctx) ?? kickoffPlay(other(m.side), ctx).carrier, possession: other(m.side) };
+  }
+}
+
+/** Chance that the team with the ball loses it on a given pass, from its share of possession (0-1). */
+export function turnoverChance(share: number): number {
+  return clamp(0.44 * (1 - share), 0.08, 0.36);
+}
+
+/**
+ * One step of open play. The player on the ball either passes to a team-mate (preferring a pass of
+ * medium length, and one that goes forward) or loses it to the nearest opponent. The chance of losing
+ * it follows the team's possession share, so over a match the possession figures roughly match the
+ * report. `rand` is injected; this only draws the picture and never touches the result.
+ */
+export function nextOpenPlay(cur: OpenPlay, ctx: SceneContext, share: number, rand: () => number): OpenPlay {
+  const from = carrierSpot(cur.carrier, ctx);
+  const dir = dirOf(cur.possession, ctx);
+  if (rand() < turnoverChance(share)) {
+    const winner = nearestOutfield(other(cur.possession), from, ctx);
+    return { carrier: winner, possession: other(cur.possession) };
+  }
+  const mates = outfield(cur.possession, ctx).filter((id) => id !== cur.carrier);
+  const weights = mates.map((id) => {
+    const to = carrierSpot(id, ctx);
+    const dist = Math.hypot(to.x - from.x, to.y - from.y);
+    const forward = (dir * (to.x - from.x)) / Math.max(dist, 1);
+    return Math.exp(-(((dist - 16) / 9) ** 2)) * (1 + 0.8 * forward) + 0.001;
+  });
+  const total = weights.reduce((a, b) => a + b, 0);
+  let roll = rand() * total;
+  for (let i = 0; i < mates.length; i++) {
+    roll -= weights[i];
+    if (roll <= 0) return { carrier: mates[i], possession: cur.possession };
+  }
+  return { carrier: mates[mates.length - 1] ?? cur.carrier, possession: cur.possession };
 }

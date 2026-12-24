@@ -270,7 +270,7 @@
 
 .ratingRow {
   display: grid;
-  grid-template-columns: 38px 1fr auto;
+  grid-template-columns: 44px 1fr auto;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2);
@@ -286,7 +286,11 @@
 }
 
 .ratingPos {
-  font-size: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.7rem;
   color: var(--color-text-dim);
   font-weight: 700;
 }
@@ -402,4 +406,16 @@
 
 .areaBad {
   color: var(--color-danger);
+}
+
+.ratingNo {
+  min-width: 30px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
 }

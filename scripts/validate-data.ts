@@ -1,5 +1,6 @@
 import players from "../src/data/players.json" with { type: "json" };
 import squads from "../src/data/squads.json" with { type: "json" };
+import shirtNumbers from "../src/data/shirtNumbers.json" with { type: "json" };
 import worldcup from "../src/data/competitions/worldcup.json" with { type: "json" };
 import { POSITION_LINES } from "../src/engine/config.ts";
 import type { Position } from "../src/engine/types.ts";
@@ -36,6 +37,16 @@ for (const squad of squads) {
   if (lineCounts.DEF < 3) fail(`Squad ${squad.id} has only ${lineCounts.DEF} defenders, needs >= 3`);
   if (lineCounts.MID < 1) fail(`Squad ${squad.id} has no midfielders, needs >= 1`);
   if (lineCounts.FWD < 1) fail(`Squad ${squad.id} has no forwards, needs >= 1`);
+
+  // Shirt numbers: every player has one (1-99) and an XI never repeats a number.
+  const numbers = (shirtNumbers as Record<string, number>);
+  const used = new Set<number>();
+  for (const playerId of squad.playerIds) {
+    const n = numbers[playerId];
+    if (!Number.isInteger(n) || n < 1 || n > 99) fail(`Player "${playerId}" has no valid shirt number in shirtNumbers.json`);
+    if (used.has(n)) fail(`Squad ${squad.id} uses shirt number ${n} twice`);
+    used.add(n);
+  }
 }
 
 if (squads.length !== 48) fail(`squads.json has ${squads.length} squads, expected 48`);

@@ -170,15 +170,15 @@ export const MATCH_STATS_MODEL = {
 /** Per-match player rating model (0-10 scale, like a match-centre "player rating"). */
 export const PLAYER_RATING_MODEL = {
   BASE: 6.0,
-  PER_QUALITY_POINT: 0.03,
+  PER_QUALITY_POINT: 0.02,
   QUALITY_ANCHOR: 60,
-  GOAL: 1.1,
-  ASSIST: 0.7,
+  GOAL: 1.4,
+  ASSIST: 0.9,
   WIN: 0.4,
   LOSS: -0.3,
-  CLEAN_SHEET_GK: 0.6,
-  CLEAN_SHEET_DEF: 0.35,
-  CLEAN_SHEET_MID: 0.1,
+  CLEAN_SHEET_GK: 0.3,
+  CLEAN_SHEET_DEF: 0.15,
+  CLEAN_SHEET_MID: 0.05,
   CONCEDED_GK: -0.2,
   NOISE: 0.3,
   MIN: 4.5,
@@ -200,7 +200,7 @@ export const DUEL_MODEL = {
   /** Saved shots shown on the timeline per team (the stats table still counts all of them). */
   MAX_SAVE_MOMENTS: 3,
   /** Rating bonus for a goalkeeper per shot on target saved (capped at 5 saves). */
-  GK_SAVE_BONUS: 0.15,
+  GK_SAVE_BONUS: 0.08,
   /** A position line must differ by this many rating points to count as a strength or weakness. */
   LINE_EDGE_MIN: 1.5,
   /** A player at or above this effective rating is called a star of the team. */
@@ -262,7 +262,7 @@ export const CHEMISTRY_MODEL = {
 } as const;
 
 /** How long the live match broadcast spends on one match minute (90 minutes then take about 18 seconds). */
-export const LIVE_MATCH_MS_PER_MINUTE = 120;
+export const LIVE_MATCH_MS_PER_MINUTE = 150;
 
 /**
  * Pre-match tactic in the playable tournament (engine/duel.ts, optional). It shifts the team's attack

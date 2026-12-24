@@ -331,6 +331,7 @@
   "battle.report.method.tactic": "tactic {v}",
   "battle.live.title": "Live broadcast",
   "battle.live.fullTime": "Full time",
+  "battle.live.halfTime": "Half time",
   "battle.live.skip": "Skip to the result",
   "battle.pen.title": "Penalty shootout",
   "battle.pen.waiting": "Waiting for your opponent to get ready…",

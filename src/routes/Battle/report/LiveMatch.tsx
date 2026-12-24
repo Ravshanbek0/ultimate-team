@@ -5,6 +5,7 @@ import type { Side } from "../../../engine/match";
 import type { XIEntry } from "../../../engine/strength";
 import type { Player } from "../../../engine/types";
 import { layoutMatch } from "../../../engine/pitchLayout";
+import { assignShirtNumbers } from "../../../engine/shirtNumbers";
 import type { SceneContext, SceneLabelKind } from "../../../engine/liveScenes";
 import { LivePitch } from "./LivePitch";
 import { KIT } from "./liveKit";
@@ -37,6 +38,10 @@ function buildContext(xi: Record<Side, XIEntry[]>, mySide: Side): SceneContext {
 export function LiveMatch({ report, names, getPlayer, onDone, xi, extraTime }: Props) {
   const t = useT();
   const ctx = useMemo(() => buildContext(xi, names.mySide), [xi, names.mySide]);
+  const numberOf = useMemo(
+    () => ({ ...assignShirtNumbers(xi.A.map((e) => e.player)), ...assignShirtNumbers(xi.B.map((e) => e.player)) }),
+    [xi],
+  );
   const moments = useMemo(() => [...report.moments, ...(extraTime ?? [])], [report, extraTime]);
   const endMinute = extraTime ? 120 : 90;
   const minePossession = names.mySide === "A" ? report.stats.possessionA : report.stats.possessionB;
@@ -57,6 +62,8 @@ export function LiveMatch({ report, names, getPlayer, onDone, xi, extraTime }: P
     corner: t("battle.live.corner"),
     penalty: t("battle.live.penalty"),
     miss: t("battle.live.miss"),
+    halfTime: t("battle.live.halfTime"),
+    fullTime: t("battle.live.fullTime"),
   };
 
   return (
@@ -82,6 +89,7 @@ export function LiveMatch({ report, names, getPlayer, onDone, xi, extraTime }: P
         ctx={ctx}
         labels={labels}
         nameOf={nameOf}
+        numberOf={numberOf}
         labelSide={live.labelSide}
         mine={names.mine}
         theirs={names.opponent}

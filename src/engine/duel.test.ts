@@ -204,3 +204,33 @@ describe("simulateDuel", () => {
     }
   });
 });
+
+describe("man of the match", () => {
+  it("is usually someone who scored or assisted, and attackers get it more often than goalkeepers", async () => {
+    const squadsData = (await import("../data/squads.json")).default as { playerIds: string[] }[];
+    const { pickBestXI } = await import("./worldcup");
+    const { POSITION_LINES } = await import("./config");
+    const xis = squadsData.map((s) => pickBestXI(PLAYERS.filter((p) => s.playerIds.includes(p.id))));
+    let games = 0;
+    let withGoals = 0;
+    let motmInvolved = 0;
+    const lines: Record<string, number> = { GK: 0, DEF: 0, MID: 0, FWD: 0 };
+    for (let i = 0; i < 600; i++) {
+      const a = xis[i % 48];
+      const b = xis[(i * 7 + 3) % 48];
+      if (a === b) continue;
+      const r = simulateDuel(i + 1, a, b);
+      const row = r.players.find((p) => p.isMotm)!;
+      games++;
+      lines[POSITION_LINES[row.position]]++;
+      if (r.goalsA + r.goalsB > 0) {
+        withGoals++;
+        if (row.goals + row.assists > 0) motmInvolved++;
+      }
+    }
+    expect(motmInvolved / withGoals).toBeGreaterThan(0.9);
+    expect(lines.FWD).toBeGreaterThan(lines.DEF);
+    expect(lines.FWD).toBeGreaterThan(lines.GK);
+    expect(lines.GK / games).toBeLessThan(0.2);
+  });
+});

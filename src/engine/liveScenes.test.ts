@@ -7,7 +7,19 @@ import { FORMATIONS, type FormationName } from "./formations";
 import type { XIEntry } from "./strength";
 import { simulateDuel, type DuelMoment } from "./duel";
 import { GOAL_Y_MAX, GOAL_Y_MIN, PITCH_H, PITCH_W, layoutMatch, layoutXI } from "./pitchLayout";
-import { buildScene, displayPosition, sceneDuration, type SceneContext } from "./liveScenes";
+import {
+  ballAtCarrier,
+  buildScene,
+  carrierSpot,
+  displayPosition,
+  kickoffPlay,
+  nextOpenPlay,
+  playAfter,
+  sceneDuration,
+  type OpenPlay,
+  type SceneContext,
+} from "./liveScenes";
+import { createRng } from "./rng";
 
 const PLAYERS = playersData as Player[];
 const SQUADS = squadsData as Squad[];
@@ -212,5 +224,82 @@ describe("live scenes", () => {
     const attacking = displayPosition(id, ball, "A", ctx);
     const defending = displayPosition(id, ball, "B", ctx);
     expect(attacking.x).toBeGreaterThan(defending.x);
+  });
+});
+
+describe("open play", () => {
+  const a = xiOf(1);
+  const b = xiOf(2);
+  const ctx = context("A", a, b);
+
+  it("kick-off gives the ball to an outfield player of that side, near the centre", () => {
+    for (const side of ["A", "B"] as const) {
+      const play = kickoffPlay(side, ctx);
+      expect(ctx.teamOf[play.carrier]).toBe(side);
+      expect(play.carrier).not.toBe(ctx.keeperOf[side]);
+      expect(Math.abs(ctx.home[play.carrier].x - PITCH_W / 2)).toBeLessThan(30);
+    }
+  });
+
+  it("the ball is always at the carrier's feet and the carrier stands where carrierSpot says", () => {
+    const play = kickoffPlay("A", ctx);
+    const ball = ballAtCarrier(play.carrier, ctx);
+    expect(displayPosition(play.carrier, ball, "A", ctx, play.carrier)).toEqual(carrierSpot(play.carrier, ctx));
+    expect(Math.hypot(ball.x - carrierSpot(play.carrier, ctx).x, ball.y - carrierSpot(play.carrier, ctx).y)).toBeLessThan(2.5);
+  });
+
+  it("a pass goes to a team-mate, a turnover to an opponent, and possession follows the new carrier", () => {
+    const rng = createRng("open-play");
+    let play: OpenPlay = kickoffPlay("A", ctx);
+    for (let i = 0; i < 400; i++) {
+      const next = nextOpenPlay(play, ctx, 0.5, rng);
+      expect(next.carrier).not.toBe(play.carrier);
+      expect(ctx.teamOf[next.carrier]).toBe(next.possession);
+      expect(next.carrier).not.toBe(ctx.keeperOf[next.possession]);
+      play = next;
+    }
+  });
+
+  it("over many passes the team with more possession keeps the ball for about that share", () => {
+    const rng = createRng("share");
+    let play: OpenPlay = kickoffPlay("A", ctx);
+    let withA = 0;
+    const N = 4000;
+    for (let i = 0; i < N; i++) {
+      play = nextOpenPlay(play, ctx, play.possession === "A" ? 0.65 : 0.35, rng);
+      if (play.possession === "A") withA++;
+    }
+    expect(withA / N).toBeGreaterThan(0.58);
+    expect(withA / N).toBeLessThan(0.72);
+  });
+
+  it("passes are mostly forward-ish and of medium length, not random jumps across the pitch", () => {
+    const rng = createRng("length");
+    let play: OpenPlay = kickoffPlay("A", ctx);
+    const lengths: number[] = [];
+    for (let i = 0; i < 600; i++) {
+      const next = nextOpenPlay(play, ctx, 0.5, rng);
+      if (next.possession === play.possession) {
+        const f = carrierSpot(play.carrier, ctx);
+        const t = carrierSpot(next.carrier, ctx);
+        lengths.push(Math.hypot(t.x - f.x, t.y - f.y));
+      }
+      play = next;
+    }
+    lengths.sort((x, y) => x - y);
+    expect(lengths[Math.floor(lengths.length * 0.9)]).toBeLessThan(40);
+  });
+
+  it("play restarts sensibly after each kind of moment", () => {
+    const sim = simulateDuel(11, a, b);
+    const kinds = new Set<string>();
+    for (const m of sim.moments) {
+      const next = playAfter(m, ctx);
+      expect(ctx.teamOf[next.carrier]).toBe(next.possession);
+      if (m.kind === "goal") expect(next.possession).not.toBe(m.side);
+      if (m.kind === "save") expect(next.carrier).toBe(ctx.keeperOf[next.possession]);
+      kinds.add(m.kind);
+    }
+    expect(kinds.size).toBeGreaterThan(1);
   });
 });

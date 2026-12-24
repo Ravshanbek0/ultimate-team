@@ -52,6 +52,46 @@
   stroke-width: 0.45;
 }
 
+/* shirt number inside the circle */
+.number {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 3px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: #fff;
+  paint-order: stroke;
+  stroke: rgba(7, 14, 26, 0.55);
+  stroke-width: 0.45px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.numberDark {
+  fill: #0b1220;
+  stroke: none;
+}
+
+/* surname above the player on the ball or in the action */
+.tag {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 2.5px;
+  fill: #fff;
+  paint-order: stroke;
+  stroke: rgba(7, 14, 26, 0.9);
+  stroke-width: 0.7px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* solid ring: this player has the ball */
+.ballRing {
+  fill: none;
+  stroke: #ffd60a;
+  stroke-width: 0.5;
+}
+
 .ballDot {
   fill: #fff;
   stroke: #1b2a41;
@@ -81,14 +121,14 @@
 .caption {
   position: absolute;
   left: 50%;
-  top: 10px;
+  bottom: 8px;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
   max-width: 90%;
-  padding: 6px 16px;
+  padding: 4px 14px;
   border-radius: 999px;
   background: rgba(7, 14, 26, 0.86);
   border: 2px solid var(--color-border);
@@ -99,7 +139,7 @@
 
 .caption strong {
   font-family: var(--font-heading);
-  font-size: 1.15rem;
+  font-size: 1rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -125,17 +165,21 @@
 
 .tone_goal strong {
   color: var(--color-gold-strong);
-  font-size: 1.5rem;
+  font-size: 1.3rem;
 }
 
 .tone_card strong {
   color: #ffd60a;
 }
 
+.tone_info strong {
+  font-size: 0.95rem;
+}
+
 @keyframes captionIn {
   from {
     opacity: 0;
-    transform: translateX(-50%) translateY(-8px) scale(0.9);
+    transform: translateX(-50%) translateY(8px) scale(0.9);
   }
   to {
     opacity: 1;

@@ -1,6 +1,7 @@
 import type { Side } from "../../../engine/match";
 import { PITCH_H, PITCH_W, type Pt } from "../../../engine/pitchLayout";
 import { displayPosition, type SceneContext, type SceneLabelKind } from "../../../engine/liveScenes";
+import { surname } from "../../Results/resultsUtils";
 import { KIT } from "./liveKit";
 import styles from "./LivePitch.module.css";
 
@@ -9,6 +10,8 @@ export interface LiveView {
   ball: Pt;
   /** The team that has the ball in open play. */
   possession: Side;
+  /** The player who has the ball in open play (null during a scene). */
+  carrier: string | null;
   /** Players out of formation during a scene (all of them, not a delta). */
   moves: Record<string, Pt>;
   label: SceneLabelKind | null;
@@ -24,6 +27,8 @@ interface Props {
   /** Captions by kind, already translated. */
   labels: Record<SceneLabelKind, string>;
   nameOf: (id: string) => string;
+  /** Shirt number of every player, drawn inside his circle. */
+  numberOf: Record<string, number>;
   /** Which team the label belongs to (decides its colour). */
   labelSide: Side | null;
   mine: string;
@@ -33,9 +38,10 @@ interface Props {
 const TEXT_BY_LABEL: Partial<Record<SceneLabelKind, string>> = { goal: "goal", penaltyGoal: "goal", save: "save", card: "card" };
 
 /** Top-down pitch: round players in team colours, the ball, goal frames, and a caption for the current event. */
-export function LivePitch({ view, ctx, labels, nameOf, labelSide, mine, theirs }: Props) {
+export function LivePitch({ view, ctx, labels, nameOf, numberOf, labelSide, mine, theirs }: Props) {
   const ids = Object.keys(ctx.home).sort();
   const focusName = view.focus.length > 0 ? nameOf(view.focus[0]) : "";
+  const named = new Set<string>([...view.focus.slice(0, 2), ...(view.carrier ? [view.carrier] : [])]);
   const tone = view.label ? (TEXT_BY_LABEL[view.label] ?? "info") : "";
   const labelMine = labelSide === ctx.mySide;
 
@@ -54,13 +60,30 @@ export function LivePitch({ view, ctx, labels, nameOf, labelSide, mine, theirs }
           const isMine = side === ctx.mySide;
           const isKeeper = ctx.keeperOf[side] === id;
           const kit = isMine ? KIT.mine : KIT.theirs;
-          const p = view.moves[id] ?? displayPosition(id, view.ball, view.possession, ctx);
+          const p = view.moves[id] ?? displayPosition(id, view.ball, view.possession, ctx, view.carrier);
           const focused = view.focus.includes(id);
+          const hasBall = view.carrier === id;
+          const fill = isKeeper ? kit.keeper : kit.shirt;
           return (
             <g key={id} className={styles.piece} style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
-              {focused && <circle r={3.1} className={styles.focusRing} />}
-              <circle r={2.1} fill={isKeeper ? kit.keeper : kit.shirt} className={styles.player} />
-              {view.card === id && <rect x={-0.9} y={-5.6} width={1.8} height={2.5} rx={0.3} className={styles.card} />}
+              {focused && <circle r={3.7} className={styles.focusRing} />}
+              {hasBall && <circle r={3.5} className={styles.ballRing} />}
+              <circle r={2.7} fill={fill} className={styles.player} />
+              <text className={`${styles.number} ${isKeeper ? styles.numberDark : ""}`} aria-hidden="true">
+                {numberOf[id]}
+              </text>
+              {named.has(id) && (
+                <text
+                  y={-4.5}
+                  x={p.x < 9 ? -2.6 : p.x > PITCH_W - 9 ? 2.6 : 0}
+                  textAnchor={p.x < 9 ? "start" : p.x > PITCH_W - 9 ? "end" : "middle"}
+                  className={styles.tag}
+                  aria-hidden="true"
+                >
+                  {surname(nameOf(id))}
+                </text>
+              )}
+              {view.card === id && <rect x={-0.9} y={-8.4} width={1.8} height={2.5} rx={0.3} className={styles.card} />}
             </g>
           );
         })}

@@ -1,6 +1,8 @@
+import { useMemo } from "react";
 import type { FormationName, FormationSlot } from "../../engine/formations";
 import type { Player } from "../../engine/types";
 import { playerTier } from "../../engine/draftTiers";
+import { assignShirtNumbers } from "../../engine/shirtNumbers";
 import { useT } from "../../i18n";
 import { SLOT_COORDINATES } from "./coordinates";
 import styles from "./Pitch.module.css";
@@ -21,6 +23,15 @@ function capitalize(tier: string): string {
 export function Pitch({ formation, slots, assignments, getPlayer, highlightSlotId = null, onSlotClick }: PitchProps) {
   const t = useT();
   const coordinates = SLOT_COORDINATES[formation];
+  // each player keeps his real shirt number; a clash inside this XI is settled by standing (see engine/shirtNumbers.ts)
+  const numbers = useMemo(() => {
+    const drafted = slots.flatMap((slot) => {
+      const id = assignments[slot.id];
+      const player = id ? getPlayer(id) : undefined;
+      return player ? [player] : [];
+    });
+    return assignShirtNumbers(drafted);
+  }, [slots, assignments, getPlayer]);
 
   return (
     <div className={styles.pitch} role="group" aria-label={t("draft.pitchTitle")}>
@@ -44,12 +55,15 @@ export function Pitch({ formation, slots, assignments, getPlayer, highlightSlotI
             className={`${styles.slot} ${filled ? styles.filled : styles.empty} ${eligible ? styles.eligible : ""}`}
             style={{ left: `${coord.x}%`, top: `${100 - coord.y}%` }}
             onClick={() => onSlotClick?.(slot.id)}
-            aria-label={player ? player.name : t(`draft.position.${slot.position}`)}
+            aria-label={player ? `${numbers[player.id]} ${player.name}` : t(`draft.position.${slot.position}`)}
           >
             {player ? (
               <>
                 <span className={`${styles.shirtFilled} ${styles[`tier${capitalize(playerTier(player.rating))}`]}`}>
                   {player.rating}
+                  <i className={styles.shirtNo} aria-hidden="true">
+                    {numbers[player.id]}
+                  </i>
                 </span>
                 <span className={styles.slotName}>{player.name.split(" ").pop()}</span>
               </>
