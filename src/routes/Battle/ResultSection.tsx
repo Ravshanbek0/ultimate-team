@@ -6,6 +6,7 @@ import { formationOf, slotsOf, type AuctionSide, type AuctionState } from "../..
 import type { Player } from "../../engine/types";
 import { DUEL_LIVE_TIME_SCALE } from "../../engine/config";
 import { useBattleStore } from "../../stores/battleStore";
+import { AutoFillNote } from "./AutoFillNote";
 import { DuelReportView } from "./report/DuelReport";
 import { LiveMatch } from "./report/LiveMatch";
 import { PenaltyShootout } from "./report/PenaltyShootout";
@@ -62,6 +63,7 @@ export function ResultSection({ finalState, mySide, myName, opponentName, getPla
   return (
     <section className={styles.result}>
       <h2 className={styles.resultTitle}>{t("battle.auctionComplete")}</h2>
+      <AutoFillNote state={finalState} mySide={mySide} getPlayer={getPlayer} />
 
       {showLive && myResult && (
         <LiveMatch

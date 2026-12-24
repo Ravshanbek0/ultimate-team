@@ -99,7 +99,7 @@ async function makeClient(db: FakeDatabase, uid: string) {
         if (!found) return { error: "NOT_FOUND" };
         const [roomId, room] = found;
         if (!room.players[joinUid]) {
-          room.players[joinUid] = { name, formation: (formation as FormationName | undefined) ?? room.players[room.hostUid].formation, team: {}, ready: false, online: true };
+          room.players[joinUid] = { name, formation: (formation as FormationName | undefined) ?? room.players[room.hostUid].formation, team: {}, ready: false, online: true, joinedAt: Date.now() };
           room.status = "building";
           db.notifyRoom(roomId);
         }

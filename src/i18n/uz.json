@@ -92,6 +92,8 @@
   "lobby.joinError.ALREADY_STARTED": "Bu xonada auksion allaqachon boshlangan.",
   "lobby.hostError": "Xonaga ulanib bo'lmadi. Qayta urinib ko'ring.",
   "battle.vs": "vs",
+  "battle.totalTime": "Auksion tugashiga qolgan vaqt",
+  "battle.autoFilled": "Vaqt tugadi: {count} ta joyni o'zingiz to'ldirmagansiz, ularni kompyuter avtomatik to'ldirdi — {names}",
   "battle.you": "Siz",
   "battle.leave": "Chiqish",
   "battle.waitingForOpponent": "Raqib kutilmoqda...",

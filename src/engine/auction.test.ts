@@ -4,6 +4,8 @@ import { FORMATIONS, type FormationName, type FormationSlot } from "./formations
 import type { Player } from "./types";
 import { createRng } from "./rng";
 import { priceFor } from "./pricing";
+import { positionPenalty } from "./strength";
+import { POSITION_PENALTY } from "./config";
 import {
   auctionPool,
   autoFillRemaining,
@@ -596,5 +598,63 @@ describe("every formation can be auctioned on the real 75+ pool", () => {
     expect(slotsOf(state, "A")).toBe(state.slots);
     expect(slotsOf(state, "B")).toBe(state.slots);
     expect(formationOf(state, "B")).toBe("4-3-3");
+  });
+});
+
+describe("the overall auction clock", () => {
+  const a = makePlayer("a", 80, ["ST"]);
+  const b = makePlayer("b", 78, ["CB"]);
+  const byId = new Map([["a", a], ["b", b]]);
+  const pool = [a, b];
+
+  it("caps every lot's deadline at the end of the whole auction", () => {
+    const state = createAuction(createRng("clock"), pool, byId, "4-3-3", 100, 1000, 10_000);
+    expect(state.endsAtMs).toBe(11_000);
+    expect(state.currentLot!.deadlineMs).toBe(11_000); // 20 s lot, but only 10 s of auction left
+  });
+
+  it("a bid's anti-snipe extension cannot run past the end either", () => {
+    const state = createAuction(createRng("clock2"), pool, byId, "4-3-3", 5000, 0, 25_000);
+    const lot = state.currentLot!;
+    const slot = slotsOf(state, "A").find((s) => positionPenalty(s.position, byId.get(lot.playerId)!.positions) >= POSITION_PENALTY.SAME_LINE)!;
+    const r = placeBid(state, byId, "A", slot.id, lot.basePrice, 19_000);
+    if (!r.ok) throw new Error("expected bid to succeed");
+    expect(r.state.currentLot!.deadlineMs).toBeLessThanOrEqual(25_000);
+  });
+
+  it("at the end the current lot is settled and the auction completes, with open slots left for the auto-fill", () => {
+    const state = createAuction(createRng("clock3"), pool, byId, "4-3-3", 5000, 0, 5_000);
+    const lot = state.currentLot!;
+    const slot = slotsOf(state, "A").find((s) => positionPenalty(s.position, byId.get(lot.playerId)!.positions) >= POSITION_PENALTY.SAME_LINE)!;
+    const bid = placeBid(state, byId, "A", slot.id, lot.basePrice, 1_000);
+    if (!bid.ok) throw new Error("expected bid to succeed");
+    const ended = tick(bid.state, byId, 5_000);
+    expect(ended.status).toBe("complete");
+    expect(ended.currentLot).toBeNull();
+    expect(ended.sides.A.assignments[slot.id]).toBe(lot.playerId); // the standing bid was honoured
+    expect(Object.values(ended.sides.A.assignments).some((v) => v === null)).toBe(true);
+  });
+
+  it("rejects bids after the end", () => {
+    const state = createAuction(createRng("clock4"), pool, byId, "4-3-3", 100, 0, 5_000);
+    const lot = state.currentLot!;
+    const slot = slotsOf(state, "A")[0];
+    expect(placeBid(state, byId, "A", slot.id, lot.basePrice, 5_001)).toEqual({ ok: false, error: "AUCTION_COMPLETE" });
+  });
+
+  it("without a limit nothing changes (older rooms)", () => {
+    const state = createAuction(createRng("clock5"), pool, byId, "4-3-3", 100, 0);
+    expect(state.endsAtMs).toBeUndefined();
+    expect(state.currentLot!.deadlineMs).toBe(20_000);
+  });
+
+  it("autoFillRemaining records which slots the computer filled", () => {
+    const real = auctionPool(playersData as unknown as Player[]);
+    const byRealId = new Map(real.map((p) => [p.id, p]));
+    const start = createAuction(createRng("af"), real, byRealId, "4-4-2", 280, 0, 1_000);
+    const done = autoFillRemaining(tick(start, byRealId, 1_000), real);
+    expect(done.autoFilled!.A).toHaveLength(11);
+    expect(done.autoFilled!.B).toHaveLength(11);
+    expect(done.autoFilled!.A.every((id) => done.sides.A.assignments[id])).toBe(true);
   });
 });

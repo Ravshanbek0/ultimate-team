@@ -66,6 +66,14 @@ export interface AuctionState {
    * price among the players eligible for it, since the very cheapest get taken). Absent in older states.
    */
   reserveByPosition?: Partial<Record<Position, number>>;
+  /**
+   * When the whole auction ends (ms, same clock as every `now`). At this moment the current lot is
+   * settled and the auction completes, whatever is still open (the caller then auto-fills it).
+   * Absent = no overall limit.
+   */
+  endsAtMs?: number;
+  /** Slot ids that `autoFillRemaining` filled, per side: not picked by the player, so the UI can say so. */
+  autoFilled?: Record<AuctionSide, string[]>;
 }
 
 /** The slots `side` is filling (its own formation's). */
@@ -162,6 +170,9 @@ function lotHasAnyBidder(state: AuctionState, player: Player): boolean {
  * or both sides' XIs are already full.
  */
 function openNextLot(state: AuctionState, playersById: Map<string, Player>, now: number): AuctionState {
+  if (state.endsAtMs !== undefined && now >= state.endsAtMs) {
+    return { ...state, currentLot: null, status: "complete" };
+  }
   const bothFull = SIDES.every((side) => openSlots(slotsOf(state, side), state.sides[side].assignments).length === 0);
   if (bothFull) {
     return { ...state, currentLot: null, status: "complete" };
@@ -186,7 +197,7 @@ function openNextLot(state: AuctionState, playersById: Map<string, Player>, now:
     highestBidder: null,
     highestBidderSlotId: null,
     passedBy: [],
-    deadlineMs: now + AUCTION_LOT_DURATION_MS,
+    deadlineMs: cappedDeadline(state, now + AUCTION_LOT_DURATION_MS),
   };
   return { ...state, lotQueue: queue.slice(1), currentLot: lot, status: "bidding" };
 }
@@ -199,6 +210,8 @@ export function createAuction(
   formation: FormationName | Record<AuctionSide, FormationName>,
   budgetM: number,
   now: number,
+  /** Overall length of the auction; omit for no limit. */
+  totalMs?: number,
 ): AuctionState {
   const formations: Record<AuctionSide, FormationName> =
     typeof formation === "string" ? { A: formation, B: formation } : formation;
@@ -222,8 +235,14 @@ export function createAuction(
     status: "bidding",
     reservePerSlotM: pool.length > 0 ? Math.min(...pool.map(priceFor)) : PRICE_MIN_M,
     reserveByPosition: buildReserveByPosition(pool),
+    ...(totalMs !== undefined ? { endsAtMs: now + totalMs } : {}),
   };
   return openNextLot(initial, playersById, now);
+}
+
+/** A lot's deadline never runs past the end of the whole auction. */
+function cappedDeadline(state: AuctionState, deadlineMs: number): number {
+  return state.endsAtMs !== undefined ? Math.min(deadlineMs, state.endsAtMs) : deadlineMs;
 }
 
 function minimumBid(lot: AuctionLotState): number {
@@ -264,6 +283,7 @@ export function placeBid(
     return { ok: false, error: state.status === "complete" ? "AUCTION_COMPLETE" : "NO_ACTIVE_LOT" };
   }
   const lot = state.currentLot;
+  if (state.endsAtMs !== undefined && now >= state.endsAtMs) return { ok: false, error: "AUCTION_COMPLETE" };
   if (lot.highestBidder === side) return { ok: false, error: "ALREADY_HIGHEST_BIDDER" };
 
   const sideState = state.sides[side];
@@ -285,8 +305,10 @@ export function placeBid(
 
   // Anti-snipe: a bid inside the window pushes the deadline forward from now, rather than
   // resetting the full duration, so a flurry of late bids can't stall the lot indefinitely.
-  const deadlineMs =
-    now >= lot.deadlineMs - AUCTION_ANTI_SNIPE_WINDOW_MS ? now + AUCTION_ANTI_SNIPE_EXTENSION_MS : lot.deadlineMs;
+  const deadlineMs = cappedDeadline(
+    state,
+    now >= lot.deadlineMs - AUCTION_ANTI_SNIPE_WINDOW_MS ? now + AUCTION_ANTI_SNIPE_EXTENSION_MS : lot.deadlineMs,
+  );
 
   const nextLot: AuctionLotState = {
     ...lot,
@@ -479,5 +501,11 @@ export function autoFillRemaining(state: AuctionState, pool: Player[]): AuctionS
     }
   }
 
-  return { ...state, sides };
+  const autoFilled: Record<AuctionSide, string[]> = { A: [...(state.autoFilled?.A ?? [])], B: [...(state.autoFilled?.B ?? [])] };
+  for (const side of SIDES) {
+    for (const [slotId, playerId] of Object.entries(sides[side].assignments)) {
+      if (playerId && !state.sides[side].assignments[slotId]) autoFilled[side].push(slotId);
+    }
+  }
+  return { ...state, sides, autoFilled };
 }

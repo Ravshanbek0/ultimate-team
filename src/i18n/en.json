@@ -92,6 +92,8 @@
   "lobby.joinError.ALREADY_STARTED": "That room's auction has already started.",
   "lobby.hostError": "Couldn't reach the room. Please try again.",
   "battle.vs": "vs",
+  "battle.totalTime": "Time left in the whole auction",
+  "battle.autoFilled": "Time ran out: the computer filled {count} slot(s) you had not filled yourself — {names}",
   "battle.you": "You",
   "battle.leave": "Leave",
   "battle.waitingForOpponent": "Waiting for opponent...",

@@ -151,6 +151,8 @@ export const AUCTION_MIN_LOT_RATING = 75;
 export const AUCTION_BID_INCREMENT_M = 1;
 
 /** How long a lot stays open with no bidding activity, in ms (mirrors the 20s-per-pick snake-draft default in section 6). */
+/** The whole auction (all lots together) lasts this long; open slots are then auto-filled. */
+export const AUCTION_TOTAL_MS = 5 * 60 * 1000;
 export const AUCTION_LOT_DURATION_MS = 20_000;
 
 /**

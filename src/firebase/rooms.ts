@@ -41,6 +41,12 @@ export interface RoomPlayer {
   penaltyReady?: boolean;
   /** "Play it by hand" rooms: how this player's own match against the opponent's XI ended (written once, when it is over). */
   played?: { goalsFor: number; goalsAgainst: number };
+  /**
+   * The guest only: when they joined, i.e. when the auction started (a number once the server resolves
+   * it). Kept on the player's own node because the database rules let a player write only there.
+   * Absent in rooms made before the overall auction clock existed.
+   */
+  joinedAt?: number | object;
 }
 
 /** How the final match is decided: simulated for both (default), or each player plays it by hand against the computer. */
@@ -181,7 +187,7 @@ export async function joinRoomByCode(
   // The joiner picks their own formation; if none is given they get the host's.
   const joinFormation = formation ?? room.players[room.hostUid].formation;
   await update(ref(db, `rooms/${foundId}`), {
-    [`players/${uid}`]: { name, formation: joinFormation, team: {}, ready: false, online: true },
+    [`players/${uid}`]: { name, formation: joinFormation, team: {}, ready: false, online: true, joinedAt: serverTimestamp() },
     status: "building",
   });
   setupPresence(foundId, uid);

@@ -26,6 +26,7 @@ import {
   type ShootoutState,
 } from "../engine/penalty";
 import { mulberry32, hashSeed } from "../engine/rng";
+import { AUCTION_TOTAL_MS } from "../engine/config";
 import { getCurrentUser, signInWithEmail, signUpWithEmail, subscribeToAuthUser } from "../firebase/auth";
 import {
   createRoom,
@@ -170,8 +171,15 @@ export function deriveAuctionState(room: Room, events: RoomAuctionEvent[]): Auct
   const guestUid = Object.keys(room.players ?? {}).find((id) => id !== room.hostUid);
   const guestFormation = (guestUid && room.players[guestUid]?.formation) || hostFormation;
 
+  // The auction (and its overall clock) starts when the guest joins. Rooms made before that was recorded
+  // start from the room's creation and have no overall limit.
+  const guestJoinedAt = guestUid ? room.players[guestUid]?.joinedAt : undefined;
+  if (guestJoinedAt !== undefined && typeof guestJoinedAt !== "number") return null; // serverTimestamp() not resolved yet
+  const startAt = guestJoinedAt ?? room.createdAt;
+  const totalMs = guestJoinedAt !== undefined ? AUCTION_TOTAL_MS : undefined;
+
   const rng = mulberry32(room.seed);
-  const initial = createAuction(rng, AUCTION_PLAYERS, PLAYERS_BY_ID, { A: hostFormation, B: guestFormation }, room.budgetM, room.createdAt);
+  const initial = createAuction(rng, AUCTION_PLAYERS, PLAYERS_BY_ID, { A: hostFormation, B: guestFormation }, room.budgetM, startAt, totalMs);
 
   const resolvedEvents: AuctionEvent[] = [];
   for (const e of events) {

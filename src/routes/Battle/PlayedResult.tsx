@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useT } from "../../i18n";
 import { Button } from "../../components/Button/Button";
+import { AutoFillNote } from "./AutoFillNote";
 import { Pitch } from "../../components/Pitch/Pitch";
 import { formationOf, slotsOf, type AuctionSide, type AuctionState } from "../../engine/auction";
 import type { XIEntry } from "../../engine/strength";
@@ -95,6 +96,7 @@ export function PlayedResult({ finalState, mySide, myName, opponentName, getPlay
       <section className={styles.result}>
         <h2 className={styles.resultTitle}>{t("battle.play.title")}</h2>
         <p className={playStyles.intro}>{t("battle.play.intro", { name: opponentName })}</p>
+        <AutoFillNote state={finalState} mySide={mySide} getPlayer={getPlayer} />
         <Pitch formation={formationOf(finalState, mySide)} slots={slotsOf(finalState, mySide)} assignments={finalState.sides[mySide].assignments} getPlayer={getPlayer} />
         <div className={styles.dock}>
           <Button variant="primary" className={styles.bidBtn} onClick={() => setMatchPlaying(true)}>

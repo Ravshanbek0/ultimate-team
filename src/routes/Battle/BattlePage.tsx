@@ -135,6 +135,10 @@ export function BattlePage() {
   const filledOf = (side: AuctionSide): number =>
     auctionState ? Object.values(auctionState.sides[side].assignments).filter(Boolean).length : 0;
   const myBudget = auctionState?.sides[mySide].budgetRemaining ?? room.budgetM;
+  const totalLeftS =
+    auctionState?.endsAtMs !== undefined && auctionState.status === "bidding"
+      ? Math.max(0, Math.ceil((auctionState.endsAtMs - Date.now()) / 1000))
+      : null;
   const timeFraction = Math.min(1, timeLeftS / (AUCTION_LOT_DURATION_MS / 1000));
   const tier = lotPlayer ? playerTier(lotPlayer.rating) : null;
   const iAmHighest = lot?.highestBidder === mySide;
@@ -167,7 +171,17 @@ export function BattlePage() {
       {!matchPlaying && (
       <section className={styles.scoreboard}>
         {sideCard(myName ?? "", myBudget, filledOf(mySide), true, iAmHighest)}
-        <span className={styles.vs}>{t("battle.vs")}</span>
+        <span className={styles.vs}>
+          {t("battle.vs")}
+          {totalLeftS !== null && (
+            <span
+              className={`${styles.totalClock} ${totalLeftS <= 30 ? styles.totalUrgent : ""}`}
+              aria-label={t("battle.totalTime")}
+            >
+              {Math.floor(totalLeftS / 60)}:{String(totalLeftS % 60).padStart(2, "0")}
+            </span>
+          )}
+        </span>
         {sideCard(
           opponentName,
           auctionState?.sides[otherSide].budgetRemaining ?? room.budgetM,
