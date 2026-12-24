@@ -47,6 +47,8 @@ import {
   type RoomWithId,
 } from "../firebase/rooms";
 
+import { clearSaved, isRecord, readSaved, writeSaved } from "./persist";
+
 const PLAYERS = playersData as Player[];
 const PLAYERS_BY_ID = new Map(PLAYERS.map((p) => [p.id, p]));
 /** Lots (and auto-fill picks) come only from well-known, high-rated players. */
@@ -77,6 +79,37 @@ function clearActiveRoom(): void {
   } catch {
     /* ignore */
   }
+}
+
+const PROGRESS_KEY = "ultimate-xi.battleProgress.v1";
+
+/**
+ * What a player has already done in the current room that the shared room data does not record, kept
+ * so a reload does not undo it: that the match was simulated, that its live broadcast was watched, and
+ * the player's own hidden penalty pick (a reload between committing and revealing used to forfeit the kick).
+ */
+interface BattleProgress {
+  roomId: string;
+  revealed: boolean;
+  liveDone: boolean;
+  pick: PenaltyPick | null;
+}
+
+function loadProgress(roomId: string): BattleProgress {
+  const fresh: BattleProgress = { roomId, revealed: false, liveDone: false, pick: null };
+  const raw = readSaved(PROGRESS_KEY);
+  if (!isRecord(raw) || raw.roomId !== roomId) return fresh;
+  const pick = raw.pick;
+  let validPick: PenaltyPick | null = null;
+  if (isRecord(pick) && typeof pick.kick === "number" && typeof pick.salt === "string") {
+    const dir = pick.dir;
+    if (dir === "L" || dir === "C" || dir === "R") validPick = { kick: pick.kick, dir, salt: pick.salt };
+  }
+  return { roomId, revealed: raw.revealed === true, liveDone: raw.liveDone === true, pick: validPick };
+}
+
+function saveProgress(roomId: string, patch: Partial<Omit<BattleProgress, "roomId">>): void {
+  writeSaved(PROGRESS_KEY, { ...loadProgress(roomId), ...patch });
 }
 
 /**
@@ -164,6 +197,8 @@ interface BattleState {
   /** The penalty shootout, replayed from the shared event log (null until the auction is complete). */
   shootout: ShootoutState | null;
   penaltyPick: PenaltyPick | null;
+  /** The live broadcast of the match has been watched (or skipped); saved across a reload. */
+  liveDone: boolean;
 
   init: () => void;
   signUp: (email: string, password: string) => Promise<void>;
@@ -179,6 +214,7 @@ interface BattleState {
   markPenaltyReady: () => void;
   pickPenalty: (dir: PenaltyDir) => void;
   penaltyTick: () => void;
+  setLiveDone: () => void;
 }
 
 let unsubRoom: (() => void) | null = null;
@@ -192,6 +228,8 @@ let lastPenaltyTimeoutAt = 0;
 const revealedKicks = new Set<number>();
 let lastTickSubmittedAt = 0;
 let finalTeamWritten = false;
+/** After a reload: the match had already been simulated, so do it again as soon as both squads are known. */
+let autoReveal = false;
 
 function stopSubscriptions(): void {
   unsubRoom?.();
@@ -207,6 +245,7 @@ function stopSubscriptions(): void {
   revealedKicks.clear();
   lastTickSubmittedAt = 0;
   finalTeamWritten = false;
+  autoReveal = false;
 }
 
 export const useBattleStore = create<BattleState>((set, get) => ({
@@ -223,6 +262,7 @@ export const useBattleStore = create<BattleState>((set, get) => ({
   resuming: loadActiveRoom() !== null,
   shootout: null,
   penaltyPick: null,
+  liveDone: false,
 
   init: () => {
     // Resolve any session Firebase Auth already restored (e.g. on reload), then keep listening
@@ -276,7 +316,9 @@ export const useBattleStore = create<BattleState>((set, get) => ({
   leaveRoom: () => {
     stopSubscriptions();
     clearActiveRoom();
+    clearSaved(PROGRESS_KEY);
     set({
+      liveDone: false,
       resuming: false,
       roomId: null,
       room: null,
@@ -364,7 +406,14 @@ export const useBattleStore = create<BattleState>((set, get) => ({
 
     const hash = matchResultHash(room.seed, report.goalsA, report.goalsB);
     set({ myResult: { myGoals, opponentGoals, hash, report, xi: { A: xiA, B: xiB } } });
+    saveProgress(get().roomId!, { revealed: true });
     void writeResultHash(get().roomId!, uid, hash);
+  },
+
+  setLiveDone: () => {
+    const { roomId } = get();
+    set({ liveDone: true });
+    if (roomId) saveProgress(roomId, { liveDone: true });
   },
 
   markPenaltyReady: () => {
@@ -381,7 +430,9 @@ export const useBattleStore = create<BattleState>((set, get) => ({
     if (!roomId || !uid || !mySide || !room || !current || current.phase !== "commit") return;
     if (current.committed.includes(mySide) || penaltyPick?.kick === current.index) return;
     const salt = randomSalt();
-    set({ penaltyPick: { kick: current.index, dir, salt } });
+    const pick: PenaltyPick = { kick: current.index, dir, salt };
+    set({ penaltyPick: pick });
+    saveProgress(roomId, { pick });
     submitPenaltyEvent(roomId, {
       uid,
       side: mySide,
@@ -390,7 +441,10 @@ export const useBattleStore = create<BattleState>((set, get) => ({
       commit: penaltyCommit(room.seed, current.index, mySide, dir, salt),
     }).catch(() => {
       // The commit never reached the room: forget the pick so the player can choose again.
-      if (get().penaltyPick?.kick === current.index) set({ penaltyPick: null });
+      if (get().penaltyPick?.kick === current.index) {
+        set({ penaltyPick: null });
+        saveProgress(roomId, { pick: null });
+      }
     });
   },
 
@@ -475,6 +529,11 @@ function recomputeAndApply(
     const finalState = autoFillRemaining(auctionState, AUCTION_PLAYERS);
     set({ finalState });
 
+    if (autoReveal && !get().myResult) {
+      autoReveal = false;
+      get().revealMatch();
+    }
+
     if (!finalTeamWritten && mySide && uid) {
       finalTeamWritten = true;
       void writeFinalTeam(roomId, uid, finalState.sides[mySide].assignments);
@@ -527,7 +586,9 @@ function attachRoom(
   set: (partial: Partial<BattleState>) => void,
   get: () => BattleState,
 ): void {
-  set({ roomId });
+  const progress = loadProgress(roomId);
+  autoReveal = progress.revealed;
+  set({ roomId, liveDone: progress.liveDone, penaltyPick: progress.pick });
   saveActiveRoom(roomId);
 
   unsubRoom = subscribeToRoom(roomId, (room) => {

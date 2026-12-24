@@ -405,6 +405,83 @@ describe("1v1 flow with two clients", () => {
     expect(state.auctionState).toEqual(before);
   });
 
+  it("a reload after the match was simulated and watched shows the result again without replaying the broadcast", async () => {
+    const db = new FakeDatabase();
+    const { host, guest } = await startRoom(db);
+    await playWholeAuction(host, guest);
+    await flush();
+    host.useBattleStore.getState().revealMatch();
+    guest.useBattleStore.getState().revealMatch();
+    host.useBattleStore.getState().setLiveDone();
+    await flush();
+    const before = host.useBattleStore.getState().myResult!;
+    expect(host.useBattleStore.getState().liveDone).toBe(true);
+
+    const reloaded = await makeClient(db, "host-uid");
+    expect(reloaded.useBattleStore.getState().myResult).toBeNull(); // nothing in memory yet
+    reloaded.useBattleStore.getState().init();
+    await flush();
+    await flush();
+
+    const state = reloaded.useBattleStore.getState();
+    expect(state.liveDone).toBe(true); // the broadcast is not played again
+    expect(state.myResult?.report).toEqual(before.report); // same score, scorers and report
+    expect(state.myResult?.hash).toBe(before.hash);
+    expect(state.opponentHashMismatch).toBe(false);
+  });
+
+  it("a player who has not simulated the match yet is not forced to after a reload", async () => {
+    const db = new FakeDatabase();
+    const { host, guest } = await startRoom(db);
+    await playWholeAuction(host, guest);
+    await flush();
+    const reloaded = await makeClient(db, "host-uid");
+    reloaded.useBattleStore.getState().init();
+    await flush();
+    await flush();
+    expect(reloaded.useBattleStore.getState().finalState).toBeTruthy();
+    expect(reloaded.useBattleStore.getState().myResult).toBeNull();
+    expect(reloaded.useBattleStore.getState().liveDone).toBe(false);
+  });
+
+  it("a penalty pick made before a reload is still revealed after it (the kick is not forfeited)", async () => {
+    const db = new FakeDatabase();
+    const { host, guest } = await startRoom(db);
+    await playWholeAuction(host, guest);
+    await flush();
+    host.useBattleStore.getState().revealMatch();
+    guest.useBattleStore.getState().revealMatch();
+    await flush();
+    for (const c of [host, guest]) {
+      const r = c.useBattleStore.getState().myResult!;
+      c.useBattleStore.setState({ myResult: { ...r, report: { ...r.report, goalsA: 1, goalsB: 1 } } });
+      c.useBattleStore.getState().markPenaltyReady();
+    }
+    await flush();
+    await flush();
+    expect(host.useBattleStore.getState().shootout?.status).toBe("running");
+
+    host.useBattleStore.getState().pickPenalty("L"); // the host commits; the guest has not picked yet
+    await flush();
+    expect(host.useBattleStore.getState().penaltyPick?.dir).toBe("L");
+
+    // The host reloads between committing and revealing: the hidden pick must come back with the room.
+    const reloaded = await makeClient(db, "host-uid");
+    reloaded.useBattleStore.getState().init();
+    await flush();
+    await flush();
+    expect(reloaded.useBattleStore.getState().penaltyPick?.dir).toBe("L");
+
+    guest.useBattleStore.getState().pickPenalty("R");
+    await flush();
+    await flush();
+    await flush();
+    const settled = reloaded.useBattleStore.getState().shootout!;
+    expect(settled.kicks.length).toBeGreaterThanOrEqual(1);
+    const hostIsShooter = settled.firstSide === "A";
+    expect(hostIsShooter ? settled.kicks[0].shotAuto : settled.kicks[0].diveAuto).toBe(false); // revealed, not auto-settled
+  });
+
   it("leaving a room forgets it, so a later reload does not bring it back", async () => {
     const db = new FakeDatabase();
     const { guest } = await startRoom(db);

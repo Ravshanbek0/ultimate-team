@@ -4,6 +4,7 @@ import { Button } from "../../components/Button/Button";
 import { Pitch } from "../../components/Pitch/Pitch";
 import type { AuctionSide, AuctionState } from "../../engine/auction";
 import type { Player } from "../../engine/types";
+import { DUEL_LIVE_TIME_SCALE } from "../../engine/config";
 import { useBattleStore } from "../../stores/battleStore";
 import { DuelReportView } from "./report/DuelReport";
 import { LiveMatch } from "./report/LiveMatch";
@@ -34,8 +35,10 @@ export function ResultSection({ finalState, mySide, myName, opponentName, getPla
   const pickPenalty = useBattleStore((s) => s.pickPenalty);
   const penaltyTick = useBattleStore((s) => s.penaltyTick);
   const penaltyPick = useBattleStore((s) => s.penaltyPick);
+  // Remembered by the store (and saved) so a reload after the broadcast does not make it play again.
+  const liveDone = useBattleStore((s) => s.liveDone);
+  const setLiveDone = useBattleStore((s) => s.setLiveDone);
 
-  const [liveDone, setLiveDone] = useState(false);
   const [pitchTab, setPitchTab] = useState<"mine" | "opponent">("mine");
   const names: ReportNames = useMemo(() => ({ mine: myName, opponent: opponentName, mySide }), [myName, opponentName, mySide]);
 
@@ -45,7 +48,7 @@ export function ResultSection({ finalState, mySide, myName, opponentName, getPla
   const showLive = Boolean(myResult) && !liveDone;
 
   const finishLive = () => {
-    setLiveDone(true);
+    setLiveDone();
     if (isDraw) markPenaltyReady();
   };
 
@@ -57,7 +60,14 @@ export function ResultSection({ finalState, mySide, myName, opponentName, getPla
       <h2 className={styles.resultTitle}>{t("battle.auctionComplete")}</h2>
 
       {showLive && myResult && (
-        <LiveMatch report={myResult.report} names={names} getPlayer={getPlayer} xi={myResult.xi} onDone={finishLive} />
+        <LiveMatch
+          report={myResult.report}
+          names={names}
+          getPlayer={getPlayer}
+          xi={myResult.xi}
+          onDone={finishLive}
+          fixedScale={DUEL_LIVE_TIME_SCALE}
+        />
       )}
 
       {myResult && liveDone && shootoutOpen && (

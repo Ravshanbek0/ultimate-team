@@ -26,6 +26,8 @@ interface Props {
   xi: Record<Side, XIEntry[]>;
   /** Extra-time goals (minutes 91-120); when given, the broadcast runs to 120' instead of 90'. */
   extraTime?: DuelReport["moments"] | null;
+  /** A fixed playback pace (duration multiplier) with no speed buttons; used by 1v1 so both players see the same pace. */
+  fixedScale?: number;
 }
 
 const FEED_LENGTH = 4;
@@ -38,7 +40,7 @@ function buildContext(xi: Record<Side, XIEntry[]>, mySide: Side): SceneContext {
 }
 
 /** Plays the match as a live 2D broadcast: the clock runs, the pitch shows the action, the feed lists what happened. */
-export function LiveMatch({ report, names, getPlayer, onDone, xi, extraTime }: Props) {
+export function LiveMatch({ report, names, getPlayer, onDone, xi, extraTime, fixedScale }: Props) {
   const t = useT();
   const ctx = useMemo(() => buildContext(xi, names.mySide), [xi, names.mySide]);
   const numberOf = useMemo(
@@ -55,7 +57,7 @@ export function LiveMatch({ report, names, getPlayer, onDone, xi, extraTime }: P
   const sound = useLiveSound();
   const [camera, setCamera] = useState<"follow" | "full">("follow");
   const toggleCamera = useCallback(() => setCamera((c) => (c === "follow" ? "full" : "follow")), []);
-  const live = useLiveBroadcast(timeline, names.mySide, onDone, sound.cue);
+  const live = useLiveBroadcast(timeline, names.mySide, onDone, sound.cue, fixedScale);
 
   const shown = moments.slice(0, live.revealed);
   const lastGoal = [...shown].reverse().find((m) => m.kind === "goal");
@@ -156,6 +158,7 @@ export function LiveMatch({ report, names, getPlayer, onDone, xi, extraTime }: P
       <LiveControls
         speed={live.speed}
         onSpeed={live.setSpeed}
+        fixedSpeed={fixedScale !== undefined}
         camera={camera}
         onCamera={toggleCamera}
         sound={sound.enabled}

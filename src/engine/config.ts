@@ -285,6 +285,13 @@ export const LIVE_SPEEDS: readonly LiveSpeed[] = [1, 2, 3];
 export const LIVE_SPEED_TIME_SCALE: Record<LiveSpeed, number> = { 1: 1.8, 2: 1, 3: 0.62 };
 
 /**
+ * The 1v1 broadcast has no speed choice: both players watch the same match at 1.5x the "1x" pace above
+ * (a duration multiplier of 1.8 / 1.5 = 1.2), so neither has to agree on, or fiddle with, a speed.
+ */
+export const DUEL_LIVE_SPEED = 1.5;
+export const DUEL_LIVE_TIME_SCALE = LIVE_SPEED_TIME_SCALE[1] / DUEL_LIVE_SPEED;
+
+/**
  * Pre-match tactic in the playable tournament (engine/duel.ts, optional). It shifts the team's attack
  * and defense rating by a few points before the score is drawn. Attacking raises the goals at both
  * ends (good for the better side, who turns chances into wins); defensive lowers them (good for the

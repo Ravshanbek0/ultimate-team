@@ -54,6 +54,8 @@ export function useLiveBroadcast(
   mySide: Side,
   onDone: () => void,
   onCue: (cue: PlayCue) => void,
+  /** A fixed duration multiplier (no speed choice); when given it replaces the 1x/2x/3x setting. */
+  fixedScale?: number,
 ): Broadcast {
   const first = timeline.frames[0];
   const [state, setState] = useState(() => ({
@@ -77,7 +79,7 @@ export function useLiveBroadcast(
 
   useEffect(() => {
     let cancelled = false;
-    const scale = () => LIVE_SPEED_TIME_SCALE[speedRef.current];
+    const scale = () => fixedScale ?? LIVE_SPEED_TIME_SCALE[speedRef.current];
     const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms * scale()));
     let mineMs = 0;
     let allMs = 0;
@@ -127,7 +129,7 @@ export function useLiveBroadcast(
     return () => {
       cancelled = true;
     };
-  }, [timeline, mySide]);
+  }, [timeline, mySide, fixedScale]);
 
   const setSpeed = (next: LiveSpeed) => {
     speedRef.current = next;
