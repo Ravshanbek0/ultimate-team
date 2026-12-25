@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import playersData from "../data/players.json";
 import squadsData from "../data/squads.json";
 import { NO_INPUT, botInput, createArcade, startContest, stepArcade, summarizeArcade, type ArcadeGame } from "./arcade";
-import { giveBall, kickPass } from "./arcadeCore";
+import { giveBall, kickPass, kickShot } from "./arcadeCore";
 import { ARCADE } from "./config";
 import { simulateDuel } from "./duel";
 import { PITCH_H, PITCH_W } from "./pitchLayout";
@@ -121,7 +121,7 @@ describe("arcade match", () => {
     }
   });
 
-  it("plays a football-like match between equal teams (2-5 goals a game, shots on both sides)", () => {
+  it("plays a football-like match between equal teams (2-6.5 goals a game when the computer plays both sides, shots on both sides)", () => {
     let goals = 0;
     let shots = 0;
     const n = 12;
@@ -133,7 +133,8 @@ describe("arcade match", () => {
       shots += g.shots.A + g.shots.B;
     }
     expect(goals / n).toBeGreaterThan(2);
-    expect(goals / n).toBeLessThan(5);
+    // the computer shoots like a clever finisher on both sides, so this is higher than a match with a person in it (about 3.8)
+    expect(goals / n).toBeLessThan(6.5);
     expect(shots / n).toBeGreaterThan(14);
   });
 
@@ -464,5 +465,70 @@ describe("two people on one match (online 1v1)", () => {
     expect(mid.bodies[0].x).toBeCloseTo(f.bodies[0].x + 5, 5);
     expect(toPitchInput({ dx: 1, dy: -0.5 }, true)).toEqual({ dx: -1, dy: 0.5 });
     expect(toPitchInput({ dx: 1, dy: -0.5 }, false)).toEqual({ dx: 1, dy: -0.5 });
+  });
+});
+
+describe("passing and goalkeeping you can feel", () => {
+  const start = (seed: string) => {
+    const g = createArcade({ seed, xiA: xiOf(0), xiB: xiOf(1), autopilot: true });
+    while (g.phase !== "play") stepArcade(g);
+    g.restartHold = 0;
+    return g;
+  };
+
+  it("a pass goes to the team-mate the stick points at, even when another one is more open", () => {
+    const g = start("aim-pass");
+    const mates = g.bodies.filter((b) => b.side === "A" && b.pos !== "GK");
+    const carrier = mates[0];
+    const ahead = mates[1];
+    const below = mates[2];
+    for (const b of g.bodies) if (b.index !== carrier.index && b.index !== ahead.index && b.index !== below.index) { b.x = 5; b.y = 5 + (b.index % 9) * 6; }
+    carrier.x = 50; carrier.y = 20; ahead.x = 66; ahead.y = 31; below.x = 52; below.y = 42;
+    // an opponent right next to the one below, nobody near the one ahead
+    const foe = g.bodies.find((b) => b.side === "B" && b.pos !== "GK")!;
+    foe.x = 52; foe.y = 40;
+    giveBall(g, carrier.index);
+    expect(kickPass(g, carrier.index, 0.1, 1)).toBe(below.index);
+  });
+
+  it("the keeper does not stop everything: well-placed shots from close range score, and plenty are still saved", () => {
+    let goals = 0;
+    let saves = 0;
+    const n = 120;
+    for (let k = 0; k < n; k++) {
+      const g = start(`gk${k}`);
+      const shooter = g.bodies.find((b) => b.side === "A" && b.pos === "ST") ?? g.bodies.find((b) => b.side === "A" && b.pos !== "GK")!;
+      for (const b of g.bodies) if (b.index !== shooter.index && b.pos !== "GK") { b.x = 40; b.y = 5 + (b.index % 6) * 8; b.tx = b.x; b.ty = b.y; }
+      shooter.x = 90; shooter.y = 32 + ((k % 7) - 3) * 1.5; shooter.vx = 0; shooter.vy = 0;
+      giveBall(g, shooter.index);
+      const keeper = g.bodies.find((b) => b.side === "B" && b.pos === "GK")!;
+      kickShot(g, shooter.index, keeper.y > 32 ? -0.55 : 0.55);
+      const before = g.score.A;
+      const ev = g.event?.seq ?? 0;
+      for (let i = 0; i < 90 && g.phase === "play"; i++) {
+        stepArcade(g);
+        if (g.event && g.event.seq !== ev && g.event.kind === "save") saves += 1, (i = 90);
+        if (g.score.A > before) break;
+      }
+      if (g.score.A > before) goals += 1;
+    }
+    expect(goals / n).toBeGreaterThan(0.1);
+    expect(saves / n).toBeGreaterThan(0.25);
+  });
+
+  it("players keep their distance: nobody stands on top of someone else for long", () => {
+    const g = createArcade({ seed: "space", xiA: xiOf(0), xiB: xiOf(1), autopilot: true });
+    let close = 0;
+    let samples = 0;
+    for (let i = 0; i < 1800 && g.phase !== "ended"; i++) {
+      stepArcade(g);
+      if (g.phase !== "play" || i % 15 !== 0) continue;
+      for (let p = 0; p < g.bodies.length; p++)
+        for (let q = p + 1; q < g.bodies.length; q++) {
+          samples += 1;
+          if (Math.hypot(g.bodies[p].x - g.bodies[q].x, g.bodies[p].y - g.bodies[q].y) < 1.5) close += 1;
+        }
+    }
+    expect(close / samples).toBeLessThan(0.002);
   });
 });

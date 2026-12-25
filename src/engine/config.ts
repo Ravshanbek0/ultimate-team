@@ -359,8 +359,8 @@ export const ARCADE = {
    * An opponent whose body is this close to a pass in flight gets one chance to cut it out: INTERCEPT_BASE plus the
    * difference between his tackling and the passer's skill (per INTERCEPT_SKILL_DIV), kept inside [MIN, MAX].
    */
-  INTERCEPT_RADIUS: 2.5,
-  INTERCEPT_BASE: 0.62,
+  INTERCEPT_RADIUS: 2.0,
+  INTERCEPT_BASE: 0.55,
   INTERCEPT_SKILL_DIV: 160,
   INTERCEPT_MIN: 0.35,
   INTERCEPT_MAX: 0.92,
@@ -387,6 +387,18 @@ export const ARCADE = {
   STUN_S: 0.6,
   /** Pass target search: within this cone (cosine) of the intended direction. */
   PASS_CONE_COS: 0.45,
+  /**
+   * How much the direction counts in picking a receiver (against how open he is): with the stick held the pass goes
+   * to the team-mate you point at (PASS_AIM_WEIGHT), with the stick neutral the best-placed one in front of the
+   * carrier (PASS_FACING_WEIGHT). A pass's angle error is (1 - skill/100) * PASS_ANGLE_ERROR radians at most.
+   */
+  PASS_AIM_WEIGHT: 6,
+  PASS_FACING_WEIGHT: 2,
+  PASS_ANGLE_ERROR: 0.1,
+  /** Players keep at least this far from each other (they are pushed apart), so they do not pile up round the ball. */
+  PERSONAL_SPACE: 2.6,
+  /** The second player of a team goes for the ball only when it is this close to him. */
+  SECOND_CHASER_RANGE: 12,
   /** Shot aim: the joystick's vertical push moves the aim point this many units off the goal's centre at most. */
   AIM_RANGE: 6,
   /** A shot's angle error: SHOT_SPREAD_SKILL * (1 - skill/100) + SHOT_SPREAD_DIST * distance, times a uniform -1..1. */
@@ -395,8 +407,18 @@ export const ARCADE = {
   /** Goalkeeper: reaction delay, dive speed and reach (reach grows with his rating). */
   GK_REACTION_S: 0.22,
   GK_DIVE_SPEED: 17,
-  GK_REACH_BASE: 2.9,
-  GK_REACH_PER_RATING: 0.021,
+  GK_REACH_BASE: 2.5,
+  GK_REACH_PER_RATING: 0.017,
+  /**
+   * The keeper does not know exactly where a shot will cross: he dives to the crossing point plus a random error of up
+   * to GK_READ_ERROR * (105 - rating) / 30 units (that factor kept inside [0.4, 1.6]), so a weaker keeper misjudges more.
+   */
+  GK_READ_ERROR: 1.6,
+  /**
+   * A shot placed near a post is harder to reach: his reach shrinks by up to this share as the crossing point moves from
+   * 2 units to 4 units off the goal's centre (the post), so a well-aimed corner shot beats a keeper who stays in the middle.
+   */
+  GK_CORNER_PENALTY: 0.4,
   /** A shot's chance to be blocked by a defender whose body is on its line. */
   BLOCK_CHANCE: 0.22,
   /** The computer plays your player for you while you give no input: after this long without the ball / with the ball. */
@@ -404,10 +426,12 @@ export const ARCADE = {
   ASSIST_IDLE_BALL_S: 1.5,
   /** Computer players think this often (seconds, with jitter). */
   AI_THINK_S: 0.3,
-  AI_SHOOT_RANGE: 21,
+  AI_SHOOT_RANGE: 18,
+  /** The computer's base eagerness to shoot once inside the range (added to a term that grows as he gets closer). */
+  AI_SHOOT_BASE: 0.05,
   /** How far team shape follows the ball (0 = not at all) and how far attackers push up / defenders drop. */
-  SHAPE_FOLLOW_X: 0.42,
-  SHAPE_FOLLOW_Y: 0.22,
+  SHAPE_FOLLOW_X: 0.32,
+  SHAPE_FOLLOW_Y: 0.14,
   SHAPE_PUSH: 8,
   /** Line shift for the pre-match tactic (units towards the opponent's goal), and the computer's pressing intensity. */
   TACTIC_LINE: { attacking: 4, balanced: 0, defensive: -4 },

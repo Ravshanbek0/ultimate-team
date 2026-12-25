@@ -67,6 +67,8 @@ export interface Flight {
   /** Where a shot will cross the goal line, and whether that is between the posts. */
   crossY: number;
   onTarget: boolean;
+  /** How far (-1..1 of the keeper's read error) the keeper misjudges where this shot will cross. */
+  gkErr: number;
 }
 
 export interface Ball {
@@ -216,7 +218,7 @@ export function laneBlockers(g: ArcadeGame, from: Body, x: number, y: number): n
 }
 
 /** A rough "how good is this pass option" score; higher is better. */
-function passScore(g: ArcadeGame, from: Body, to: Body, dirX: number, dirY: number, minCos: number): number | null {
+function passScore(g: ArcadeGame, from: Body, to: Body, dirX: number, dirY: number, minCos: number, aimWeight: number): number | null {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   const d = Math.hypot(dx, dy);
@@ -228,7 +230,7 @@ function passScore(g: ArcadeGame, from: Body, to: Body, dirX: number, dirY: numb
     if (o.side === from.side) continue;
     open = Math.min(open, dist(o.x, o.y, to.x, to.y));
   }
-  return cos * 2 + Math.min(open, 12) * 0.08 - d * 0.012 - laneBlockers(g, from, to.x, to.y) * ARCADE.LANE_PENALTY;
+  return cos * aimWeight + Math.min(open, 12) * 0.08 - d * 0.012 - laneBlockers(g, from, to.x, to.y) * ARCADE.LANE_PENALTY;
 }
 
 /**
@@ -240,6 +242,8 @@ export function kickPass(g: ArcadeGame, idx: number, dirX: number, dirY: number,
   const from = g.bodies[idx];
   let dx = dirX;
   let dy = dirY;
+  // a stick held on purpose decides who gets the ball; a neutral stick leaves it to the best-placed team-mate in front
+  const aimWeight = Math.hypot(dx, dy) >= 0.5 ? ARCADE.PASS_AIM_WEIGHT : ARCADE.PASS_FACING_WEIGHT;
   if (Math.hypot(dx, dy) < 0.2) {
     dx = from.fx;
     dy = from.fy;
@@ -256,7 +260,7 @@ export function kickPass(g: ArcadeGame, idx: number, dirX: number, dirY: number,
     let best = -Infinity;
     for (const m of g.bodies) {
       if (m.side !== from.side || m.index === idx || m.pos === "GK") continue;
-      const s = passScore(g, from, m, dx, dy, minCos);
+      const s = passScore(g, from, m, dx, dy, minCos, aimWeight);
       if (s !== null && s > best) {
         best = s;
         target = m.index;
@@ -281,7 +285,7 @@ export function kickPass(g: ArcadeGame, idx: number, dirX: number, dirY: number,
   }
   const ax = aimX - from.x;
   const ay = aimY - from.y;
-  const angle = Math.atan2(ay, ax) + (g.rng() - 0.5) * 2 * ((100 - from.passSkill) / 100) * 0.16;
+  const angle = Math.atan2(ay, ax) + (g.rng() - 0.5) * 2 * ((100 - from.passSkill) / 100) * ARCADE.PASS_ANGLE_ERROR;
   release(g, idx, Math.cos(angle) * speed, Math.sin(angle) * speed, {
     kind: "pass",
     side: from.side,
@@ -291,6 +295,7 @@ export function kickPass(g: ArcadeGame, idx: number, dirX: number, dirY: number,
     tried: [],
     crossY: 0,
     onTarget: false,
+    gkErr: 0,
   });
   return target;
 }
@@ -332,6 +337,7 @@ export function kickShot(g: ArcadeGame, idx: number, aimDy: number): void {
     tried: [],
     crossY: crossY ?? GOAL_MID,
     onTarget,
+    gkErr: g.rng() * 2 - 1,
   });
   emit(g, "shot", from.side);
 }

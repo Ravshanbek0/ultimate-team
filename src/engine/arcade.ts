@@ -293,8 +293,8 @@ function moveBodies(g: ArcadeGame, inputs: Record<Side, ArcadeInput>, dt: number
       const p = g.bodies[i];
       const q = g.bodies[j];
       const d = dist(p.x, p.y, q.x, q.y);
-      if (d < 1.5 && d > 0.001) {
-        const push = (1.5 - d) * 0.5;
+      if (d < ARCADE.PERSONAL_SPACE && d > 0.001) {
+        const push = (ARCADE.PERSONAL_SPACE - d) * 0.5;
         const ux = (p.x - q.x) / d;
         const uy = (p.y - q.y) / d;
         p.x += ux * push;
@@ -391,7 +391,9 @@ function moveBall(g: ArcadeGame, dt: number): void {
     const flight = ball.flight;
     if (yAt >= GOAL_Y_MIN && yAt <= GOAL_Y_MAX && flight && flight.kind === "shot" && flight.side !== defending) {
       const keeper = g.bodies.find((b) => b.side === defending && b.pos === "GK")!;
-      const reach = (ARCADE.GK_REACH_BASE + keeper.gkSkill * ARCADE.GK_REACH_PER_RATING) * (0.7 + g.rng() * 0.45);
+      const corner = clamp((Math.abs(yAt - GOAL_MID) - 2) / 2, 0, 1);
+      const reach =
+        (ARCADE.GK_REACH_BASE + keeper.gkSkill * ARCADE.GK_REACH_PER_RATING) * (0.7 + g.rng() * 0.45) * (1 - ARCADE.GK_CORNER_PENALTY * corner);
       if (Math.abs(keeper.y - yAt) <= reach) {
         // saved: held about two times in three, otherwise pushed back into play
         emit(g, "save", defending);

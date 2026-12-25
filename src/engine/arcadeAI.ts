@@ -52,7 +52,9 @@ function goalkeeper(g: ArcadeGame, b: Body): void {
   // a shot at my goal: dive towards where it will cross, after a short reaction delay
   if (flight && flight.kind === "shot" && flight.side !== b.side && flight.onTarget && flight.age > ARCADE.GK_REACTION_S) {
     b.tx = lineX;
-    b.ty = clamp(flight.crossY, GOAL_Y_MIN - 1, GOAL_Y_MAX + 1);
+    // he cannot read the shot perfectly: a weaker keeper dives further off the real crossing point
+    const err = ARCADE.GK_READ_ERROR * clamp((105 - b.gkSkill) / 30, 0.4, 1.6);
+    b.ty = clamp(flight.crossY + flight.gkErr * err, GOAL_Y_MIN - 1, GOAL_Y_MAX + 1);
     return;
   }
   const ballDist = Math.abs(g.ball.x - lineX);
@@ -126,7 +128,7 @@ function offBall(g: ArcadeGame, b: Body, chasers: Record<"A" | "B", number[]>, c
     const rank = chasers[b.side].indexOf(b.index);
     const d = dist(b.x, b.y, g.ball.x, g.ball.y);
     // the closest player goes for the ball; the second joins in when the other team has it close to him
-    if (rank === 0 || (rank === 1 && ownerSide !== null && d < 16)) {
+    if (rank === 0 || (rank === 1 && ownerSide !== null && d < ARCADE.SECOND_CHASER_RANGE)) {
       const lead = 0.18;
       b.tx = g.ball.x + g.ball.vx * lead;
       b.ty = g.ball.y + g.ball.vy * lead;
@@ -189,7 +191,7 @@ function carrier(g: ArcadeGame, b: Body, dt: number): void {
 
   // shoot when close enough, more eagerly the closer and the better the finisher
   if (dGoal < ARCADE.AI_SHOOT_RANGE) {
-    const eager = (1 - dGoal / ARCADE.AI_SHOOT_RANGE) * 0.8 + 0.25 + (b.shotSkill - 70) / 250;
+    const eager = (1 - dGoal / ARCADE.AI_SHOOT_RANGE) * 0.8 + ARCADE.AI_SHOOT_BASE + (b.shotSkill - 70) / 250;
     if (g.rng() < eager) {
       kickShot(g, b.index, (g.rng() - 0.5) * 1.6);
       return;

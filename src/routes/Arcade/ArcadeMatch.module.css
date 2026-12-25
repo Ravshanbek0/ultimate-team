@@ -339,6 +339,7 @@
   font-size: 0.6rem;
   line-height: 1.1;
   padding: 2px;
+  overflow: hidden;
   background: rgba(40, 50, 72, 0.9);
   border-width: 2px;
 }

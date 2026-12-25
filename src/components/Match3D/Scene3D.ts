@@ -54,7 +54,7 @@ export type CameraMode = "follow" | "wide";
 const KIT_MINE = { shirt: 0x2f6df0, shorts: 0xf5f7fb, keeper: 0x16c7d9 };
 const KIT_THEIRS = { shirt: 0xe23a3a, shorts: 0x1c2230, keeper: 0xf0a020 };
 const SKIN = [0xf1c9a5, 0xd9a47a, 0xa8714a, 0x6b4328];
-const SCALE = 1.35; // players are drawn a little larger than life so they read on a phone
+const SCALE = 0.9; // players are drawn somewhat larger than life so they read on a phone, but small enough that the pitch feels wide
 
 function pitchTexture(): CanvasTexture {
   const w = 2048;
@@ -193,7 +193,7 @@ export class Scene3D {
     const pitch = new Mesh(new PlaneGeometry(PITCH_W, PITCH_H), new MeshBasicMaterial({ map: this.pitchTex }));
     pitch.rotation.x = -Math.PI / 2;
     this.scene.add(pitch);
-    const apron = new Mesh(new PlaneGeometry(PITCH_W + 40, PITCH_H + 34), new MeshBasicMaterial({ color: 0x145c33 }));
+    const apron = new Mesh(new PlaneGeometry(PITCH_W + 22, PITCH_H + 18), new MeshBasicMaterial({ color: 0x145c33 }));
     apron.rotation.x = -Math.PI / 2;
     apron.position.y = -0.03;
     this.scene.add(apron);
@@ -202,9 +202,9 @@ export class Scene3D {
     this.buildStands();
     this.buildGoals();
 
-    this.ball = new Mesh(new SphereGeometry(0.62, 16, 12), new MeshLambertMaterial({ color: 0xfafafa }));
+    this.ball = new Mesh(new SphereGeometry(0.5, 16, 12), new MeshLambertMaterial({ color: 0xfafafa }));
     this.scene.add(this.ball);
-    this.ballShadow = new Mesh(new CircleGeometry(0.7, 16), new MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 }));
+    this.ballShadow = new Mesh(new CircleGeometry(0.55, 16), new MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 }));
     this.ballShadow.rotation.x = -Math.PI / 2;
     this.scene.add(this.ballShadow);
 
@@ -228,21 +228,21 @@ export class Scene3D {
     const wallMat = new MeshLambertMaterial({ color: 0x232b3f });
     const addStand = (w: number, x: number, z: number, rotY: number, tilt: number) => {
       const g = new Group();
-      const slope = new Mesh(new PlaneGeometry(w, 18), mat);
-      slope.position.set(0, 8, 0);
+      const slope = new Mesh(new PlaneGeometry(w, 10), mat);
+      slope.position.set(0, 4.6, 0);
       slope.rotation.x = -tilt;
       g.add(slope);
       const wall = new Mesh(new BoxGeometry(w, 2.2, 0.6), wallMat);
-      wall.position.set(0, 1.1, 5);
+      wall.position.set(0, 1.1, 3);
       g.add(wall);
       g.position.set(x, 0, z);
       g.rotation.y = rotY;
       this.scene.add(g);
     };
-    addStand(PITCH_W + 40, 0, -(PITCH_H / 2 + 12), 0, 0.9);
-    addStand(PITCH_W + 40, 0, PITCH_H / 2 + 12, Math.PI, 0.9);
-    addStand(PITCH_H + 34, -(PITCH_W / 2 + 14), 0, Math.PI / 2, 0.9);
-    addStand(PITCH_H + 34, PITCH_W / 2 + 14, 0, -Math.PI / 2, 0.9);
+    addStand(PITCH_W + 22, 0, -(PITCH_H / 2 + 7), 0, 0.8);
+    addStand(PITCH_W + 22, 0, PITCH_H / 2 + 7, Math.PI, 0.8);
+    addStand(PITCH_H + 18, -(PITCH_W / 2 + 8), 0, Math.PI / 2, 0.8);
+    addStand(PITCH_H + 18, PITCH_W / 2 + 8, 0, -Math.PI / 2, 0.8);
   }
 
   private buildGoals(): void {
@@ -412,8 +412,8 @@ export class Scene3D {
     this.camZ += (bz * 0.35 - this.camZ) * k;
     const halfWidth = portrait ? 20 : 36;
     const x = Math.max(-PITCH_W / 2 + halfWidth - 8, Math.min(PITCH_W / 2 - halfWidth + 8, this.camX));
-    const height = portrait ? 30 : 25;
-    const back = portrait ? 38 : 34;
+    const height = portrait ? 33 : 28;
+    const back = portrait ? 42 : 38;
     this.camera.fov = portrait ? 56 : 46;
     this.camera.position.set(x, height, back + this.camZ * 0.4);
     this.camera.lookAt(x, 0, this.camZ * 0.6 - 2);
