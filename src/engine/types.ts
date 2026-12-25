@@ -12,6 +12,11 @@ export interface Player {
   defense: number;
   gk?: number;
   priceM?: number;
+  /**
+   * The club the player plays for (a short id such as "real-madrid"); teammates at the same club get a chemistry link
+   * (engine/chemistry.ts). Optional: a player whose club is not known simply has none and links with nobody.
+   */
+  club?: string;
 }
 
 export interface Squad {

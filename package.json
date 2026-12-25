@@ -14,6 +14,7 @@
     "simulate-draft": "tsx scripts/simulate-draft.ts",
     "build-ratings": "tsx scripts/build-ratings.ts",
     "build-ucl-data": "tsx scripts/build-ucl-data.ts",
+    "assign-wc-clubs": "tsx scripts/assign-wc-clubs.ts",
     "preview": "vite preview"
   },
   "dependencies": {

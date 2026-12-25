@@ -64,9 +64,19 @@ export function steepenMismatch(gap: number): number {
   return beyond > 0 ? gap + Math.sign(gap) * beyond * MISMATCH_EXTRA : gap;
 }
 
-export function computeLambda(attack: number, opponentDefense: number, isHome: boolean): number {
+/**
+ * Expected goals of one team. `scale` is how many rating points make the goal rate e times larger (a smaller one lets
+ * a rating gap count for more), `baseGoals` the rate at an attack-minus-defence gap of 0; both default to the global model.
+ */
+export function computeLambda(
+  attack: number,
+  opponentDefense: number,
+  isHome: boolean,
+  scale: number = SCALE,
+  baseGoals: number = BASE_GOALS,
+): number {
   const gap = steepenMismatch(attack - opponentDefense);
-  const raw = BASE_GOALS * Math.exp(gap / SCALE) * (isHome ? HOME_ADV : 1);
+  const raw = baseGoals * Math.exp(gap / scale) * (isHome ? HOME_ADV : 1);
   return Math.min(LAMBDA_MAX, Math.max(LAMBDA_MIN, raw));
 }
 

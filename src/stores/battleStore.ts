@@ -26,7 +26,7 @@ import {
   type ShootoutState,
 } from "../engine/penalty";
 import { mulberry32, hashSeed } from "../engine/rng";
-import { AUCTION_TOTAL_MS } from "../engine/config";
+import { AUCTION_TOTAL_MS, DUEL_1V1_MODEL } from "../engine/config";
 import { getCurrentUser, signInWithEmail, signUpWithEmail, subscribeToAuthUser } from "../firebase/auth";
 import {
   createRoom,
@@ -59,6 +59,9 @@ const PLAYERS = playersData as Player[];
 const PLAYERS_BY_ID = new Map(PLAYERS.map((p) => [p.id, p]));
 /** Lots (and auto-fill picks) come only from well-known, high-rated players. */
 const AUCTION_PLAYERS = auctionPool(PLAYERS);
+
+/** The goal model of every 1v1 report (see `DUEL_1V1_MODEL`): both clients must pass the same options. */
+const DUEL_1V1_OPTIONS = { scale: DUEL_1V1_MODEL.SCALE, baseGoals: DUEL_1V1_MODEL.BASE_GOALS };
 
 const SAVED_ROOM_KEY = "ultimate-xi.activeRoom";
 
@@ -469,7 +472,7 @@ export const useBattleStore = create<BattleState>((set, get) => ({
 
     // The score is the same draw as before (rng seed + 1, side A then B); the rest of the report is
     // descriptive detail from a separate rng, so it can never change the result or its hash.
-    const report = simulateDuel(room.seed, xiA, xiB);
+    const report = simulateDuel(room.seed, xiA, xiB, DUEL_1V1_OPTIONS);
     const myGoals = mySide === "A" ? report.goalsA : report.goalsB;
     const opponentGoals = mySide === "A" ? report.goalsB : report.goalsA;
 
@@ -627,7 +630,7 @@ function applyPlayed(
   const mine = buildXI(finalState, mySide);
   const theirs = buildXI(finalState, mySide === "A" ? "B" : "A");
   if (mine.length === 0 || theirs.length === 0) return null;
-  const report = simulateDuel(hashSeed(`${room.seed}#played${mySide}`), mine, theirs, { played });
+  const report = simulateDuel(hashSeed(`${room.seed}#played${mySide}`), mine, theirs, { ...DUEL_1V1_OPTIONS, played });
   const result: BattleMatchResult = {
     myGoals: report.goalsA,
     opponentGoals: report.goalsB,

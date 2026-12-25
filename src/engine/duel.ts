@@ -1,6 +1,7 @@
 import type { Player, Position, PositionLine } from "./types";
 import { createRng, mulberry32, weightedPick, type RNG } from "./rng";
 import { computeLambda, type Side } from "./match";
+import { buildVerdict, type DuelVerdict } from "./verdict";
 import { computeTeamStrength, effectiveRating, pickScorer, type XIEntry } from "./strength";
 import { allocateShots, generateGoalEvents, generateMatchStats, pickCornerTaker, type GoalHow, type MatchStats } from "./matchEvents";
 import { generateDiscipline, redCardFactor } from "./discipline";
@@ -9,7 +10,7 @@ import { lineAverage } from "./report";
 import { applyChemistry, computeChemistry, type Chemistry } from "./chemistry";
 import { computeLanes } from "./lanes";
 import { outcomeProbabilities, poissonPmf, poissonRandom, type OutcomeProbabilities } from "./poisson";
-import { ATTACK_WEIGHTS, DEFENSE_WEIGHTS, DISCIPLINE_MODEL, DUEL_MODEL, LANE_MODEL, LAMBDA_MAX, LAMBDA_MIN, PLAYER_RATING_MODEL, POSITION_LINES, TACTIC_MODEL, type Tactic } from "./config";
+import { ATTACK_WEIGHTS, BASE_GOALS, DEFENSE_WEIGHTS, DISCIPLINE_MODEL, DUEL_MODEL, LANE_MODEL, LAMBDA_MAX, LAMBDA_MIN, PLAYER_RATING_MODEL, POSITION_LINES, SCALE, TACTIC_MODEL, type Tactic } from "./config";
 
 /**
  * 1v1 duel match report. Pure and deterministic from the room seed and the two XIs, so both clients
@@ -151,6 +152,10 @@ export interface DuelReport {
   areas: DuelArea[];
   /** The individual duels of each team's attackers, with how many each won in this match. */
   duels: Record<Side, DuelLane[]>;
+  /** Exact split of the goal margin into model steps and finishing, plus the decisive players (see verdict.ts). */
+  verdict: DuelVerdict;
+  /** The goal-model constants this report was drawn with (the 1v1 uses its own, see `DUEL_1V1_MODEL`). */
+  formula: { scale: number; baseGoals: number };
 }
 
 /** One attacker against his markers: the odds the model used and the duels that were played in this match. */
@@ -495,7 +500,9 @@ function buildReasons(ctx: ReasonContext): DuelReason[] {
   else if (ownRed) add(winner, "red_card_own", { name: ctx.playerName(ownRed.playerId), minute: ownRed.minute });
 
   if (winProb[winner] >= 0.5) add(winner, "forecast_fav", { pct: pct(winProb[winner]) });
-  else if (winProb[winner] < m.UPSET_PROB) add(winner, "upset", { pct: pct(winProb[winner]) });
+  else if (winProb[winner] < m.UPSET_PROB && winProb[loser] - winProb[winner] >= m.VERDICT_FAVOURITE_GAP) {
+    add(winner, "upset", { pct: pct(winProb[winner]) });
+  }
 
   if (xgLeader === winner) add(winner, "xg_edge", { xgWin: xgText(winner), xgLose: xgText(loser) });
   else if (xgLeader === loser) add(winner, "clinical", { xgWin: xgText(winner), xgLose: xgText(loser) });
@@ -567,6 +574,9 @@ export interface DuelOptions {
    * ratings, the explanation) is built around this result exactly as for a drawn one.
    */
   played?: PlayedMatch;
+  /** Overrides the match model's `SCALE` and `BASE_GOALS` (the 1v1 passes `DUEL_1V1_MODEL`, so the better squad wins more reliably); omitted = the global model. */
+  scale?: number;
+  baseGoals?: number;
 }
 
 export interface PlayedMatch {
@@ -590,10 +600,26 @@ function duelSetup(xiA: XIEntry[], xiB: XIEntry[], options: DuelOptions) {
   const strengthA = withTactic(applyChemistry(baseA, chemistry.A), "A");
   const strengthB = withTactic(applyChemistry(baseB, chemistry.B), "B");
   const xg: Record<Side, number> = {
-    A: computeLambda(strengthA.attack, strengthB.defense, options.home === "A"),
-    B: computeLambda(strengthB.attack, strengthA.defense, options.home === "B"),
+    A: computeLambda(strengthA.attack, strengthB.defense, options.home === "A", options.scale, options.baseGoals),
+    B: computeLambda(strengthB.attack, strengthA.defense, options.home === "B", options.scale, options.baseGoals),
   };
-  return { baseA, baseB, chemistry, lanes, strengthA, strengthB, xg, shift, edge };
+  // Expected goals after each step of the model (no home edge, + home, + chemistry, + duels, + tactic and edge): the last
+  // one is `xg`. The report uses the differences to show how much each step moved the goal margin (verdict.ts).
+  const base = { A: baseA, B: baseB };
+  const stages = (side: Side): [number, number, number, number, number] => {
+    const foe = other(side);
+    const home = options.home === side;
+    const a0 = base[side].attack;
+    const d0 = base[foe].defense;
+    const a1 = a0 + chemistry[side].attackBonus;
+    const d1 = d0 + chemistry[foe].defenseBonus;
+    const a2 = a1 + lanes[side].adjustment;
+    const a3 = a2 + shift(side).attack + edge(side);
+    const d3 = d1 + shift(foe).defense + edge(foe);
+    const l = (attack: number, defense: number, isHome: boolean) => computeLambda(attack, defense, isHome, options.scale, options.baseGoals);
+    return [l(a0, d0, false), l(a0, d0, home), l(a1, d1, home), l(a2, d1, home), l(a3, d3, home)];
+  };
+  return { baseA, baseB, chemistry, lanes, strengthA, strengthB, xg, shift, edge, stages: { A: stages("A"), B: stages("B") } };
 }
 
 /** Win/draw/loss odds and expected goals for a match-up, without playing it (for the pre-match screen). */
@@ -606,7 +632,7 @@ export function previewDuel(xiA: XIEntry[], xiB: XIEntry[], options: DuelOptions
 export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], options: DuelOptions = {}): DuelReport {
   const m = DUEL_MODEL;
   const rm = PLAYER_RATING_MODEL;
-  const { baseA, baseB, chemistry, lanes, strengthA, strengthB, shift, edge } = duelSetup(xiA, xiB, options);
+  const { baseA, baseB, chemistry, lanes, strengthA, strengthB, shift, edge, stages } = duelSetup(xiA, xiB, options);
   const xi: Record<Side, XIEntry[]> = { A: xiA, B: xiB };
 
   // Cards come first because a red card changes the match: the team that is a man down from that minute loses part of its
@@ -615,8 +641,8 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
 
   // Expected goals before kick-off (the forecast) and the ones the score is really drawn from (after any red card).
   const preXg: Record<Side, number> = {
-    A: computeLambda(strengthA.attack, strengthB.defense, options.home === "A"),
-    B: computeLambda(strengthB.attack, strengthA.defense, options.home === "B"),
+    A: computeLambda(strengthA.attack, strengthB.defense, options.home === "A", options.scale, options.baseGoals),
+    B: computeLambda(strengthB.attack, strengthA.defense, options.home === "B", options.scale, options.baseGoals),
   };
   const withCards = (side: Side) => Math.min(LAMBDA_MAX, Math.max(LAMBDA_MIN, preXg[side] * redCardFactor(discipline.cards, side)));
   const xg: Record<Side, number> = { A: withCards("A"), B: withCards("B") };
@@ -849,6 +875,10 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
     motmId: best?.playerId ?? null,
     motmSide: best?.side ?? null,
   });
+  const verdict = buildVerdict(
+    { goals, xgPre: preXg, xgFinal: xg, stages, forecast, moments, players, duels, playerName: (id) => nameById.get(id) ?? id },
+    best?.playerId ?? null,
+  );
 
   const modelSide = (base: typeof baseA, chem: Chemistry, final: typeof strengthA, side: Side): DuelModelSide => ({
     attack: round1(base.attack),
@@ -881,5 +911,7 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
     chemistry,
     areas,
     duels,
+    verdict,
+    formula: { scale: options.scale ?? SCALE, baseGoals: options.baseGoals ?? BASE_GOALS },
   };
 }

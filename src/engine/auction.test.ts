@@ -5,7 +5,7 @@ import type { Player } from "./types";
 import { createRng } from "./rng";
 import { priceFor } from "./pricing";
 import { positionPenalty } from "./strength";
-import { POSITION_PENALTY } from "./config";
+import { AUCTION_MIN_LOT_RATING, POSITION_LINES, POSITION_PENALTY } from "./config";
 import {
   auctionPool,
   autoFillRemaining,
@@ -453,7 +453,11 @@ describe("autoFillRemaining", () => {
 
 describe("auctionPool and position-aware reserve", () => {
   it("keeps only players rated at least AUCTION_MIN_LOT_RATING", () => {
-    const players = [makePlayer("low", 74), makePlayer("edge", 75), makePlayer("high", 90)];
+    const players = [
+      makePlayer("low", AUCTION_MIN_LOT_RATING - 1),
+      makePlayer("edge", AUCTION_MIN_LOT_RATING),
+      makePlayer("high", 90),
+    ];
     expect(auctionPool(players).map((p) => p.id)).toEqual(["edge", "high"]);
   });
 
@@ -540,7 +544,19 @@ describe("closing a lot as soon as nothing is left to wait for", () => {
   });
 });
 
-describe("every formation can be auctioned on the real 75+ pool", () => {
+describe("every formation can be auctioned on the real 80+ pool", () => {
+  it("the 1v1 pool is 80+ and still has enough players of every line for two full XIs", () => {
+    const pool = auctionPool(playersData as unknown as Player[]);
+    expect(AUCTION_MIN_LOT_RATING).toBe(80);
+    expect(pool.every((p) => p.rating >= 80)).toBe(true);
+    const line = (p: Player) => POSITION_LINES[p.positions[0]];
+    // the biggest need of any formation pair is 5 defenders and 5 midfielders per side
+    expect(pool.filter((p) => line(p) === "GK").length).toBeGreaterThanOrEqual(2);
+    expect(pool.filter((p) => line(p) === "DEF").length).toBeGreaterThanOrEqual(10);
+    expect(pool.filter((p) => line(p) === "MID").length).toBeGreaterThanOrEqual(10);
+    expect(pool.filter((p) => line(p) === "FWD").length).toBeGreaterThanOrEqual(6);
+  });
+
   const real = auctionPool(playersData as unknown as Player[]);
   const realById = new Map(real.map((p) => [p.id, p]));
   const names = Object.keys(FORMATIONS) as FormationName[];

@@ -5,12 +5,14 @@ import { traitsOf } from "./traits";
 
 /**
  * Team chemistry for the 1v1 duel: a small, capped adjustment to a team's attack and defense for how
- * well its eleven fit together. Two things are counted, both from data every player has:
+ * well its eleven fit together. Three things are counted:
  *  - nation links: players from the same national team in the same unit (defence unit: goalkeeper,
  *    back line, defensive midfield; attack unit: central/attacking midfield and forwards);
+ *  - club links: players of the same club in the same unit, worth more than a nation link (clubmates play
+ *    together every week). Only players whose club is known can link (`Player.club` is optional);
  *  - line cohesion: a line whose players are all about equally good plays as a unit, while a line
  *    with a big gap between best and weakest has a soft spot the opponent can attack.
- * It is deliberately small (at most +-2 rating points) so quality of players still decides most matches.
+ * It is deliberately small (at most +-3 rating points) so quality of players still decides most matches.
  */
 
 const DEFENSE_UNIT: Position[] = ["GK", "RB", "CB", "LB", "CDM"];
@@ -19,6 +21,12 @@ const COHESION_LINES: PositionLine[] = ["DEF", "MID", "FWD"];
 
 export interface NationLink {
   nation: string;
+  unit: "defense" | "attack";
+  names: string[];
+}
+
+export interface ClubLink {
+  club: string;
   unit: "defense" | "attack";
   names: string[];
 }
@@ -50,6 +58,8 @@ export interface Chemistry {
   attackBonus: number;
   defenseBonus: number;
   nationLinks: NationLink[];
+  /** Clubmates in the same unit; what they added is part of attackBonus/defenseBonus (see `linkBonus`). */
+  clubLinks: ClubLink[];
   cohesion: CohesionNote[];
   clashes: StyleClash[];
   synergies: StyleSynergy[];
@@ -95,29 +105,47 @@ function styleTerms(xi: XIEntry[]) {
   return { clashes, synergies, leaders: leaders.map((e) => e.player.name), leaderBonus, attack };
 }
 
+/** What the nation and club links of one unit add together (each capped on its own, then both together). */
+function linkBonus(nationLinks: number, clubLinks: number): number {
+  const m = CHEMISTRY_MODEL;
+  return Math.min(
+    m.LINK_UNIT_CAP,
+    Math.min(m.NATION_UNIT_CAP, nationLinks * m.NATION_LINK_BONUS) + Math.min(m.CLUB_UNIT_CAP, clubLinks * m.CLUB_LINK_BONUS),
+  );
+}
+
 export function computeChemistry(xi: XIEntry[]): Chemistry {
   const m = CHEMISTRY_MODEL;
   const nationLinks: NationLink[] = [];
-  const unitLinks = { defense: 0, attack: 0 };
+  const clubLinks: ClubLink[] = [];
+  const unitNation = { defense: 0, attack: 0 };
+  const unitClub = { defense: 0, attack: 0 };
 
   for (const [unit, positions] of [
     ["defense", DEFENSE_UNIT],
     ["attack", ATTACK_UNIT],
   ] as const) {
     const byNation = new Map<string, string[]>();
+    const byClub = new Map<string, string[]>();
     for (const { slot, player } of xi) {
       if (!positions.includes(slot.position)) continue;
       byNation.set(player.nation, [...(byNation.get(player.nation) ?? []), player.name]);
+      if (player.club) byClub.set(player.club, [...(byClub.get(player.club) ?? []), player.name]);
     }
     for (const [nation, names] of byNation) {
       if (names.length < 2) continue;
       nationLinks.push({ nation, unit, names });
-      unitLinks[unit] += names.length - 1;
+      unitNation[unit] += names.length - 1;
+    }
+    for (const [club, names] of byClub) {
+      if (names.length < 2) continue;
+      clubLinks.push({ club, unit, names });
+      unitClub[unit] += names.length - 1;
     }
   }
 
-  let attackBonus = Math.min(m.NATION_UNIT_CAP, unitLinks.attack * m.NATION_LINK_BONUS);
-  let defenseBonus = Math.min(m.NATION_UNIT_CAP, unitLinks.defense * m.NATION_LINK_BONUS);
+  let attackBonus = linkBonus(unitNation.attack, unitClub.attack);
+  let defenseBonus = linkBonus(unitNation.defense, unitClub.defense);
 
   const cohesion: CohesionNote[] = [];
   for (const line of COHESION_LINES) {
@@ -148,6 +176,7 @@ export function computeChemistry(xi: XIEntry[]): Chemistry {
     attackBonus: round2(cap(attackBonus)),
     defenseBonus: round2(cap(defenseBonus)),
     nationLinks,
+    clubLinks,
     cohesion,
     clashes: style.clashes,
     synergies: style.synergies,

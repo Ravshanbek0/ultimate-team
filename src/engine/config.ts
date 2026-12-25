@@ -143,9 +143,20 @@ export const AUCTION_BUDGET_DEFAULT_M = BUDGET_DEFAULT_M;
 
 /**
  * Only players rated at least this come up as 1v1 lots, so every lot is a recognisable,
- * high-calibre player (about 140 of the 528 players) and nobody has to bid on a 60-rated name.
+ * high-calibre player (68 of the 528 players: 8 goalkeepers, 20 defenders, 19 midfielders, 21 forwards)
+ * and nobody has to bid on a 70-rated name. Was 75 until the user asked for 80.
  */
-export const AUCTION_MIN_LOT_RATING = 75;
+export const AUCTION_MIN_LOT_RATING = 80;
+
+/**
+ * The goal model the 1v1 match is drawn from. The global `SCALE` 22 (tuned for the tournaments, section 30) makes
+ * two squads built from the same 80+ pool almost a coin flip: measured over 1,000 simulated auctions the average
+ * favourite had only a 40.5% win chance against 32.3% for the underdog, so the "worse" team won about every third
+ * match. A smaller scale lets a rating gap count for more; `BASE_GOALS` is raised with it so a match still has about
+ * 2.7 goals. Measured the same way: favourite 46.2%, draw 25.7%, underdog 28.0%, 2.68 goals a match. Used only by
+ * 1v1 (simulate and hand-played reports), never by the World Cup or the Champions League.
+ */
+export const DUEL_1V1_MODEL = { SCALE: 10, BASE_GOALS: 1.75 } as const;
 
 /** Minimum amount a new bid must exceed the current highest bid by. */
 export const AUCTION_BID_INCREMENT_M = 1;
@@ -246,6 +257,17 @@ export const DUEL_MODEL = {
   BIG_MARGIN: 3,
   /** The winner's pre-match win chance below this makes the result an upset. */
   UPSET_PROB: 0.33,
+  /**
+   * The "who decided it" verdict (engine/verdict.ts): win chances closer than this (10 points, e.g. 40% against 32%)
+   * mean there was no real favourite, so a win by the slightly lower side is "an even match", not "an upset".
+   */
+  VERDICT_FAVOURITE_GAP: 0.1,
+  /** A factor of the goal margin smaller than this (in goals) is not worth naming. */
+  VERDICT_FACTOR_MIN: 0.08,
+  /** A goalkeeper with at least this many saves is named as a decisive player. */
+  VERDICT_KEEPER_SAVES: 4,
+  /** An attacker who won at most this share of at least 3 duels was "held" by his markers. */
+  VERDICT_HELD_SHARE: 0.3,
   /** Combined chemistry gap (attack + defense points) worth mentioning as a reason. */
   CHEMISTRY_EDGE_MIN: 0.6,
   /** Attackers-minus-defenders gap in an attacking route worth mentioning as a reason. */
@@ -282,14 +304,22 @@ export const CHEMISTRY_MODEL = {
   /** Two players of the same nation in the same unit (defence: GK/back line/CDM; attack: midfield and forwards). */
   NATION_LINK_BONUS: 0.35,
   NATION_UNIT_CAP: 1.4,
+  /**
+   * Two players of the same club in the same unit. Worth more than a national-team link: clubmates train together every
+   * day, a national side only meets for a few weeks. A pair from the same club AND the same nation gets both.
+   */
+  CLUB_LINK_BONUS: 0.5,
+  CLUB_UNIT_CAP: 1.6,
+  /** Bound on what the nation and club links of one unit can add together. */
+  LINK_UNIT_CAP: 2,
   /** A line whose players are within this many effective-rating points of each other plays as a unit. */
   COHESIVE_MAX_SPREAD: 4,
   COHESIVE_BONUS: 0.4,
   /** A line with a gap this big between its best and weakest player has a spot to attack. */
   UNEVEN_MIN_SPREAD: 9,
   UNEVEN_PENALTY: -0.5,
-  /** Bounds on the total chemistry change to attack or to defense. */
-  TOTAL_CAP: 2.5,
+  /** Bounds on the total chemistry change to attack or to defense (was 2.5 before club links existed). */
+  TOTAL_CAP: 3,
 } as const;
 
 /** How long the live match broadcast spends on one match minute (90 minutes then take about 18 seconds). */

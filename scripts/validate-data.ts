@@ -18,6 +18,10 @@ function fail(message: string): void {
 
 const playerIds = new Set(players.map((p) => p.id));
 if (playerIds.size !== players.length) fail("Duplicate player id in players.json");
+for (const p of players) {
+  const club = (p as { club?: unknown }).club;
+  if (club !== undefined && (typeof club !== "string" || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(club))) fail(`World Cup player ${p.id} has an invalid club id ${JSON.stringify(club)}`);
+}
 
 for (const squad of squads) {
   const lineCounts: Record<"GK" | "DEF" | "MID" | "FWD", number> = { GK: 0, DEF: 0, MID: 0, FWD: 0 };
@@ -96,6 +100,7 @@ for (const squad of squads) {
     for (const id of squad.playerIds) {
       const p = uclById.get(id);
       if (!p) { fail(`UCL club ${squad.id} references unknown player "${id}"`); continue; }
+      if ((p as { club?: string }).club !== squad.id.replace(/-ucl$/, "")) fail(`UCL player ${id} has club ${JSON.stringify((p as { club?: string }).club)}, expected its squad's "${squad.id.replace(/-ucl$/, "")}"`);
       if (used.has(id)) fail(`UCL player ${id} is in two clubs`);
       used.add(id);
       lines[POSITION_LINES[p.positions[0] as Position]]++;

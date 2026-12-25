@@ -9,7 +9,8 @@
     "rating": 70,
     "attack": 20,
     "defense": 50,
-    "gk": 70
+    "gk": 70,
+    "club": "psv"
   },
   {
     "id": "tomas-holes-26",
@@ -20,7 +21,8 @@
     ],
     "rating": 66,
     "attack": 41,
-    "defense": 74
+    "defense": 74,
+    "club": "slavia"
   },
   {
     "id": "robin-hranac-26",
@@ -86,7 +88,8 @@
     ],
     "rating": 67,
     "attack": 67,
-    "defense": 47
+    "defense": 47,
+    "club": "slavia"
   },
   {
     "id": "michal-sadilek-26",
@@ -97,7 +100,8 @@
     ],
     "rating": 66,
     "attack": 58,
-    "defense": 58
+    "defense": 58,
+    "club": "slavia"
   },
   {
     "id": "patrik-schick-26",
@@ -197,7 +201,8 @@
     ],
     "rating": 68,
     "attack": 60,
-    "defense": 60
+    "defense": 60,
+    "club": "betis"
   },
   {
     "id": "gilberto-mora-26",
@@ -386,7 +391,8 @@
     ],
     "rating": 60,
     "attack": 35,
-    "defense": 68
+    "defense": 68,
+    "club": "club-brugge"
   },
   {
     "id": "kim-min-jae-26",
@@ -397,7 +403,8 @@
     ],
     "rating": 78,
     "attack": 53,
-    "defense": 86
+    "defense": 86,
+    "club": "bayern"
   },
   {
     "id": "lee-tae-seok-26",
@@ -441,7 +448,8 @@
     ],
     "rating": 74,
     "attack": 66,
-    "defense": 66
+    "defense": 66,
+    "club": "porto"
   },
   {
     "id": "paik-seung-ho-26",
@@ -474,7 +482,8 @@
     ],
     "rating": 79,
     "attack": 81,
-    "defense": 54
+    "defense": 54,
+    "club": "atletico"
   },
   {
     "id": "son-heung-min-26",
@@ -485,7 +494,8 @@
     ],
     "rating": 82,
     "attack": 84,
-    "defense": 57
+    "defense": 57,
+    "club": "lafc"
   },
   {
     "id": "nikola-vasilj-26",
@@ -574,7 +584,8 @@
     ],
     "rating": 70,
     "attack": 75,
-    "defense": 40
+    "defense": 40,
+    "club": "stuttgart"
   },
   {
     "id": "edin-dzeko-26",
@@ -607,7 +618,8 @@
     ],
     "rating": 72,
     "attack": 74,
-    "defense": 47
+    "defense": 47,
+    "club": "psv"
   },
   {
     "id": "dayne-st-clair-26",
@@ -707,7 +719,8 @@
     ],
     "rating": 84,
     "attack": 89,
-    "defense": 54
+    "defense": 54,
+    "club": "atletico"
   },
   {
     "id": "tani-oluwaseyi-26",
@@ -718,7 +731,8 @@
     ],
     "rating": 70,
     "attack": 75,
-    "defense": 40
+    "defense": 40,
+    "club": "villarreal"
   },
   {
     "id": "tajon-buchanan-26",
@@ -729,7 +743,8 @@
     ],
     "rating": 72,
     "attack": 74,
-    "defense": 47
+    "defense": 47,
+    "club": "villarreal"
   },
   {
     "id": "mahmud-abunada-26",
@@ -863,7 +878,8 @@
     "rating": 82,
     "attack": 32,
     "defense": 62,
-    "gk": 82
+    "gk": 82,
+    "club": "dortmund"
   },
   {
     "id": "nico-elvedi-26",
@@ -885,7 +901,8 @@
     ],
     "rating": 80,
     "attack": 55,
-    "defense": 88
+    "defense": 88,
+    "club": "inter"
   },
   {
     "id": "ricardo-rodriguez-26",
@@ -996,7 +1013,8 @@
     ],
     "rating": 84,
     "attack": 59,
-    "defense": 92
+    "defense": 92,
+    "club": "arsenal"
   },
   {
     "id": "marquinhos-26",
@@ -1007,7 +1025,8 @@
     ],
     "rating": 82,
     "attack": 57,
-    "defense": 90
+    "defense": 90,
+    "club": "psg"
   },
   {
     "id": "danilo-luiz-26",
@@ -1051,7 +1070,8 @@
     ],
     "rating": 80,
     "attack": 72,
-    "defense": 72
+    "defense": 72,
+    "club": "arsenal"
   },
   {
     "id": "lucas-paqueta-26",
@@ -1073,7 +1093,8 @@
     ],
     "rating": 84,
     "attack": 86,
-    "defense": 59
+    "defense": 59,
+    "club": "real-madrid"
   },
   {
     "id": "matheus-cunha-26",
@@ -1084,7 +1105,8 @@
     ],
     "rating": 77,
     "attack": 82,
-    "defense": 47
+    "defense": 47,
+    "club": "man-united"
   },
   {
     "id": "rayan-26",
@@ -1240,7 +1262,8 @@
     ],
     "rating": 85,
     "attack": 70,
-    "defense": 87
+    "defense": 87,
+    "club": "psg"
   },
   {
     "id": "noussair-mazraoui-26",
@@ -1317,7 +1340,8 @@
     ],
     "rating": 76,
     "attack": 76,
-    "defense": 56
+    "defense": 56,
+    "club": "stuttgart"
   },
   {
     "id": "neil-el-aynaoui-26",
@@ -1328,7 +1352,8 @@
     ],
     "rating": 71,
     "attack": 63,
-    "defense": 63
+    "defense": 63,
+    "club": "leipzig"
   },
   {
     "id": "brahim-diaz-26",
@@ -1406,7 +1431,8 @@
     ],
     "rating": 81,
     "attack": 73,
-    "defense": 73
+    "defense": 73,
+    "club": "napoli"
   },
   {
     "id": "john-mcginn-26",
@@ -1417,7 +1443,8 @@
     ],
     "rating": 74,
     "attack": 66,
-    "defense": 66
+    "defense": 66,
+    "club": "aston-villa"
   },
   {
     "id": "lewis-ferguson-26",
@@ -1583,7 +1610,8 @@
     ],
     "rating": 65,
     "attack": 67,
-    "defense": 40
+    "defense": 40,
+    "club": "sporting"
   },
   {
     "id": "orlando-gill-26",
@@ -1595,7 +1623,8 @@
     "rating": 63,
     "attack": 13,
     "defense": 43,
-    "gk": 63
+    "gk": 63,
+    "club": "lille"
   },
   {
     "id": "omar-alderete-26",
@@ -1717,7 +1746,8 @@
     "rating": 71,
     "attack": 21,
     "defense": 51,
-    "gk": 71
+    "gk": 71,
+    "club": "galatasaray"
   },
   {
     "id": "zeki-celik-26",
@@ -1750,7 +1780,8 @@
     ],
     "rating": 72,
     "attack": 47,
-    "defense": 80
+    "defense": 80,
+    "club": "galatasaray"
   },
   {
     "id": "ferdi-kad-oglu-26",
@@ -1783,7 +1814,8 @@
     ],
     "rating": 82,
     "attack": 67,
-    "defense": 87
+    "defense": 87,
+    "club": "inter"
   },
   {
     "id": "ismail-yuksek-26",
@@ -1794,7 +1826,8 @@
     ],
     "rating": 68,
     "attack": 53,
-    "defense": 73
+    "defense": 73,
+    "club": "fenerbahce"
   },
   {
     "id": "kerem-akturkoglu-26",
@@ -1805,7 +1838,8 @@
     ],
     "rating": 74,
     "attack": 76,
-    "defense": 49
+    "defense": 49,
+    "club": "fenerbahce"
   },
   {
     "id": "arda-guler-26",
@@ -1816,7 +1850,8 @@
     ],
     "rating": 82,
     "attack": 84,
-    "defense": 57
+    "defense": 57,
+    "club": "real-madrid"
   },
   {
     "id": "bar-s-alper-y-lmaz-26",
@@ -1850,7 +1885,8 @@
     ],
     "rating": 73,
     "attack": 58,
-    "defense": 75
+    "defense": 75,
+    "club": "psv"
   },
   {
     "id": "chris-richards-26",
@@ -1894,7 +1930,8 @@
     ],
     "rating": 67,
     "attack": 52,
-    "defense": 69
+    "defense": 69,
+    "club": "villarreal"
   },
   {
     "id": "tyler-adams-26",
@@ -1938,7 +1975,8 @@
     ],
     "rating": 82,
     "attack": 84,
-    "defense": 57
+    "defense": 57,
+    "club": "ac-milan"
   },
   {
     "id": "folarin-balogun-26",
@@ -1994,7 +2032,8 @@
     ],
     "rating": 68,
     "attack": 43,
-    "defense": 76
+    "defense": 76,
+    "club": "psv"
   },
   {
     "id": "deveron-fonville-26",
@@ -2094,7 +2133,8 @@
     ],
     "rating": 79,
     "attack": 64,
-    "defense": 81
+    "defense": 81,
+    "club": "arsenal"
   },
   {
     "id": "joel-ordonez-26",
@@ -2105,7 +2145,8 @@
     ],
     "rating": 70,
     "attack": 45,
-    "defense": 78
+    "defense": 78,
+    "club": "club-brugge"
   },
   {
     "id": "willian-pacho-26",
@@ -2116,7 +2157,8 @@
     ],
     "rating": 80,
     "attack": 55,
-    "defense": 88
+    "defense": 88,
+    "club": "psg"
   },
   {
     "id": "pedro-vite-26",
@@ -2149,7 +2191,8 @@
     ],
     "rating": 84,
     "attack": 69,
-    "defense": 89
+    "defense": 89,
+    "club": "chelsea"
   },
   {
     "id": "john-yeboah-26",
@@ -2205,7 +2248,8 @@
     "rating": 76,
     "attack": 26,
     "defense": 56,
-    "gk": 76
+    "gk": 76,
+    "club": "bayern"
   },
   {
     "id": "antonio-rudiger-26",
@@ -2216,7 +2260,8 @@
     ],
     "rating": 80,
     "attack": 55,
-    "defense": 88
+    "defense": 88,
+    "club": "real-madrid"
   },
   {
     "id": "jonathan-tah-26",
@@ -2227,7 +2272,8 @@
     ],
     "rating": 79,
     "attack": 54,
-    "defense": 87
+    "defense": 87,
+    "club": "bayern"
   },
   {
     "id": "joshua-kimmich-26",
@@ -2238,7 +2284,8 @@
     ],
     "rating": 87,
     "attack": 72,
-    "defense": 89
+    "defense": 89,
+    "club": "bayern"
   },
   {
     "id": "david-raum-26",
@@ -2249,7 +2296,8 @@
     ],
     "rating": 70,
     "attack": 55,
-    "defense": 72
+    "defense": 72,
+    "club": "leipzig"
   },
   {
     "id": "aleksandar-pavlovic-26",
@@ -2260,7 +2308,8 @@
     ],
     "rating": 78,
     "attack": 63,
-    "defense": 83
+    "defense": 83,
+    "club": "bayern"
   },
   {
     "id": "jamal-musiala-26",
@@ -2271,7 +2320,8 @@
     ],
     "rating": 87,
     "attack": 87,
-    "defense": 67
+    "defense": 67,
+    "club": "bayern"
   },
   {
     "id": "florian-wirtz-26",
@@ -2282,7 +2332,8 @@
     ],
     "rating": 84,
     "attack": 86,
-    "defense": 59
+    "defense": 59,
+    "club": "liverpool"
   },
   {
     "id": "leroy-sane-26",
@@ -2293,7 +2344,8 @@
     ],
     "rating": 76,
     "attack": 78,
-    "defense": 51
+    "defense": 51,
+    "club": "galatasaray"
   },
   {
     "id": "felix-nmecha-26",
@@ -2304,7 +2356,8 @@
     ],
     "rating": 72,
     "attack": 57,
-    "defense": 77
+    "defense": 77,
+    "club": "dortmund"
   },
   {
     "id": "kai-havertz-26",
@@ -2315,7 +2368,8 @@
     ],
     "rating": 78,
     "attack": 83,
-    "defense": 48
+    "defense": 48,
+    "club": "arsenal"
   },
   {
     "id": "yahia-fofana-26",
@@ -2415,7 +2469,8 @@
     ],
     "rating": 74,
     "attack": 79,
-    "defense": 44
+    "defense": 44,
+    "club": "inter"
   },
   {
     "id": "yan-diomande-26",
@@ -2437,7 +2492,8 @@
     ],
     "rating": 68,
     "attack": 70,
-    "defense": 43
+    "defense": 43,
+    "club": "villarreal"
   },
   {
     "id": "zion-suzuki-26",
@@ -2449,7 +2505,8 @@
     "rating": 68,
     "attack": 18,
     "defense": 48,
-    "gk": 68
+    "gk": 68,
+    "club": "aston-villa"
   },
   {
     "id": "ko-itakura-26",
@@ -2559,7 +2616,8 @@
     ],
     "rating": 74,
     "attack": 79,
-    "defense": 44
+    "defense": 44,
+    "club": "lille"
   },
   {
     "id": "bart-verbruggen-26",
@@ -2582,7 +2640,8 @@
     ],
     "rating": 84,
     "attack": 59,
-    "defense": 92
+    "defense": 92,
+    "club": "liverpool"
   },
   {
     "id": "jan-paul-van-hecke-26",
@@ -2604,7 +2663,8 @@
     ],
     "rating": 80,
     "attack": 55,
-    "defense": 88
+    "defense": 88,
+    "club": "tottenham"
   },
   {
     "id": "denzel-dumfries-26",
@@ -2626,7 +2686,8 @@
     ],
     "rating": 82,
     "attack": 74,
-    "defense": 74
+    "defense": 74,
+    "club": "liverpool"
   },
   {
     "id": "tijjani-reijnders-26",
@@ -2648,7 +2709,8 @@
     ],
     "rating": 79,
     "attack": 71,
-    "defense": 71
+    "defense": 71,
+    "club": "barcelona"
   },
   {
     "id": "cody-gakpo-26",
@@ -2659,7 +2721,8 @@
     ],
     "rating": 82,
     "attack": 84,
-    "defense": 57
+    "defense": 57,
+    "club": "liverpool"
   },
   {
     "id": "donyell-malen-26",
@@ -2670,7 +2733,8 @@
     ],
     "rating": 76,
     "attack": 81,
-    "defense": 46
+    "defense": 46,
+    "club": "roma"
   },
   {
     "id": "crysencio-summerville-26",
@@ -2715,7 +2779,8 @@
     ],
     "rating": 74,
     "attack": 49,
-    "defense": 82
+    "defense": 82,
+    "club": "aston-villa"
   },
   {
     "id": "isak-hien-26",
@@ -2792,7 +2857,8 @@
     ],
     "rating": 80,
     "attack": 85,
-    "defense": 50
+    "defense": 50,
+    "club": "liverpool"
   },
   {
     "id": "viktor-gyokeres-26",
@@ -2803,7 +2869,8 @@
     ],
     "rating": 79,
     "attack": 84,
-    "defense": 49
+    "defense": 49,
+    "club": "arsenal"
   },
   {
     "id": "aymen-dahmen-26",
@@ -2937,7 +3004,8 @@
     "rating": 86,
     "attack": 36,
     "defense": 66,
-    "gk": 86
+    "gk": 86,
+    "club": "real-madrid"
   },
   {
     "id": "brandon-mechele-26",
@@ -2948,7 +3016,8 @@
     ],
     "rating": 68,
     "attack": 43,
-    "defense": 76
+    "defense": 76,
+    "club": "club-brugge"
   },
   {
     "id": "maxim-de-cuyper-26",
@@ -2981,7 +3050,8 @@
     ],
     "rating": 65,
     "attack": 40,
-    "defense": 73
+    "defense": 73,
+    "club": "lille"
   },
   {
     "id": "kevin-de-bruyne-26",
@@ -2992,7 +3062,8 @@
     ],
     "rating": 82,
     "attack": 82,
-    "defense": 62
+    "defense": 62,
+    "club": "napoli"
   },
   {
     "id": "hans-vanaken-26",
@@ -3003,7 +3074,8 @@
     ],
     "rating": 72,
     "attack": 64,
-    "defense": 64
+    "defense": 64,
+    "club": "club-brugge"
   },
   {
     "id": "nicolas-raskin-26",
@@ -3036,7 +3108,8 @@
     ],
     "rating": 79,
     "attack": 81,
-    "defense": 54
+    "defense": 54,
+    "club": "man-city"
   },
   {
     "id": "charles-de-ketelaere-26",
@@ -3358,7 +3431,8 @@
     ],
     "rating": 65,
     "attack": 50,
-    "defense": 70
+    "defense": 70,
+    "club": "viking"
   },
   {
     "id": "marko-stamenic-26",
@@ -3669,7 +3743,8 @@
     "rating": 80,
     "attack": 30,
     "defense": 60,
-    "gk": 80
+    "gk": 80,
+    "club": "athletic-club"
   },
   {
     "id": "pedro-porro-26",
@@ -3702,7 +3777,8 @@
     ],
     "rating": 80,
     "attack": 55,
-    "defense": 88
+    "defense": 88,
+    "club": "barcelona"
   },
   {
     "id": "marc-cucurella-26",
@@ -3713,7 +3789,8 @@
     ],
     "rating": 77,
     "attack": 62,
-    "defense": 79
+    "defense": 79,
+    "club": "real-madrid"
   },
   {
     "id": "fabian-ruiz-26",
@@ -3724,7 +3801,8 @@
     ],
     "rating": 80,
     "attack": 72,
-    "defense": 72
+    "defense": 72,
+    "club": "psg"
   },
   {
     "id": "alex-baena-26",
@@ -3735,7 +3813,8 @@
     ],
     "rating": 76,
     "attack": 78,
-    "defense": 51
+    "defense": 51,
+    "club": "atletico"
   },
   {
     "id": "rodri-26",
@@ -3746,7 +3825,8 @@
     ],
     "rating": 87,
     "attack": 72,
-    "defense": 92
+    "defense": 92,
+    "club": "barcelona"
   },
   {
     "id": "dani-olmo-26",
@@ -3757,7 +3837,8 @@
     ],
     "rating": 81,
     "attack": 81,
-    "defense": 61
+    "defense": 61,
+    "club": "barcelona"
   },
   {
     "id": "lamine-yamal-26",
@@ -3769,7 +3850,8 @@
     "rating": 88,
     "attack": 90,
     "defense": 63,
-    "priceM": 200
+    "priceM": 200,
+    "club": "barcelona"
   },
   {
     "id": "mikel-oyarzabal-26",
@@ -3825,7 +3907,8 @@
     ],
     "rating": 74,
     "attack": 59,
-    "defense": 76
+    "defense": 76,
+    "club": "napoli"
   },
   {
     "id": "manuel-ugarte-26",
@@ -3836,7 +3919,8 @@
     ],
     "rating": 74,
     "attack": 59,
-    "defense": 79
+    "defense": 79,
+    "club": "man-united"
   },
   {
     "id": "rodrigo-bentancur-26",
@@ -3858,7 +3942,8 @@
     ],
     "rating": 84,
     "attack": 76,
-    "defense": 76
+    "defense": 76,
+    "club": "real-madrid"
   },
   {
     "id": "agustin-canobbio-26",
@@ -3880,7 +3965,8 @@
     ],
     "rating": 70,
     "attack": 72,
-    "defense": 45
+    "defense": 45,
+    "club": "sporting"
   },
   {
     "id": "juan-manuel-sanabria-26",
@@ -3914,7 +4000,8 @@
     "rating": 82,
     "attack": 32,
     "defense": 62,
-    "gk": 82
+    "gk": 82,
+    "club": "ac-milan"
   },
   {
     "id": "lucas-digne-26",
@@ -3936,7 +4023,8 @@
     ],
     "rating": 79,
     "attack": 54,
-    "defense": 87
+    "defense": 87,
+    "club": "bayern"
   },
   {
     "id": "jules-kounde-26",
@@ -3947,7 +4035,8 @@
     ],
     "rating": 81,
     "attack": 66,
-    "defense": 83
+    "defense": 83,
+    "club": "barcelona"
   },
   {
     "id": "william-saliba-26",
@@ -3958,7 +4047,8 @@
     ],
     "rating": 85,
     "attack": 60,
-    "defense": 93
+    "defense": 93,
+    "club": "arsenal"
   },
   {
     "id": "aurelien-tchouameni-26",
@@ -3969,7 +4059,8 @@
     ],
     "rating": 82,
     "attack": 67,
-    "defense": 87
+    "defense": 87,
+    "club": "real-madrid"
   },
   {
     "id": "adrien-rabiot-26",
@@ -3991,7 +4082,8 @@
     ],
     "rating": 88,
     "attack": 90,
-    "defense": 63
+    "defense": 63,
+    "club": "psg"
   },
   {
     "id": "kylian-mbappe-26",
@@ -4002,7 +4094,8 @@
     ],
     "rating": 94,
     "attack": 99,
-    "defense": 64
+    "defense": 64,
+    "club": "real-madrid"
   },
   {
     "id": "michael-olise-26",
@@ -4013,7 +4106,8 @@
     ],
     "rating": 84,
     "attack": 86,
-    "defense": 59
+    "defense": 59,
+    "club": "bayern"
   },
   {
     "id": "bradley-barcola-26",
@@ -4024,7 +4118,8 @@
     ],
     "rating": 80,
     "attack": 82,
-    "defense": 55
+    "defense": 55,
+    "club": "liverpool"
   },
   {
     "id": "ahmed-basil-26",
@@ -4158,7 +4253,8 @@
     "rating": 66,
     "attack": 16,
     "defense": 46,
-    "gk": 66
+    "gk": 66,
+    "club": "leipzig"
   },
   {
     "id": "kristoffer-ajer-26",
@@ -4202,7 +4298,8 @@
     ],
     "rating": 74,
     "attack": 59,
-    "defense": 76
+    "defense": 76,
+    "club": "dortmund"
   },
   {
     "id": "sander-berge-26",
@@ -4224,7 +4321,8 @@
     ],
     "rating": 82,
     "attack": 82,
-    "defense": 62
+    "defense": 62,
+    "club": "arsenal"
   },
   {
     "id": "kristian-thorstvedt-26",
@@ -4246,7 +4344,8 @@
     ],
     "rating": 74,
     "attack": 76,
-    "defense": 49
+    "defense": 49,
+    "club": "leipzig"
   },
   {
     "id": "alexander-s-rloth-26",
@@ -4257,7 +4356,8 @@
     ],
     "rating": 76,
     "attack": 81,
-    "defense": 46
+    "defense": 46,
+    "club": "atletico"
   },
   {
     "id": "erling-haaland-26",
@@ -4268,7 +4368,8 @@
     ],
     "rating": 91,
     "attack": 96,
-    "defense": 61
+    "defense": 61,
+    "club": "man-city"
   },
   {
     "id": "edouard-mendy-26",
@@ -4302,7 +4403,8 @@
     ],
     "rating": 73,
     "attack": 58,
-    "defense": 75
+    "defense": 75,
+    "club": "galatasaray"
   },
   {
     "id": "krepin-diatta-26",
@@ -4357,7 +4459,8 @@
     ],
     "rating": 74,
     "attack": 66,
-    "defense": 66
+    "defense": 66,
+    "club": "villarreal"
   },
   {
     "id": "sadio-mane-26",
@@ -4379,7 +4482,8 @@
     ],
     "rating": 76,
     "attack": 81,
-    "defense": 46
+    "defense": 46,
+    "club": "aston-villa"
   },
   {
     "id": "ismaila-sarr-26",
@@ -4424,7 +4528,8 @@
     ],
     "rating": 79,
     "attack": 64,
-    "defense": 81
+    "defense": 81,
+    "club": "man-city"
   },
   {
     "id": "rafik-belghali-26",
@@ -4446,7 +4551,8 @@
     ],
     "rating": 76,
     "attack": 51,
-    "defense": 84
+    "defense": 84,
+    "club": "dortmund"
   },
   {
     "id": "fares-chaibi-26",
@@ -4479,7 +4585,8 @@
     ],
     "rating": 66,
     "attack": 58,
-    "defense": 58
+    "defense": 58,
+    "club": "lille"
   },
   {
     "id": "ibrahim-maza-26",
@@ -4512,7 +4619,8 @@
     ],
     "rating": 68,
     "attack": 70,
-    "defense": 43
+    "defense": 43,
+    "club": "feyenoord"
   },
   {
     "id": "emiliano-martinez-26-2",
@@ -4557,7 +4665,8 @@
     ],
     "rating": 78,
     "attack": 53,
-    "defense": 86
+    "defense": 86,
+    "club": "man-united"
   },
   {
     "id": "cristian-romero-26",
@@ -4568,7 +4677,8 @@
     ],
     "rating": 82,
     "attack": 57,
-    "defense": 90
+    "defense": 90,
+    "club": "atletico"
   },
   {
     "id": "rodrigo-de-paul-26",
@@ -4601,7 +4711,8 @@
     ],
     "rating": 80,
     "attack": 72,
-    "defense": 72
+    "defense": 72,
+    "club": "liverpool"
   },
   {
     "id": "enzo-fernandez-26",
@@ -4612,7 +4723,8 @@
     ],
     "rating": 78,
     "attack": 70,
-    "defense": 70
+    "defense": 70,
+    "club": "man-city"
   },
   {
     "id": "julian-alvarez-26",
@@ -4623,7 +4735,8 @@
     ],
     "rating": 83,
     "attack": 88,
-    "defense": 53
+    "defense": 53,
+    "club": "atletico"
   },
   {
     "id": "lionel-messi-26",
@@ -4634,7 +4747,8 @@
     ],
     "rating": 88,
     "attack": 90,
-    "defense": 63
+    "defense": 63,
+    "club": "inter-miami"
   },
   {
     "id": "alexander-schlager-26",
@@ -4712,7 +4826,8 @@
     ],
     "rating": 77,
     "attack": 62,
-    "defense": 82
+    "defense": 82,
+    "club": "leipzig"
   },
   {
     "id": "marcel-sabitzer-26",
@@ -4723,7 +4838,8 @@
     ],
     "rating": 76,
     "attack": 68,
-    "defense": 68
+    "defense": 68,
+    "club": "dortmund"
   },
   {
     "id": "carney-chukwuemeka-26",
@@ -4756,7 +4872,8 @@
     ],
     "rating": 63,
     "attack": 68,
-    "defense": 33
+    "defense": 33,
+    "club": "lask"
   },
   {
     "id": "yazeed-abulaila-26",
@@ -4945,7 +5062,8 @@
     ],
     "rating": 72,
     "attack": 47,
-    "defense": 80
+    "defense": 80,
+    "club": "galatasaray"
   },
   {
     "id": "james-rodriguez-26",
@@ -4989,7 +5107,8 @@
     ],
     "rating": 86,
     "attack": 88,
-    "defense": 61
+    "defense": 61,
+    "club": "bayern"
   },
   {
     "id": "luis-suarez-26",
@@ -5000,7 +5119,8 @@
     ],
     "rating": 74,
     "attack": 79,
-    "defense": 44
+    "defense": 44,
+    "club": "sporting"
   },
   {
     "id": "lionel-mpasi-26",
@@ -5023,7 +5143,8 @@
     ],
     "rating": 74,
     "attack": 59,
-    "defense": 76
+    "defense": 76,
+    "club": "aston-villa"
   },
   {
     "id": "axel-tuanzebe-26",
@@ -5134,7 +5255,8 @@
     "rating": 83,
     "attack": 33,
     "defense": 63,
-    "gk": 83
+    "gk": 83,
+    "club": "porto"
   },
   {
     "id": "ruben-dias-26",
@@ -5145,7 +5267,8 @@
     ],
     "rating": 82,
     "attack": 57,
-    "defense": 90
+    "defense": 90,
+    "club": "man-city"
   },
   {
     "id": "goncalo-inacio-26",
@@ -5156,7 +5279,8 @@
     ],
     "rating": 78,
     "attack": 53,
-    "defense": 86
+    "defense": 86,
+    "club": "sporting"
   },
   {
     "id": "joao-cancelo-26",
@@ -5167,7 +5291,8 @@
     ],
     "rating": 83,
     "attack": 68,
-    "defense": 85
+    "defense": 85,
+    "club": "barcelona"
   },
   {
     "id": "nuno-mendes-26",
@@ -5178,7 +5303,8 @@
     ],
     "rating": 85,
     "attack": 70,
-    "defense": 87
+    "defense": 87,
+    "club": "psg"
   },
   {
     "id": "bruno-fernandes-26",
@@ -5189,7 +5315,8 @@
     ],
     "rating": 86,
     "attack": 86,
-    "defense": 66
+    "defense": 66,
+    "club": "man-united"
   },
   {
     "id": "bernardo-silva-26",
@@ -5200,7 +5327,8 @@
     ],
     "rating": 84,
     "attack": 86,
-    "defense": 59
+    "defense": 59,
+    "club": "real-madrid"
   },
   {
     "id": "joao-neves-26",
@@ -5211,7 +5339,8 @@
     ],
     "rating": 82,
     "attack": 74,
-    "defense": 74
+    "defense": 74,
+    "club": "psg"
   },
   {
     "id": "vitinha-26",
@@ -5222,7 +5351,8 @@
     ],
     "rating": 86,
     "attack": 78,
-    "defense": 78
+    "defense": 78,
+    "club": "psg"
   },
   {
     "id": "cristiano-ronaldo-26",
@@ -5233,7 +5363,8 @@
     ],
     "rating": 80,
     "attack": 85,
-    "defense": 50
+    "defense": 50,
+    "club": "al-nassr"
   },
   {
     "id": "pedro-neto-26",
@@ -5267,7 +5398,8 @@
     ],
     "rating": 78,
     "attack": 53,
-    "defense": 86
+    "defense": 86,
+    "club": "man-city"
   },
   {
     "id": "farrukh-sayfiev-26",
@@ -5389,7 +5521,8 @@
     ],
     "rating": 76,
     "attack": 61,
-    "defense": 78
+    "defense": 78,
+    "club": "bayern"
   },
   {
     "id": "marin-pongracic-26",
@@ -5411,7 +5544,8 @@
     ],
     "rating": 83,
     "attack": 68,
-    "defense": 85
+    "defense": 85,
+    "club": "man-city"
   },
   {
     "id": "martin-erlic-26",
@@ -5433,7 +5567,8 @@
     ],
     "rating": 76,
     "attack": 68,
-    "defense": 68
+    "defense": 68,
+    "club": "man-city"
   },
   {
     "id": "luka-modric-26",
@@ -5477,7 +5612,8 @@
     ],
     "rating": 74,
     "attack": 76,
-    "defense": 49
+    "defense": 49,
+    "club": "psv"
   },
   {
     "id": "petar-musa-26",
@@ -5500,7 +5636,8 @@
     "rating": 80,
     "attack": 30,
     "defense": 60,
-    "gk": 80
+    "gk": 80,
+    "club": "everton"
   },
   {
     "id": "john-stones-26",
@@ -5511,7 +5648,8 @@
     ],
     "rating": 80,
     "attack": 55,
-    "defense": 88
+    "defense": 88,
+    "club": "inter"
   },
   {
     "id": "marc-guehi-26",
@@ -5522,7 +5660,8 @@
     ],
     "rating": 80,
     "attack": 55,
-    "defense": 88
+    "defense": 88,
+    "club": "man-city"
   },
   {
     "id": "reece-james-26",
@@ -5555,7 +5694,8 @@
     ],
     "rating": 86,
     "attack": 71,
-    "defense": 91
+    "defense": 91,
+    "club": "arsenal"
   },
   {
     "id": "elliot-anderson-26",
@@ -5566,7 +5706,8 @@
     ],
     "rating": 76,
     "attack": 68,
-    "defense": 68
+    "defense": 68,
+    "club": "man-city"
   },
   {
     "id": "jude-bellingham-26",
@@ -5577,7 +5718,8 @@
     ],
     "rating": 86,
     "attack": 86,
-    "defense": 66
+    "defense": 66,
+    "club": "real-madrid"
   },
   {
     "id": "morgan-rogers-26",
@@ -5599,7 +5741,8 @@
     ],
     "rating": 91,
     "attack": 96,
-    "defense": 61
+    "defense": 61,
+    "club": "bayern"
   },
   {
     "id": "anthony-gordon-26",
@@ -5610,7 +5753,8 @@
     ],
     "rating": 77,
     "attack": 79,
-    "defense": 52
+    "defense": 52,
+    "club": "barcelona"
   },
   {
     "id": "benjamin-asare-26",
@@ -5710,7 +5854,8 @@
     ],
     "rating": 79,
     "attack": 81,
-    "defense": 54
+    "defense": 54,
+    "club": "man-city"
   },
   {
     "id": "jordan-ayew-26",
@@ -5755,7 +5900,8 @@
     ],
     "rating": 65,
     "attack": 50,
-    "defense": 67
+    "defense": 67,
+    "club": "slovan"
   },
   {
     "id": "jose-cordoba-26",
@@ -5799,7 +5945,8 @@
     ],
     "rating": 69,
     "attack": 44,
-    "defense": 77
+    "defense": 77,
+    "club": "lask"
   },
   {
     "id": "michael-amir-murillo-26",

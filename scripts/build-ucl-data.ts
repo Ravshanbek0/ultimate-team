@@ -48,6 +48,7 @@ for (const club of UCL_CLUBS) {
     const [a, d] = OFFSETS[pos];
     const player: Record<string, unknown> = { id, name, nation, positions: [pos], rating, attack: clamp(rating + a), defense: clamp(rating + d) };
     if (pos === "GK") player.gk = rating;
+    player.club = club.id;
     players.push(player);
     ids.push(id);
     let n = number;

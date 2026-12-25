@@ -4,6 +4,7 @@ import type { Player } from "../../../engine/types";
 import type { ShootoutState } from "../../../engine/penalty";
 import { findingText, mineTheirs, sideName, type ReportNames } from "./reportText";
 import { momentIcon, momentLines } from "./momentText";
+import { LossCard, VerdictCard } from "./VerdictCard";
 import styles from "./DuelReport.module.css";
 
 interface Props {
@@ -35,6 +36,8 @@ export function SummaryTab({ report, names, getPlayer, shootout }: Props) {
 
   return (
     <div className={styles.stack}>
+      <VerdictCard report={report} names={names} />
+      <LossCard report={report} names={names} />
       <section className={styles.card}>
         <h3 className={styles.cardTitle}>
           {report.winner

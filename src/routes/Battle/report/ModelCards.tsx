@@ -1,7 +1,7 @@
 import { useT } from "../../../i18n";
 import type { DuelReport } from "../../../engine/duel";
 import type { Side } from "../../../engine/match";
-import { BASE_GOALS, SCALE } from "../../../engine/config";
+import { clubLabel } from "../../../engine/clubs";
 import { sideName, type ReportNames } from "./reportText";
 import styles from "./DuelReport.module.css";
 
@@ -18,7 +18,7 @@ export function ModelCards({ report, names }: { report: DuelReport; names: Repor
     <>
       <section className={styles.card}>
         <h3 className={styles.cardTitle}>{t("battle.report.method.title")}</h3>
-        <p className={styles.hint}>{t("battle.report.method.intro", { base: BASE_GOALS, scale: SCALE })}</p>
+        <p className={styles.hint}>{t("battle.report.method.intro", { base: report.formula.baseGoals, scale: report.formula.scale })}</p>
         {order.map((side) => {
           const m = report.model[side];
           const opp = report.model[side === "A" ? "B" : "A"];
@@ -51,6 +51,9 @@ export function ModelCards({ report, names }: { report: DuelReport; names: Repor
           const lines: string[] = [
             ...c.nationLinks.map((l) =>
               t(`battle.report.chem.nation_${l.unit}`, { nation: l.nation, names: l.names.join(", ") }),
+            ),
+            ...c.clubLinks.map((l) =>
+              t(`battle.report.chem.club_${l.unit}`, { club: clubLabel(l.club), names: l.names.join(", ") }),
             ),
             ...c.cohesion.map((x) =>
               t(`battle.report.chem.${x.kind}`, { lineName: t(`battle.report.line.${x.line}`), spread: x.spread.toFixed(1) }),
