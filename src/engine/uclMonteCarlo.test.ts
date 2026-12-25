@@ -23,10 +23,13 @@ const input = (squadId: string, seed = "mc") => ({
 });
 
 describe("UCL data", () => {
-  it("has 36 clubs in four pots of nine and 11 players each", () => {
+  it("has 36 clubs in four pots of nine, each with a full XI plus a few squad players", () => {
     expect(SQUADS).toHaveLength(36);
     for (const pot of ["1", "2", "3", "4"]) expect(POTS[pot]).toHaveLength(9);
-    for (const squad of SQUADS) expect(squad.playerIds).toHaveLength(11);
+    for (const squad of SQUADS) {
+      expect(squad.playerIds.length).toBeGreaterThanOrEqual(11);
+      expect(squad.playerIds.length).toBeLessThanOrEqual(22);
+    }
     expect(FORMATIONS["4-3-3"]).toHaveLength(11);
   });
 });

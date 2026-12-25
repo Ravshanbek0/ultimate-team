@@ -92,7 +92,7 @@ for (const squad of squads) {
     clubIds.add(squad.id);
     const lines = { GK: 0, DEF: 0, MID: 0, FWD: 0 };
     const shirt = new Set<number>();
-    if (squad.playerIds.length !== 11) fail(`UCL club ${squad.id} has ${squad.playerIds.length} players, expected 11`);
+    if (squad.playerIds.length < 11 || squad.playerIds.length > 22) fail(`UCL club ${squad.id} has ${squad.playerIds.length} players, expected 11-22 (a starting XI plus a few squad players)`);
     for (const id of squad.playerIds) {
       const p = uclById.get(id);
       if (!p) { fail(`UCL club ${squad.id} references unknown player "${id}"`); continue; }
@@ -104,7 +104,7 @@ for (const squad of squads) {
       if (shirt.has(n)) fail(`UCL club ${squad.id} uses shirt number ${n} twice`);
       shirt.add(n);
     }
-    if (lines.GK !== 1) fail(`UCL club ${squad.id} has ${lines.GK} GKs, needs exactly 1`);
+    if (lines.GK < 1 || lines.GK > 3) fail(`UCL club ${squad.id} has ${lines.GK} GKs, needs 1-3`);
     if (lines.DEF < 3) fail(`UCL club ${squad.id} has only ${lines.DEF} defenders`);
     if (lines.MID < 1 || lines.FWD < 1) fail(`UCL club ${squad.id} lacks a midfielder or a forward`);
   }

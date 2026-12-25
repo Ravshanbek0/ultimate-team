@@ -1,6 +1,7 @@
 /**
  * Generates the UCL mode's data (src/data/ucl/*.json and src/data/competitions/ucl.json) from the compact
- * tuples in ucl-source.ts: one 11-player starting XI per league-phase club.
+ * tuples in ucl-source.ts (each club's starting XI) and ucl-bench.ts (about seven more squad players per club, so a
+ * club is more than eleven names and a Champions League draft has real choices).
  *
  * - A player who is also in the World Cup data (same name and nation) keeps that rating, so one person never
  *   has two different ratings; everyone else uses the rating written in ucl-source.ts (the author's estimate).
@@ -10,6 +11,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import wcPlayers from "../src/data/players.json" with { type: "json" };
 import { UCL_CLUBS } from "./ucl-source.ts";
+import { UCL_BENCH } from "./ucl-bench.ts";
 import type { Position } from "../src/engine/types.ts";
 
 const OFFSETS: Record<Position, [number, number]> = {
@@ -24,6 +26,8 @@ const clamp = (n: number) => Math.max(1, Math.min(99, n));
 const wcRating = new Map<string, number>();
 for (const p of wcPlayers) wcRating.set(`${norm(p.name)}|${p.nation}`, p.rating);
 
+for (const id of Object.keys(UCL_BENCH)) if (!UCL_CLUBS.some((c) => c.id === id)) throw new Error(`Bench for unknown club ${id}`);
+
 const players: unknown[] = [];
 const squads: unknown[] = [];
 const numbers: Record<string, number> = {};
@@ -32,8 +36,9 @@ let reused = 0;
 
 for (const club of UCL_CLUBS) {
   const ids: string[] = [];
-  const used = new Set(club.xi.map((r) => r[4]).filter((n) => n > 0));
-  for (const [name, nation, pos, ownRating, number] of club.xi) {
+  const rows = [...club.xi, ...(UCL_BENCH[club.id] ?? [])];
+  const used = new Set(rows.map((r) => r[4]).filter((n) => n > 0));
+  for (const [name, nation, pos, ownRating, number] of rows) {
     const id = `${slug(name)}-ucl`;
     if (seen.has(id)) throw new Error(`Duplicate player ${name}`);
     seen.add(id);
