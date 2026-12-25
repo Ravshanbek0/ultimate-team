@@ -590,8 +590,8 @@
   "battle.report.chem.synergy": "{creator} to'p bilan {star} ni ta'minlaydi: hujum +{bonus}",
   "battle.report.chem.leaders": "Yetakchi: {names} — hujum va himoya +{bonus}",
   "battle.report.duels.title": "Asosiy bahslar: hujumchilar o'z qo'riqchilariga qarshi",
-  "battle.report.duels.row": "{attacker} — {markers}: {attempts} dan {won} ta yutdi",
-  "battle.report.duels.note": "Har bir hujumchi o'zini qo'riqlaydigan raqiblarga duch keladi (qanot hujumchisi qarama-qarshi himoyachiga, markaziy hujumchi markaziy himoyachilarga). Ehtimol ikkala futbolchi reytingi va ularning xususiyatlaridan (dribling, qattiq himoyachi, to'p yutuvchi) kelib chiqadi. Bu kutilgan golni biroz o'zgartiradi (yuqorida \"duellar\" deb ko'rsatilgan); bu yerdagi sonlar hisobdan keyin o'ynaladi.",
+  "battle.report.duels.row": "{attacker} — {markers} (yordamchilari: {helpers}): {attempts} dan {won} ta yutdi",
+  "battle.report.duels.note": "Har bir hujumchini yaqin himoyachilar qo'riqlaydi — eng yaqin chekka yoki markaziy himoyachilar va yordamga keluvchi tayanch yarimhimoyachi (birinchi ism asosiy qo'riqchi). Hujumchiga atrofdagi o'yindoshlari (chekka himoyachi, yarimhimoyachilar, hujumchi, o'nlik) yordam beradi. Duelda uning kuchi o'z mahorati va ular bilan uyg'unligidan (uzatma, yaratuvchi, bir davlat, ikki yulduz bir-biriga xalaqit bermasligi) tuziladi. Ehtimol kutilgan golni biroz o'zgartiradi (yuqorida \"duellar\"); bu yerdagi sonlar hisobdan keyin o'ynaladi.",
   "battle.report.dribblesShort": "driblinglar {won}/{n}",
   "battle.report.stopsShort": "to'xtatdi {n}",
   "battle.live.c.solo": "{a} bir necha himoyachini aldab o'tib zarba beradi!"

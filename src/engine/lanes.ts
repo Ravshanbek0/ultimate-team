@@ -4,44 +4,70 @@ import { traitsOf } from "./traits";
 import type { Position } from "./types";
 
 /**
- * Individual duels. Every attacking slot is matched with the defenders who mark it; the chance that the attacker gets
- * the better of them follows from both players' skills (rating plus what their tags add). The sum over the lanes is a small
- * capped adjustment to the attacking team's attack (see LANE_MODEL for why only the departure from the team-level
- * estimate counts).
+ * Individual duels with company. An attacker is not alone against one marker: a winger is met by the full-back, but the
+ * holding midfielder and a centre-back close in as well; and he is not alone either: the full-back behind him, the
+ * midfielders, the striker and the number ten offer passes. So a lane has
+ *   - markers: the opposing players around him, each with a share of the cover (LANE_MODEL.MARKERS), and
+ *   - supporters: his team-mates around him, each with a share of the help (LANE_MODEL.SUPPORT).
+ * The attacker's strength in the duel is his own skill blended with how well his supporters combine with him (passing
+ * ability, a creator among them, the same nation, not two ball-dominant stars fighting for the ball); the defence's is the
+ * weighted skill of everyone covering him. The chance of the attacker getting the better of it follows from the two, and
+ * the sum over the lanes is a small capped adjustment to the attacking team's attack (see LANE_MODEL for why only the
+ * departure from the team-level estimate counts).
  */
+
+export interface LaneMember {
+  id: string;
+  /** Share of the cover (markers) or help (supporters), summing to 1 inside a lane. */
+  weight: number;
+}
 
 export interface Lane {
   attackerId: string;
   attackerSlot: Position;
+  /** The covering defenders, the biggest share first (the first is the main marker). */
+  markers: LaneMember[];
+  /** The team-mates who help, the biggest share first. */
+  supporters: LaneMember[];
+  /** Same ids as `markers`, in the same order. */
   markerIds: string[];
   weight: number;
   attackerSkill: number;
   markerSkill: number;
-  /** Chance the attacker wins a duel with his marker. */
+  /** Chance the attacker gets the better of the cover in a duel. */
   pWin: number;
-  /** The same two skills without any tag bonus: what the team-level ratings already say about this lane. */
+  /** The same lane without any tag, nation or combination bonus: what the team-level ratings already say about it. */
   plainAttacker: number;
   plainMarker: number;
 }
 
 export interface LaneResult {
   lanes: Lane[];
-  /** Rating points added to the attacking team's attack (negative when the markers win their duels). */
+  /** Rating points added to the attacking team's attack (negative when the cover wins its duels). */
   adjustment: number;
 }
 
 const sigmoid = (x: number) => 1 / (1 + Math.exp(-x));
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-/** The opposing slots whose players mark an attacker in a given slot, best fallback last. */
-function markersOf(position: Position, defenders: XIEntry[]): XIEntry[] {
-  const at = (...positions: Position[]) => defenders.filter((e) => positions.includes(e.slot.position));
-  // a winger meets the full-back on the other side of the pitch (his own right is the opponent's left)
-  const primary =
-    position === "RW" ? at("LB") : position === "LW" ? at("RB") : position === "ST" ? at("CB") : position === "CAM" ? at("CDM", "CM") : at("CM", "CDM");
-  if (primary.length > 0) return primary;
+type Table = Partial<Record<Position, number>>;
+
+/** Members of the groups named in `table` found in `players`: each group's share is split evenly inside the group. */
+function pick(table: Table, players: XIEntry[], skip?: string): LaneMember[] {
+  const found: LaneMember[] = [];
+  for (const [position, share] of Object.entries(table) as [Position, number][]) {
+    const inGroup = players.filter((e) => e.slot.position === position && e.player.id !== skip);
+    for (const e of inGroup) found.push({ id: e.player.id, weight: share / inGroup.length });
+  }
+  const total = found.reduce((s, m) => s + m.weight, 0);
+  return total > 0 ? found.map((m) => ({ id: m.id, weight: m.weight / total })).sort((a, b) => b.weight - a.weight) : [];
+}
+
+/** Fallback when a formation has none of the usual groups (e.g. no full-backs in a back three): the whole back line. */
+function fallbackMarkers(defenders: XIEntry[]): LaneMember[] {
   const line = defenders.filter((e) => ["RB", "CB", "LB", "CDM"].includes(e.slot.position));
-  return line.length > 0 ? line : defenders.filter((e) => e.slot.position !== "GK");
+  const pool = line.length > 0 ? line : defenders.filter((e) => e.slot.position !== "GK");
+  return pool.map((e) => ({ id: e.player.id, weight: 1 / pool.length }));
 }
 
 function attackSkill(entry: XIEntry, withTags: boolean): number {
@@ -52,7 +78,7 @@ function attackSkill(entry: XIEntry, withTags: boolean): number {
   const m = LANE_MODEL;
   if (t.dribbler) skill += m.DRIBBLER;
   if (t.pace > 0) skill += m.PACE_ATT;
-  if (t.finishing > 0 && slot.position === "ST") skill += m.FINISHER_ST;
+  if (t.finishing > 0) skill += slot.position === "ST" ? m.FINISHER_ST : m.FINISHER_OTHER;
   if (t.creator && (slot.position === "CAM" || slot.position === "CM")) skill += m.CREATOR_MID;
   return skill;
 }
@@ -69,29 +95,61 @@ function defendSkill(entry: XIEntry, withTags: boolean): number {
   return skill;
 }
 
-const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / Math.max(1, values.length);
+/** How well a team-mate links up with the attacker: passing quality and chemistry, on the rating scale. */
+function linkSkill(mate: XIEntry, attacker: XIEntry, withTags: boolean): number {
+  const m = LANE_MODEL;
+  const base = 0.5 * mate.player.attack * positionPenalty(mate.slot.position, mate.player.positions) + 0.5 * mate.player.rating;
+  if (!withTags) return base;
+  const t = traitsOf(mate.player);
+  let link = base;
+  if (t.creator) link += m.LINK_CREATOR;
+  if (mate.player.nation === attacker.player.nation) link += m.LINK_SAME_NATION;
+  // two ball-dominant stars compete for the ball instead of combining
+  if (t.alpha && traitsOf(attacker.player).alpha) link -= m.LINK_ALPHA_CLASH;
+  return link;
+}
+
+const weightedMean = (values: { v: number; w: number }[]) => {
+  const total = values.reduce((s, x) => s + x.w, 0);
+  return total > 0 ? values.reduce((s, x) => s + x.v * x.w, 0) / total : 0;
+};
 
 /** The duels of one attacking team against the other team's defenders, and what they add to the attacker's attack. */
 export function computeLanes(attackers: XIEntry[], defenders: XIEntry[]): LaneResult {
   const m = LANE_MODEL;
+  const byId = new Map([...attackers, ...defenders].map((e) => [e.player.id, e]));
   const lanes: Lane[] = [];
   for (const entry of attackers) {
     const weight = (m.WEIGHT as Record<string, number>)[entry.slot.position];
     if (!weight) continue;
-    const markers = markersOf(entry.slot.position, defenders);
+    let markers = pick(m.MARKERS[entry.slot.position as keyof typeof m.MARKERS] ?? {}, defenders);
+    if (markers.length === 0) markers = fallbackMarkers(defenders);
     if (markers.length === 0) continue;
-    const attackerSkill = attackSkill(entry, true);
-    const markerSkill = mean(markers.map((e) => defendSkill(e, true)));
+    const supporters = pick(m.SUPPORT[entry.slot.position as keyof typeof m.SUPPORT] ?? {}, attackers, entry.player.id);
+
+    const own = attackSkill(entry, true);
+    const ownPlain = attackSkill(entry, false);
+    const help = (withTags: boolean) =>
+      supporters.length > 0 ? weightedMean(supporters.map((s) => ({ v: linkSkill(byId.get(s.id)!, entry, withTags), w: s.weight }))) : null;
+    const helpTagged = help(true);
+    const helpPlain = help(false);
+    const attackerSkill = helpTagged === null ? own : (1 - m.SUPPORT_SHARE) * own + m.SUPPORT_SHARE * helpTagged;
+    const plainAttacker = helpPlain === null ? ownPlain : (1 - m.SUPPORT_SHARE) * ownPlain + m.SUPPORT_SHARE * helpPlain;
+    const markerSkill = weightedMean(markers.map((x) => ({ v: defendSkill(byId.get(x.id)!, true), w: x.weight })));
+    const plainMarker = weightedMean(markers.map((x) => ({ v: defendSkill(byId.get(x.id)!, false), w: x.weight })));
+
     lanes.push({
       attackerId: entry.player.id,
       attackerSlot: entry.slot.position,
-      markerIds: markers.map((e) => e.player.id),
+      markers,
+      supporters,
+      markerIds: markers.map((x) => x.id),
       weight,
       attackerSkill,
       markerSkill,
       pWin: sigmoid((attackerSkill - markerSkill) / m.SCALE),
-      plainAttacker: attackSkill(entry, false),
-      plainMarker: mean(markers.map((e) => defendSkill(e, false))),
+      plainAttacker,
+      plainMarker,
     });
   }
   if (lanes.length === 0) return { lanes, adjustment: 0 };

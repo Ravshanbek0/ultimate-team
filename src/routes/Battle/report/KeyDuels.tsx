@@ -32,7 +32,8 @@ export function KeyDuels({ report, names, getPlayer }: Props) {
                 <span>
                   {t("battle.report.duels.row", {
                     attacker: nameOf(d.attackerId),
-                    markers: d.markerIds.slice(0, 2).map(nameOf).join(" & "),
+                    markers: d.markerIds.slice(0, 3).map(nameOf).join(", "),
+                    helpers: d.supporterIds.slice(0, 3).map(nameOf).join(", "),
                     won: d.won,
                     attempts: d.attempts,
                   })}

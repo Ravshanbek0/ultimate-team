@@ -525,6 +525,33 @@ export const LANE_MODEL = {
   LOCKDOWN: 9,
   PACE_DEF: 3,
   BALLWINNER: 8,
+  FINISHER_OTHER: 2,
+  /** Share of an attacker's duel strength that comes from his supporters rather than from himself. */
+  SUPPORT_SHARE: 0.3,
+  /** Link bonuses for a supporter (skill points): a creator, the same nation, and a clash of two ball-dominant stars. */
+  LINK_CREATOR: 6,
+  LINK_SAME_NATION: 2.5,
+  LINK_ALPHA_CLASH: 5,
+  /**
+   * Who covers an attacker in each slot, as shares of the cover (opposing positions; a position with several players
+   * splits its share). A winger is met by the full-back on the other flank (his own right is the opponent's left) with
+   * the holding midfielder and a centre-back closing in; a striker by the centre-backs with the holding midfielder.
+   */
+  MARKERS: {
+    RW: { LB: 0.5, CDM: 0.2, CB: 0.2, CM: 0.1 },
+    LW: { RB: 0.5, CDM: 0.2, CB: 0.2, CM: 0.1 },
+    ST: { CB: 0.6, CDM: 0.25, CM: 0.15 },
+    CAM: { CDM: 0.4, CM: 0.3, CB: 0.3 },
+    CM: { CM: 0.4, CDM: 0.3, CAM: 0.1, CB: 0.2 },
+  },
+  /** Who helps an attacker in each slot (own team-mates), as shares of the help. */
+  SUPPORT: {
+    RW: { RB: 0.25, CM: 0.25, CAM: 0.2, ST: 0.2, CDM: 0.1 },
+    LW: { LB: 0.25, CM: 0.25, CAM: 0.2, ST: 0.2, CDM: 0.1 },
+    ST: { CAM: 0.3, CM: 0.2, RW: 0.2, LW: 0.2, CDM: 0.1 },
+    CAM: { ST: 0.25, CM: 0.2, RW: 0.15, LW: 0.15, CDM: 0.15, RB: 0.05, LB: 0.05 },
+    CM: { CDM: 0.25, CAM: 0.2, CM: 0.2, RW: 0.1, LW: 0.1, ST: 0.1, RB: 0.025, LB: 0.025 },
+  },
   /** How much each attacking position counts, and which lane it plays in. */
   WEIGHT: { ST: 1, RW: 0.9, LW: 0.9, CAM: 0.8, CM: 0.5 },
   /** Duels attempted per lane in a match (descriptive stats): attempts ~ base + weight * perWeight. */

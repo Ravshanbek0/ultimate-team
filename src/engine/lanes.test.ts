@@ -59,12 +59,45 @@ describe("individual duels", () => {
     expect(withLockdown.adjustment).toBeLessThan(withoutTag.adjustment);
   });
 
-  it("the winger meets the full-back on the other side of the pitch (RW against LB)", () => {
+  it("a winger is covered by the opposite full-back first, with the holding midfielder and a centre-back closing in", () => {
     const lanes = computeLanes(xi({}), xi({}));
     const rw = laneOf(lanes, "RW");
-    expect(rw.markerIds).toEqual([byName("Marc Cucurella").id]);
-    expect(laneOf(lanes, "LW").markerIds).toEqual([byName("Achraf Hakimi").id]);
-    expect(laneOf(lanes, "ST").markerIds.length).toBe(2);
+    expect(rw.markerIds[0]).toBe(byName("Marc Cucurella").id);
+    expect(rw.markerIds).toContain(byName("Rodri").id);
+    expect(rw.markerIds).toContain(byName("William Saliba").id);
+    expect(rw.markers.reduce((s, m) => s + m.weight, 0)).toBeCloseTo(1, 6);
+    expect(laneOf(lanes, "LW").markerIds[0]).toBe(byName("Achraf Hakimi").id);
+    expect(laneOf(lanes, "ST").markerIds.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("a winger is helped by the full-back behind him, the midfielders, the number ten and the striker", () => {
+    const lanes = computeLanes(xi({}), xi({}, {}, "B"));
+    const rw = laneOf(lanes, "RW");
+    expect(rw.supporters.map((x) => x.id)).toContain(byName("Achraf Hakimi").id);
+    expect(rw.supporters.map((x) => x.id)).toContain(byName("Kylian Mbappé").id);
+    expect(rw.supporters.map((x) => x.id)).not.toContain(rw.attackerId);
+    expect(rw.supporters.reduce((s, m) => s + m.weight, 0)).toBeCloseTo(1, 6);
+  });
+
+  it("better-combining supporters (a creator, the same nation) lift the attacker; two stars fighting for the ball do not", () => {
+    const attackers = (mate: string, striker: string) => xi({ RW: "Raphinha", CM2: mate, ST: striker }, { CM1: "Pedri" });
+    const defenders = xi({}, {}, "B");
+    const creator = computeLanes(attackers("Kevin De Bruyne", "Harry Kane"), defenders);
+    const plainMate = computeLanes(attackers("Federico Valverde", "Harry Kane"), defenders);
+    expect(laneOf(creator, "RW").attackerSkill - laneOf(creator, "RW").plainAttacker).toBeGreaterThan(
+      laneOf(plainMate, "RW").attackerSkill - laneOf(plainMate, "RW").plainAttacker,
+    );
+    const clashing = computeLanes(xi({ RW: "Lamine Yamal", ST: "Kylian Mbappé" }), defenders);
+    const calm = computeLanes(xi({ RW: "Lamine Yamal", ST: "Erling Haaland" }), defenders);
+    const gap = (r: ReturnType<typeof computeLanes>) => laneOf(r, "RW").attackerSkill - laneOf(r, "RW").plainAttacker;
+    expect(gap(clashing)).toBeLessThan(gap(calm) + 0.0001);
+  });
+
+  it("extra cover matters: a strong holding midfielder and centre-back next to the full-back lower the winger's chance", () => {
+    const attackers = xi({ RW: "Lamine Yamal" });
+    const lone = computeLanes(attackers, xi({ LB: "Nuno Mendes", CDM: "Federico Valverde", CB1: "Dean Huijsen", CB2: "Rúben Dias" }, {}, "B"));
+    const covered = computeLanes(attackers, xi({ LB: "Nuno Mendes", CDM: "Rodri", CB1: "William Saliba", CB2: "Virgil van Dijk" }, {}, "B"));
+    expect(laneOf(covered, "RW").pWin).toBeLessThan(laneOf(lone, "RW").pWin);
   });
 
   it("a dribbler against a weak, slow marker wins more duels than a non-dribbler of the same rating", () => {

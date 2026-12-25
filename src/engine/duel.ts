@@ -156,7 +156,9 @@ export interface DuelReport {
 /** One attacker against his markers: the odds the model used and the duels that were played in this match. */
 export interface DuelLane {
   attackerId: string;
+  /** The covering defenders, the main marker first, and the team-mates who help the attacker, the biggest share first. */
   markerIds: string[];
+  supporterIds: string[];
   slot: string;
   /** Chance the attacker wins a duel. */
   pWin: number;
@@ -734,13 +736,23 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
       const attempts = LANE_MODEL.ATTEMPTS_BASE + poissonRandom(laneRng, lane.weight * LANE_MODEL.ATTEMPTS_PER_WEIGHT);
       let won = 0;
       for (let i = 0; i < attempts; i++) if (laneRng() < lane.pWin) won += 1;
-      duels[side].push({ attackerId: lane.attackerId, markerIds: lane.markerIds, slot: lane.attackerSlot, pWin: Math.round(lane.pWin * 100) / 100, attempts, won });
+      duels[side].push({
+        attackerId: lane.attackerId,
+        markerIds: lane.markerIds,
+        supporterIds: lane.supporters.map((x) => x.id),
+        slot: lane.attackerSlot,
+        pWin: Math.round(lane.pWin * 100) / 100,
+        attempts,
+        won,
+      });
       duelBy.set(lane.attackerId, { attempts, won });
       const lost = attempts - won;
-      lane.markerIds.forEach((id, k) => {
-        const share = Math.floor(lost / lane.markerIds.length) + (k < lost % lane.markerIds.length ? 1 : 0);
-        tackleBy.set(id, (tackleBy.get(id) ?? 0) + share);
-      });
+      // each duel the attacker loses is a stop by one of the covering players, the main marker most often
+      for (let i = 0; i < lost; i++) {
+        let r = laneRng();
+        const stopper = lane.markers.find((x) => (r -= x.weight) < 0) ?? lane.markers[0];
+        tackleBy.set(stopper.id, (tackleBy.get(stopper.id) ?? 0) + 1);
+      }
     }
   }
 

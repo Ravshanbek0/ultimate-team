@@ -590,8 +590,8 @@
   "battle.report.chem.synergy": "{creator} feeds {star}: attack +{bonus}",
   "battle.report.chem.leaders": "Leader: {names} — attack and defence +{bonus}",
   "battle.report.duels.title": "Key duels: attackers against their markers",
-  "battle.report.duels.row": "{attacker} vs {markers}: won {won} of {attempts}",
-  "battle.report.duels.note": "Each attacker faces the opponents who mark him (a winger meets the opposite full-back, a striker the centre-backs). The chance comes from both players' ratings plus what their traits add (a dribbler, a lockdown defender, a ball winner). It moves the expected goals a little (shown as \"duels\" above); the counts here are played out afterwards around the score.",
+  "battle.report.duels.row": "{attacker} vs {markers} (helped by {helpers}): won {won} of {attempts}",
+  "battle.report.duels.note": "Each attacker faces the opponents who cover him — the nearest full-back or centre-backs, with the holding midfielder closing in (the first name is the main marker) — and is helped by the team-mates around him (full-back, midfielders, striker, number ten). His strength in the duel blends his own skill with how well those team-mates link up with him (passing, a creator among them, the same nation, no two ball-dominant stars). The chance moves the expected goals a little (shown as \"duels\" above); the counts here are played out afterwards around the score.",
   "battle.report.dribblesShort": "dribbles {won}/{n}",
   "battle.report.stopsShort": "stops {n}",
   "battle.live.c.solo": "{a} dribbles past defender after defender and shoots!"
