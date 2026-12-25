@@ -35,6 +35,7 @@ import {
   sideForUid,
   setRoomStatus,
   markPenaltyReady,
+  markSimReady,
   subscribeToAuctionEvents,
   subscribeToPenaltyEvents,
   subscribeToRoom,
@@ -258,6 +259,8 @@ interface BattleState {
   tickIfExpired: () => void;
   checkForfeit: () => void;
   revealMatch: () => void;
+  /** Simulated rooms: I pressed "Simulate"; the match starts for both once both players have. */
+  requestReveal: () => void;
   /** Hand-played rooms: my own match against the computer-controlled opponent XI is over. */
   submitPlayed: (played: PlayedMatch) => void;
   setMatchPlaying: (playing: boolean) => void;
@@ -470,6 +473,15 @@ export const useBattleStore = create<BattleState>((set, get) => ({
     set({ myResult: { myGoals, opponentGoals, hash, report, xi: { A: xiA, B: xiB }, reportMine: mySide } });
     saveProgress(get().roomId!, { revealed: true });
     void writeResultHash(get().roomId!, uid, hash);
+  },
+
+  requestReveal: () => {
+    const { roomId, uid, room, myResult, finalState } = get();
+    if (!roomId || !uid || !room || !finalState || myResult) return;
+    if (room.matchMode === "play" || room.players[uid]?.simReady) return;
+    markSimReady(roomId, uid).catch((err: unknown) => {
+      set({ penaltyError: errorKind(err) });
+    });
   },
 
   setLiveDone: () => {
@@ -689,6 +701,11 @@ function recomputeAndApply(
     if (autoReveal && !get().myResult) {
       autoReveal = false;
       get().revealMatch();
+    }
+    // The simulated match starts for both at once: only when both players have pressed "Simulate".
+    if (!get().myResult && room.matchMode !== "play") {
+      const players = Object.values(room.players ?? {});
+      if (players.length === 2 && players.every((p) => p.simReady)) get().revealMatch();
     }
     if (room.matchMode === "play" && savedPlayed && !get().myResult) {
       const played = savedPlayed;

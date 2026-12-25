@@ -39,6 +39,8 @@ export interface RoomPlayer {
   resultHash?: string;
   /** Set once this player has finished watching a drawn match and is ready for the penalty shootout. */
   penaltyReady?: boolean;
+  /** Simulated rooms: this player pressed "Simulate the match"; it starts for both once both have pressed. */
+  simReady?: boolean;
   /** "Play it by hand" rooms: how this player's own match against the opponent's XI ended (written once, when it is over). */
   played?: { goalsFor: number; goalsAgainst: number };
   /**
@@ -276,6 +278,12 @@ export async function submitPenaltyEvent(roomId: string, event: Omit<RoomPenalty
 export async function writePlayedResult(roomId: string, uid: string, played: { goalsFor: number; goalsAgainst: number }): Promise<void> {
   const db = getFirebaseDb();
   await update(ref(db, `rooms/${roomId}/players/${uid}`), { played });
+}
+
+/** Marks this player as ready to start the simulated final match. */
+export async function markSimReady(roomId: string, uid: string): Promise<void> {
+  const db = getFirebaseDb();
+  await update(ref(db, `rooms/${roomId}/players/${uid}`), { simReady: true });
 }
 
 /** Marks this player as done watching a drawn match, so the shootout can start for both at once. */

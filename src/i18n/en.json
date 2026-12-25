@@ -606,5 +606,8 @@
   "results.duels.note": "Each attacker faces the players who cover him and is helped by the team-mates around him (see the Analysis tab of a played match). The win chance is how often he gets the better of that cover. These duels are part of every simulated match on this page, as a small capped adjustment to attack; the bars are averages over the other teams' best lineups.",
   "battle.live.duel": "Duel!",
   "battle.live.c.duelWon": "{a} beats {b} in the duel",
-  "battle.live.c.duelLost": "{b} stops {a} in the duel"
+  "battle.live.c.duelLost": "{b} stops {a} in the duel",
+  "battle.revealWaiting": "Waiting for the opponent...",
+  "battle.revealOpponentReady": "Your opponent is ready: press to start.",
+  "battle.revealNote": "The match starts when both players have pressed the button."
 }

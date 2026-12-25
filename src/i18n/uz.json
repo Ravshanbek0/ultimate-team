@@ -606,5 +606,8 @@
   "results.duels.note": "Har bir hujumchi o'zini qo'riqlovchilarga duch keladi va atrofdagi o'yindoshlari yordam beradi (o'ynalgan o'yinning \"Tahlil\" tabiga qarang). Yutish ehtimoli — u shu qo'riqlovchilardan ustun kelish ulushi. Bu duellar shu sahifadagi har bir simulyatsiya o'yiniga hujumga kichik, cheklangan tuzatma sifatida kiradi; chiziqlar boshqa jamoalarning eng yaxshi tarkiblari bo'yicha o'rtacha.",
   "battle.live.duel": "Duel!",
   "battle.live.c.duelWon": "{a} duelda {b} ni yengib o'tadi",
-  "battle.live.c.duelLost": "{b} duelda {a} ni to'xtatadi"
+  "battle.live.c.duelLost": "{b} duelda {a} ni to'xtatadi",
+  "battle.revealWaiting": "Raqib kutilmoqda...",
+  "battle.revealOpponentReady": "Raqib tayyor: boshlash uchun bosing.",
+  "battle.revealNote": "O'yin ikkala o'yinchi ham tugmani bosganda boshlanadi."
 }

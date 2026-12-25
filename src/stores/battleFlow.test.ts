@@ -143,6 +143,8 @@ async function makeClient(db: FakeDatabase, uid: string) {
       },
       markPenaltyReady: async (roomId: string, writerUid: string) =>
         db.patchPlayer(roomId, writerUid, { penaltyReady: true }),
+      markSimReady: async (roomId: string, writerUid: string) =>
+        db.patchPlayer(roomId, writerUid, { simReady: true }),
       writePlayedResult: async (roomId: string, writerUid: string, played: { goalsFor: number; goalsAgainst: number }) =>
         db.patchPlayer(roomId, writerUid, { played }),
       writeFinalTeam: async (roomId: string, writerUid: string, team: Record<string, string | null>) =>
@@ -308,6 +310,30 @@ describe("1v1 flow with two clients", () => {
     expect(h.myResult!.report).toEqual(g.myResult!.report);
     expect(h.myResult!.report.goalsA).toBe(h.myResult!.myGoals);
     expect(h.myResult!.report.goalsB).toBe(h.myResult!.opponentGoals);
+  });
+
+  it("the simulated match starts only once both players have pressed the button, and then for both at once", async () => {
+    const { host, guest } = await startRoom(new FakeDatabase());
+    await playWholeAuction(host, guest);
+    await flush();
+
+    host.useBattleStore.getState().requestReveal();
+    await flush();
+    expect(host.useBattleStore.getState().myResult).toBeNull();
+    expect(guest.useBattleStore.getState().myResult).toBeNull();
+    // pressing twice changes nothing
+    host.useBattleStore.getState().requestReveal();
+    await flush();
+    expect(host.useBattleStore.getState().myResult).toBeNull();
+
+    guest.useBattleStore.getState().requestReveal();
+    await flush();
+    const h = host.useBattleStore.getState();
+    const g = guest.useBattleStore.getState();
+    expect(h.myResult).not.toBeNull();
+    expect(g.myResult).not.toBeNull();
+    expect(h.myResult!.hash).toBe(g.myResult!.hash);
+    expect(h.opponentHashMismatch).toBe(false);
   });
 
   it("each player can use a different formation: both XIs fill their own formation and the final match still agrees", async () => {

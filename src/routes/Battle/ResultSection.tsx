@@ -31,7 +31,9 @@ export function ResultSection({ finalState, mySide, myName, opponentName, getPla
   const myResult = useBattleStore((s) => s.myResult);
   const shootout = useBattleStore((s) => s.shootout);
   const opponentHashMismatch = useBattleStore((s) => s.opponentHashMismatch);
-  const revealMatch = useBattleStore((s) => s.revealMatch);
+  const requestReveal = useBattleStore((s) => s.requestReveal);
+  const room = useBattleStore((s) => s.room);
+  const uid = useBattleStore((s) => s.uid);
   const markPenaltyReady = useBattleStore((s) => s.markPenaltyReady);
   const pickPenalty = useBattleStore((s) => s.pickPenalty);
   const penaltyTick = useBattleStore((s) => s.penaltyTick);
@@ -44,6 +46,8 @@ export function ResultSection({ finalState, mySide, myName, opponentName, getPla
   const [pitchTab, setPitchTab] = useState<"mine" | "opponent">("mine");
   const names: ReportNames = useMemo(() => ({ mine: myName, opponent: opponentName, mySide }), [myName, opponentName, mySide]);
 
+  const iPressed = Boolean(uid && room?.players[uid]?.simReady);
+  const opponentPressed = Object.entries(room?.players ?? {}).some(([id, p]) => id !== uid && p.simReady);
   const report = myResult?.report;
   const isDraw = report ? report.goalsA === report.goalsB : false;
   const shootoutOpen = isDraw && !opponentHashMismatch && shootout?.status !== "finished";
@@ -139,9 +143,10 @@ export function ResultSection({ finalState, mySide, myName, opponentName, getPla
 
       {!myResult && (
         <div className={styles.dock}>
-          <Button variant="primary" className={styles.bidBtn} onClick={revealMatch}>
-            {t("battle.revealMatch")}
+          <Button variant="primary" className={styles.bidBtn} onClick={requestReveal} disabled={iPressed}>
+            {iPressed ? t("battle.revealWaiting") : t("battle.revealMatch")}
           </Button>
+          <p className={styles.dockHint}>{opponentPressed ? t("battle.revealOpponentReady") : t("battle.revealNote")}</p>
         </div>
       )}
     </section>
