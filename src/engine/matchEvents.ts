@@ -1,8 +1,12 @@
 import type { RNG } from "./rng";
 import { weightedPick } from "./rng";
 import type { XIEntry } from "./strength";
-import { ATTACK_WEIGHTS, MATCH_STATS_MODEL } from "./config";
+import { ATTACK_WEIGHTS, MATCH_STATS_MODEL, SET_PIECE_MODEL } from "./config";
 import { pickScorer } from "./strength";
+import { aerialAttack, aerialDefense, finisherWeight, headerWeight, traitsOf } from "./traits";
+
+/** How a goal was scored: from a corner (a header), a cross (a header), a penalty, or any other open-play finish. */
+export type GoalHow = "open" | "header" | "corner" | "penalty";
 
 export interface GoalEvent {
   /** Match minute, 1-90 regular, 91-120 extra time. */
@@ -11,6 +15,7 @@ export interface GoalEvent {
   scorerId: string;
   assistId: string | null;
   period: "regular" | "extra";
+  how?: GoalHow;
 }
 
 export interface MatchStats {
@@ -25,6 +30,9 @@ export interface MatchStats {
   xgB: number;
   yellowA: number;
   yellowB: number;
+  /** Red cards (set by the 1v1/tournament duel, where players are tracked; absent in the aggregate World Cup report). */
+  redA?: number;
+  redB?: number;
 }
 
 function pickAssister(rng: RNG, xi: XIEntry[], scorerId: string): string | null {
@@ -36,10 +44,48 @@ function pickAssister(rng: RNG, xi: XIEntry[], scorerId: string): string | null 
   return candidates[weightedPick(rng, weights)].player.id;
 }
 
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** Share of a team's goals that are corner headers and cross headers, from its aerial threat against the opponent's cover. */
+export function headerShares(xi: XIEntry[], opponent: XIEntry[] | undefined): { corner: number; cross: number } {
+  const m = SET_PIECE_MODEL;
+  const edge = aerialAttack(xi) - (opponent ? aerialDefense(opponent) : 0);
+  const factor = clamp(1 + edge * m.SHARE_PER_AERIAL_POINT, m.SHARE_MIN_FACTOR, m.SHARE_MAX_FACTOR);
+  return { corner: m.CORNER_HEADER_SHARE * factor, cross: m.CROSS_HEADER_SHARE * factor };
+}
+
+/** The player who takes the team's corners: wide and attacking midfielders, set-piece specialists first. */
+export function pickCornerTaker(rng: RNG, xi: XIEntry[], exclude: string | null = null): string | null {
+  const field = xi.filter(({ slot, player }) => slot.position !== "GK" && player.id !== exclude);
+  if (field.length === 0) return null;
+  const weights = field.map(({ slot, player }) => {
+    const base = ["CM", "CAM", "RW", "LW"].includes(slot.position) ? 3 : ["RB", "LB"].includes(slot.position) ? 1.5 : 0.5;
+    return (base + player.attack / 100) * (traitsOf(player).setPiece ? 4 : 1);
+  });
+  return field[weightedPick(rng, weights)].player.id;
+}
+
+/** Who crosses the ball for a header from open play: wingers and full-backs first. */
+function pickCrosser(rng: RNG, xi: XIEntry[], scorerId: string): string | null {
+  if (rng() >= MATCH_STATS_MODEL.ASSIST_PROBABILITY) return null;
+  const candidates = xi.filter((e) => e.player.id !== scorerId && e.slot.position !== "GK");
+  if (candidates.length === 0) return null;
+  const weights = candidates.map(({ slot, player }) => (["RW", "LW", "RB", "LB"].includes(slot.position) ? 3 : 1) * (player.attack / 100 + 0.2));
+  return candidates[weightedPick(rng, weights)].player.id;
+}
+
+function pickHeaderScorer(rng: RNG, xi: XIEntry[], exclude: string | null): string {
+  const candidates = xi.filter((e) => e.player.id !== exclude);
+  const pool = candidates.length > 0 ? candidates : xi;
+  return pool[weightedPick(rng, pool.map(headerWeight))].player.id;
+}
+
 /**
  * Turns a team's goal counts into timed, attributed goal events. `regulationGoals` land in minutes
- * 1-90, `extraGoals` in 91-120. Uses only the supplied (detail) rng, never the rng that decides
- * match outcomes, so recording detail can never change who wins.
+ * 1-90, `extraGoals` in 91-120. Each goal is also given a route (corner header, cross header or open play)
+ * from the team's aerial threat against the opponent's (`opponent`, optional), and the scorer is picked to match it:
+ * tall players for headers, finishers and fast players for open play. Uses only the supplied (detail) rng,
+ * never the rng that decides match outcomes, so recording detail can never change who wins.
  */
 export function generateGoalEvents(
   rng: RNG,
@@ -47,16 +93,57 @@ export function generateGoalEvents(
   xi: XIEntry[],
   regulationGoals: number,
   extraGoals: number,
+  opponent?: XIEntry[],
 ): GoalEvent[] {
   if (xi.length === 0) return [];
   const events: GoalEvent[] = [];
+  const shares = headerShares(xi, opponent);
   const add = (period: GoalEvent["period"], minute: number) => {
-    const scorerId = pickScorer(rng, xi);
-    events.push({ minute, teamId, scorerId, assistId: pickAssister(rng, xi, scorerId), period });
+    const roll = rng();
+    if (roll < shares.corner) {
+      const takerId = pickCornerTaker(rng, xi);
+      const scorerId = pickHeaderScorer(rng, xi, takerId);
+      events.push({ minute, teamId, scorerId, assistId: takerId && takerId !== scorerId ? takerId : null, period, how: "corner" });
+    } else if (roll < shares.corner + shares.cross) {
+      const scorerId = pickHeaderScorer(rng, xi, null);
+      events.push({ minute, teamId, scorerId, assistId: pickCrosser(rng, xi, scorerId), period, how: "header" });
+    } else {
+      const scorerId = pickScorer(rng, xi);
+      events.push({ minute, teamId, scorerId, assistId: pickAssister(rng, xi, scorerId), period, how: "open" });
+    }
   };
   for (let i = 0; i < regulationGoals; i++) add("regular", 1 + Math.floor(rng() * 90));
   for (let i = 0; i < extraGoals; i++) add("extra", 91 + Math.floor(rng() * 30));
   return events;
+}
+
+export interface ShotLine {
+  shots: number;
+  onTarget: number;
+}
+
+/**
+ * Spreads a team's shots over its players: every goal is a shot on target by its scorer, the remaining saved shots and
+ * off-target shots go to players by their chance of taking one (position x attack, finishers and pacy players favoured).
+ * So a good finisher turns more of his shots into goals, because his goals come from the same weights as his shots
+ * plus the finishing boost. Descriptive: the totals (`shots`, `onTarget`) and the goals are already decided.
+ */
+export function allocateShots(rng: RNG, xi: XIEntry[], shots: number, onTarget: number, goalScorerIds: string[]): Map<string, ShotLine> {
+  const lines = new Map<string, ShotLine>();
+  const bump = (id: string, on: boolean) => {
+    const line = lines.get(id) ?? { shots: 0, onTarget: 0 };
+    line.shots += 1;
+    if (on) line.onTarget += 1;
+    lines.set(id, line);
+  };
+  for (const id of goalScorerIds) bump(id, true);
+  const weights = xi.map((e) => finisherWeight(e, ATTACK_WEIGHTS[e.slot.position]) + 0.0001);
+  const pick = () => xi[weightedPick(rng, weights)].player.id;
+  const saved = Math.max(0, onTarget - goalScorerIds.length);
+  const missed = Math.max(0, shots - Math.max(onTarget, goalScorerIds.length));
+  for (let i = 0; i < saved; i++) bump(pick(), true);
+  for (let i = 0; i < missed; i++) bump(pick(), false);
+  return lines;
 }
 
 export interface MatchStatsInput {

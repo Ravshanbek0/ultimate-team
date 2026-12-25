@@ -242,6 +242,8 @@ export const DUEL_MODEL = {
   CHEMISTRY_EDGE_MIN: 0.6,
   /** Attackers-minus-defenders gap in an attacking route worth mentioning as a reason. */
   AREA_EDGE_MIN: 3,
+  /** Aerial threat (attack minus the opponent's cover, in deviation points) worth calling a strength or weakness. */
+  AERIAL_EDGE_MIN: 6,
   /** At most this many reasons are listed under "why did they win". */
   MAX_REASONS: 6,
 } as const;
@@ -415,3 +417,78 @@ export const USER_EDGE = 3;
 
 export type Tactic = keyof typeof TACTIC_MODEL;
 export const TACTICS: Tactic[] = ["attacking", "balanced", "defensive"];
+
+/**
+ * Individual player abilities (engine/traits.ts). Heights are real-world approximations from the author's own
+ * knowledge for about 190 well-known players (src/data/playerTraits.json); everybody else counts as the average
+ * height of his position, so no ability is invented for an unknown player. Abilities are stored as deviations
+ * from that position norm, so a team of "normal" players gets exactly zero adjustment.
+ */
+export const TRAIT_MODEL = {
+  /** Average height (cm) of a professional at each position; a player is "tall" relative to this. */
+  NORM_HEIGHT: { GK: 190, CB: 187, RB: 178, LB: 178, CDM: 181, CM: 179, CAM: 177, RW: 176, LW: 176, ST: 183 },
+  /** Aerial points per cm above the position norm, the cap, and the bonus of the "aerial" tag. */
+  AERIAL_PER_CM: 2,
+  AERIAL_CAP: 30,
+  AERIAL_TAG: 12,
+  /** Deviation points given by the "pace" / "finisher" tags. */
+  PACE_TAG: 15,
+  FINISHER_TAG: 15,
+  STOPPER_TAG: 12,
+  /** Goalkeeper save rate (share of shots on target saved): base at gk 75, per gk point, the "stopper" tag, bounds. */
+  SAVE_BASE: 0.69,
+  SAVE_PER_GK: 0.0035,
+  SAVE_STOPPER_TAG: 0.025,
+  SAVE_MIN: 0.55,
+  SAVE_MAX: 0.78,
+  /** How much one deviation point moves a team's attack/defence (rating points), and the cap per side. */
+  FINISH_ATTACK: 0.18,
+  PACE_ATTACK: 0.12,
+  AERIAL_ATTACK: 0.08,
+  PACE_DEFENSE: 0.1,
+  AERIAL_DEFENSE: 0.08,
+  KEEPER_DEFENSE: 0.05,
+  TEAM_CAP: 2.5,
+  /** Weights of a position in the team's aerial attack (corners, crosses) and aerial defence. */
+  AERIAL_ATTACK_WEIGHTS: { GK: 0, CB: 0.9, RB: 0.15, LB: 0.15, CDM: 0.3, CM: 0.3, CAM: 0.25, RW: 0.25, LW: 0.25, ST: 1 },
+  AERIAL_DEFENSE_WEIGHTS: { GK: 0.7, CB: 1, RB: 0.3, LB: 0.3, CDM: 0.4, CM: 0.2, CAM: 0.1, RW: 0.1, LW: 0.1, ST: 0.15 },
+} as const;
+
+/**
+ * How a goal is scored (descriptive, built around the score the match model already drew). Real figures (Premier
+ * League / Opta, via premierleague.com and theanalyst.com): about 24-27% of non-penalty goals come from set pieces,
+ * corners produce 10-14% of all goals, and headers are about 16% of all goals. A corner header is therefore
+ * modelled at ~9% of goals and an open-play (cross) header at ~7%, together ~16%.
+ */
+export const SET_PIECE_MODEL = {
+  CORNER_HEADER_SHARE: 0.09,
+  CROSS_HEADER_SHARE: 0.07,
+  /** The shares are scaled by 1 + (attacking aerial - opposing aerial defence) * this, within [MIN, MAX] of the base. */
+  SHARE_PER_AERIAL_POINT: 0.04,
+  SHARE_MIN_FACTOR: 0.4,
+  SHARE_MAX_FACTOR: 2.2,
+  /** Header scorers are picked by position (strikers and centre-backs first) times exp(aerial / this). */
+  AERIAL_SCALE: 20,
+  HEADER_POSITION_WEIGHTS: { GK: 0, CB: 0.9, RB: 0.2, LB: 0.2, CDM: 0.35, CM: 0.35, CAM: 0.3, RW: 0.25, LW: 0.25, ST: 1 },
+  /** Open-play scorers: exp(finishing / this) and (1 + pace / this) multiply the usual attack weight. */
+  FINISH_SCALE: 40,
+  PACE_SCALE: 100,
+} as const;
+
+/**
+ * Cards. Two yellows to one player is a red (he leaves and his team plays short); a small chance of a straight red.
+ * A red card changes the match model: from the minute it is shown, the team that is a man down loses
+ * RED_OWN_LOSS of its expected goals and the other gains RED_OPP_GAIN, scaled by the share of the match left.
+ */
+export const DISCIPLINE_MODEL = {
+  MAX_YELLOWS: 4,
+  /** Chance per team that a player is sent off with a straight red. */
+  STRAIGHT_RED_CHANCE: 0.01,
+  /** A player who is already booked is this many times as likely (< 1: he plays more carefully) to be the next one booked. */
+  REPEAT_WEIGHT: 0.3,
+  RED_OWN_LOSS: 0.3,
+  RED_OPP_GAIN: 0.25,
+  MATCH_MINUTES: 90,
+  /** Match rating points a sent-off player loses. */
+  RED_RATING_PENALTY: 1.2,
+} as const;

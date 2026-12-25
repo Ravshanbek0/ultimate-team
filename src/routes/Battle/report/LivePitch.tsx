@@ -16,6 +16,10 @@ export interface LiveView {
   moves: Record<string, Pt>;
   label: SceneLabelKind | null;
   card: string | null;
+  /** The card shown is red. */
+  cardRed: boolean;
+  /** Players sent off so far: drawn dimmed beside the touchline. */
+  sentOff: string[];
   focus: string[];
   /** Milliseconds the pieces take to glide to their new places. */
   moveMs: number;
@@ -63,7 +67,7 @@ interface Props {
   assistText: (id: string) => string;
 }
 
-const TEXT_BY_LABEL: Partial<Record<SceneLabelKind, string>> = { goal: "goal", penaltyGoal: "goal", save: "save", card: "card" };
+const TEXT_BY_LABEL: Partial<Record<SceneLabelKind, string>> = { goal: "goal", penaltyGoal: "goal", save: "save", card: "card", red: "card" };
 
 /** Top-down pitch: round players in team colours, the ball, goal frames, and a caption for the current event. */
 export function LivePitch({ view, ctx, labels, nameOf, numberOf, labelSide, mine, theirs, camera, replaying, replayLabel, assistText }: Props) {
@@ -96,7 +100,7 @@ export function LivePitch({ view, ctx, labels, nameOf, numberOf, labelSide, mine
           const hasBall = view.carrier === id;
           const fill = isKeeper ? kit.keeper : kit.shirt;
           return (
-            <g key={id} className={styles.piece} style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
+            <g key={id} className={`${styles.piece} ${view.sentOff.includes(id) ? styles.sentOff : ""}`} style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
               {view.celebrate === id && <circle r={4.6} className={styles.celebrateRing} />}
               {focused && <circle r={3.7} className={styles.focusRing} />}
               {hasBall && <circle r={3.5} className={styles.ballRing} />}
@@ -115,7 +119,7 @@ export function LivePitch({ view, ctx, labels, nameOf, numberOf, labelSide, mine
                   {surname(nameOf(id))}
                 </text>
               )}
-              {view.card === id && <rect x={-0.9} y={-8.4} width={1.8} height={2.5} rx={0.3} className={styles.card} />}
+              {view.card === id && <rect x={-0.9} y={-8.4} width={1.8} height={2.5} rx={0.3} className={`${styles.card} ${view.cardRed ? styles.cardRed : ""}`} />}
             </g>
           );
         })}

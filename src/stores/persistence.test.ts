@@ -102,6 +102,29 @@ describe("a game in progress survives a page reload", () => {
     expect(a.play!.results).toEqual(before.results);
   });
 
+  it("World Cup tournament: a lineup changed between matches is what comes back, with the same results", async () => {
+    const { wc } = await reload();
+    const { rearrange, swapSlots } = await import("../engine/lineup");
+    const players = playersData as Player[];
+    const squad = (squadsData as Squad[])[0];
+    const xi = pickBestXI(players.filter((p) => squad.playerIds.includes(p.id)));
+    const s = () => wc.getState();
+    s().begin(xi, "Me", "draft", "4-3-3");
+    s().kickOff();
+    s().liveFinished();
+    s().continueTournament();
+    const next = swapSlots(rearrange(xi.map((e) => e.player), "5-3-2"), "CB1", "RWB");
+    s().setLineup(next, "5-3-2");
+    const before = s().play!;
+
+    const { wc: after } = await reload();
+    const a = after.getState();
+    expect(a.userFormation).toBe("5-3-2");
+    expect(a.userXi.map((e) => [e.slot.id, e.player.id])).toEqual(next.map((e) => [e.slot.id, e.player.id]));
+    expect(a.play!.results).toEqual(before.results);
+    expect(a.phase).toBe("hub");
+  });
+
   it("Champions League season: the same table, ties and next fixture", async () => {
     const { ucl } = await reload();
     const players = uclPlayersData as Player[];

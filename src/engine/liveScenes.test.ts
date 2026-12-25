@@ -117,7 +117,7 @@ describe("duel live events", () => {
       expect(report.extras.cornersA).toBeGreaterThanOrEqual(0);
       expect(report.extras.foulsA).toBeGreaterThanOrEqual(8);
     }
-    expect([...sawKinds].sort()).toEqual(["corner", "foul", "goal", "penalty", "save", "yellow"]);
+    expect([...sawKinds].sort()).toEqual(["corner", "foul", "goal", "penalty", "red", "save", "yellow"]);
   });
 });
 

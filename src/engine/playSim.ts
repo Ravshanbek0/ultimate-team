@@ -55,6 +55,10 @@ export interface PlayFrame {
   moves: Record<string, Pt>;
   label: SceneLabelKind | null;
   card: string | null;
+  /** The card shown is red. */
+  cardRed: boolean;
+  /** Players who have been sent off so far: they are drawn off the pitch and take no part in play. */
+  sentOff: string[];
   focus: string[];
   /** After this frame this many moments of the timeline have happened (feed and score follow it). */
   reveal: number | null;
@@ -133,6 +137,10 @@ interface Sim {
   carrier: string;
   ball: Pt;
   timeBy: Record<Side, number>;
+  /** Players sent off, in order. */
+  out: string[];
+  /** Where each player normally stands (kept for sent-off players, who leave `ctx`). */
+  homeOf: Record<string, Pt>;
 }
 
 /** A seed both clients derive from the same report, so the play is identical on every device. */
@@ -150,6 +158,7 @@ interface Emit {
   over?: Record<string, Pt>;
   label?: SceneLabelKind | null;
   card?: string | null;
+  red?: boolean;
   focus?: string[];
   reveal?: number | null;
   zoom?: number;
@@ -172,6 +181,11 @@ function emit(s: Sim, e: Emit): number {
   const minute = Math.max(s.lastMinute, s.t);
   s.lastMinute = minute;
   const moves = formationPositions(s.ctx, ball, poss, carrier, e.over);
+  // a sent-off player waits beside the touchline, near where he left
+  s.out.forEach((id, i) => {
+    const home = s.homeOf[id];
+    moves[id] = { x: clamp(home.x, 4, PITCH_W - 4), y: PITCH_H + 2.2 + (i % 2) * 0.1 };
+  });
   s.pos = moves;
   s.frames.push({
     ms: (e.phase ?? "play") === "play" ? Math.round(e.ms * PLAY_PACE) : e.ms,
@@ -183,6 +197,8 @@ function emit(s: Sim, e: Emit): number {
     moves,
     label: e.label ?? null,
     card: e.card ?? null,
+    cardRed: e.red ?? false,
+    sentOff: [...s.out],
     focus: e.focus ?? [],
     reveal: e.reveal ?? null,
     zoom: e.zoom ?? zoomAt(ball, poss),
@@ -422,6 +438,7 @@ const zoomForLabel = (label: SceneLabelKind | null, ball: Pt, poss: Side): numbe
       return 1.6;
     case "foul":
     case "card":
+    case "red":
       return 1.9;
     case "offside":
       return 1.45;
@@ -436,15 +453,36 @@ const zoomForLabel = (label: SceneLabelKind | null, ball: Pt, poss: Side): numbe
 function cueForLabel(label: SceneLabelKind | null): PlayCue | null {
   if (label === "goal" || label === "penaltyGoal") return "roar";
   if (label === "save" || label === "miss" || label === "wide") return "groan";
-  if (label === "card") return "card";
+  if (label === "card" || label === "red") return "card";
   if (label === "foul" || label === "offside") return "whistle";
   if (label === "corner") return "kick";
   return null;
 }
 
 /** Plays the scene of a real moment of the report, then the celebration, a replay mark and the restart. */
+function cornerBuildUp(s: Sim, side: Side, takerId: string): void {
+  const winger = nearestOf(
+    s,
+    outfieldOf(s, side).filter((id) => id !== takerId),
+    { x: goalX(side) - dirOf(side) * 12, y: PITCH_H / 2 },
+  );
+  buildUp(s, side, winger, null, true);
+  const defender = nearestOf(s, outfieldOf(s, other(side)), s.ball);
+  emit(s, { ms: 520, cue: "kick", comm: { code: "clearance", a: winger, b: defender }, ball: { x: goalX(side) - dirOf(side) * 1.5, y: s.ball.y < PITCH_H / 2 ? 2 : PITCH_H - 2 } });
+}
+
+/** A player is sent off: he leaves the scene's player list, so nobody passes to him or marks him any more. */
+function dismiss(s: Sim, id: string): void {
+  const home = { ...s.ctx.home };
+  const teamOf = { ...s.ctx.teamOf };
+  delete home[id];
+  delete teamOf[id];
+  s.ctx = { ...s.ctx, home, teamOf };
+  s.out.push(id);
+}
+
 function playMoment(s: Sim, m: DuelMoment, index: number): void {
-  const fouled = m.kind === "foul" || m.kind === "yellow";
+  const fouled = m.kind === "foul" || m.kind === "yellow" || m.kind === "red";
   const startFrame = s.frames.length;
   const penalty = (m.kind === "goal" && m.penalty) || m.kind === "penalty";
 
@@ -452,7 +490,8 @@ function playMoment(s: Sim, m: DuelMoment, index: number): void {
   switch (m.kind) {
     case "goal":
       if (m.penalty) buildUp(s, m.side, m.scorerId);
-      else buildUp(s, m.side, m.assistId ?? m.scorerId, m.assistId ? { code: "throughBall", a: m.assistId, b: m.scorerId } : null);
+      else if (m.how === "corner" && m.assistId) cornerBuildUp(s, m.side, m.assistId);
+      else buildUp(s, m.side, m.assistId ?? m.scorerId, m.assistId ? { code: m.how === "header" ? "cross" : "throughBall", a: m.assistId, b: m.scorerId } : null);
       break;
     case "save":
       buildUp(s, m.side, m.shooterId, null, true);
@@ -460,21 +499,14 @@ function playMoment(s: Sim, m: DuelMoment, index: number): void {
     case "penalty":
       buildUp(s, m.side, m.takerId);
       break;
-    case "corner": {
-      const winger = nearestOf(
-        s,
-        outfieldOf(s, m.side).filter((id) => id !== m.takerId),
-        { x: goalX(m.side) - dirOf(m.side) * 12, y: PITCH_H / 2 },
-      );
-      buildUp(s, m.side, winger, null, true);
-      const defender = nearestOf(s, outfieldOf(s, other(m.side)), s.ball);
-      emit(s, { ms: 520, cue: "kick", comm: { code: "clearance", a: winger, b: defender }, ball: { x: goalX(m.side) - dirOf(m.side) * 1.5, y: s.ball.y < PITCH_H / 2 ? 2 : PITCH_H - 2 } });
+    case "corner":
+      cornerBuildUp(s, m.side, m.takerId);
       break;
-    }
     case "foul":
       buildUp(s, other(m.side), m.victimId, null, true);
       break;
     case "yellow":
+    case "red":
       buildUp(s, other(m.side), nearestOpponent(m.playerId, s.ctx) ?? s.carrier, null, true);
       break;
   }
@@ -498,10 +530,11 @@ function playMoment(s: Sim, m: DuelMoment, index: number): void {
       over: st.moves,
       label: st.label,
       card: st.card,
+      red: st.red,
       focus: st.focus,
       reveal: st.reveal ? index + 1 : null,
       zoom: zoomForLabel(st.label, st.ball, scenePoss),
-      cue: cueForLabel(st.label) ?? (i === 0 && m.kind !== "foul" && m.kind !== "yellow" ? "kick" : null),
+      cue: cueForLabel(st.label) ?? (i === 0 && m.kind !== "foul" && m.kind !== "yellow" && m.kind !== "red" ? "kick" : null),
       side: m.side,
       assist: goalStep && m.kind === "goal" ? m.assistId : null,
       phase: "scene",
@@ -544,6 +577,7 @@ function playMoment(s: Sim, m: DuelMoment, index: number): void {
 
   // the restart that follows from what happened
   const next = playAfter(m, s.ctx);
+  if (m.kind === "red") dismiss(s, m.playerId);
   if (m.kind === "goal") kickoffFor(s, next.possession);
   else if (next.carrier === s.ctx.keeperOf[next.possession]) keeperRestart(s, next.possession);
   else restart(s, next.possession, next.carrier, ballFor(s, next.carrier, next.possession), null);
@@ -665,6 +699,8 @@ export function simulatePlay(input: PlayInput): PlayTimeline {
     carrier: start.carrier,
     ball: { x: CENTER_SPOT.x + 0.4, y: CENTER_SPOT.y },
     timeBy: { A: 0, B: 0 },
+    out: [],
+    homeOf: ctx.home,
   };
   emit(s, { ms: 900, cue: "whistle", comm: { code: "kickoff", a: start.carrier }, phase: "break", zoom: 1 });
 

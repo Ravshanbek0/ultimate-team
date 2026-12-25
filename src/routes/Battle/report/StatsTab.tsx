@@ -43,6 +43,7 @@ export function StatsTab({ report, names }: { report: DuelReport; names: ReportN
   const [onMine, onTheirs] = pair(stats.onTargetA, stats.onTargetB);
   const [xgMine, xgTheirs] = pair(stats.xgA, stats.xgB);
   const [yMine, yTheirs] = pair(stats.yellowA, stats.yellowB);
+  const [rMine, rTheirs] = pair(stats.redA ?? 0, stats.redB ?? 0);
   const [cornersMine, cornersTheirs] = pair(report.extras.cornersA, report.extras.cornersB);
   const [foulsMine, foulsTheirs] = pair(report.extras.foulsA, report.extras.foulsB);
   const mine = profiles[names.mySide];
@@ -59,6 +60,7 @@ export function StatsTab({ report, names }: { report: DuelReport; names: ReportN
         <StatRow label={t("battle.report.stat.corners")} mine={cornersMine} theirs={cornersTheirs} />
         <StatRow label={t("battle.report.stat.fouls")} mine={foulsMine} theirs={foulsTheirs} neutral />
         <StatRow label={t("battle.report.stat.yellow")} mine={yMine} theirs={yTheirs} neutral />
+        <StatRow label={t("battle.report.stat.red")} mine={rMine} theirs={rTheirs} neutral />
       </section>
 
       <section className={styles.card}>

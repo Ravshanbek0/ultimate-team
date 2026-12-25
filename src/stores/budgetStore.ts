@@ -17,6 +17,8 @@ interface BudgetState {
   budgetTotalM: number;
 
   setFormation: (formation: FormationName) => void;
+  /** Re-forms a bought XI: another formation and/or players moved between slots (nobody is added or removed). */
+  setLineup: (formation: FormationName, assignments: Record<string, string | null>) => void;
   selectSlot: (slotId: string) => void;
   clearSlot: (slotId: string) => void;
   buyPlayer: (playerId: string) => void;
@@ -56,6 +58,11 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
       assignments: emptyAssignments(slots),
       activeSlotId: null,
     });
+  },
+
+  setLineup: (formation, assignments) => {
+    const slots = FORMATIONS[formation];
+    set({ formation, slots, assignments: { ...emptyAssignments(slots), ...assignments }, activeSlotId: null });
   },
 
   selectSlot: (slotId) => {

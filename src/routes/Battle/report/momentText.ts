@@ -10,6 +10,8 @@ export function momentIcon(m: DuelMoment): string {
       return "🧤";
     case "yellow":
       return "🟨";
+    case "red":
+      return "🟥";
     case "foul":
       return "🚩";
     case "corner":
@@ -31,14 +33,19 @@ export function momentLines(
         main: nameOf(m.scorerId),
         sub: m.penalty
           ? t("battle.report.penaltyGoal")
-          : m.assistId
-            ? t("battle.report.assist", { name: nameOf(m.assistId) })
-            : t("battle.report.noAssist"),
+          : [
+              m.how === "corner" || m.how === "header" ? t(`battle.report.how.${m.how}`) : "",
+              m.assistId ? t("battle.report.assist", { name: nameOf(m.assistId) }) : t("battle.report.noAssist"),
+            ]
+              .filter(Boolean)
+              .join(" · "),
       };
     case "save":
       return { main: "", sub: t("battle.report.save", { keeper: nameOf(m.keeperId), shooter: nameOf(m.shooterId) }) };
     case "yellow":
       return { main: "", sub: t("battle.report.yellow", { name: nameOf(m.playerId) }) };
+    case "red":
+      return { main: "", sub: t(`battle.report.red.${m.reason}`, { name: nameOf(m.playerId) }) };
     case "foul":
       return { main: "", sub: t("battle.report.foul", { name: nameOf(m.playerId), victim: nameOf(m.victimId) }) };
     case "corner":

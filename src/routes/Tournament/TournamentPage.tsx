@@ -53,7 +53,7 @@ export function TournamentPage() {
       </header>
 
       {s.phase === "hub" && (
-        <HubView play={s.play} userXi={s.userXi} tactic={s.tactic} onTactic={s.setTactic} onKickOff={s.kickOff} onPlay={s.startArcade} />
+        <HubView play={s.play} userXi={s.userXi} formation={s.userFormation} onLineup={s.setLineup} tactic={s.tactic} onTactic={s.setTactic} onKickOff={s.kickOff} onPlay={s.startArcade} />
       )}
       {s.phase === "live" && match && names && (
         <LiveMatch

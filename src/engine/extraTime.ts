@@ -28,10 +28,15 @@ export function playExtraTime(seed: number, report: DuelReport, xiA: XIEntry[], 
   };
   const detail = createRng(`${seed}#et`);
   const moments: DuelMoment[] = [];
-  const xi: Record<Side, XIEntry[]> = { A: xiA, B: xiB };
+  // players sent off in the 90 minutes do not play on
+  const gone = new Set(report.moments.filter((x) => x.kind === "red").map((x) => (x.kind === "red" ? x.playerId : "")));
+  const xi: Record<Side, XIEntry[]> = {
+    A: xiA.filter((e) => !gone.has(e.player.id)),
+    B: xiB.filter((e) => !gone.has(e.player.id)),
+  };
   for (const side of ["A", "B"] as Side[]) {
-    for (const g of generateGoalEvents(detail, side, xi[side], 0, goals[side])) {
-      moments.push({ kind: "goal", minute: g.minute, side, scorerId: g.scorerId, assistId: g.assistId, scoreA: 0, scoreB: 0 });
+    for (const g of generateGoalEvents(detail, side, xi[side], 0, goals[side], xi[side === "A" ? "B" : "A"])) {
+      moments.push({ kind: "goal", minute: g.minute, side, scorerId: g.scorerId, assistId: g.assistId, scoreA: 0, scoreB: 0, how: g.how });
     }
   }
   moments.sort((a, b) => a.minute - b.minute);

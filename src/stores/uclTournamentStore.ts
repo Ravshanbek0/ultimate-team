@@ -5,6 +5,8 @@ import uclData from "../data/competitions/ucl.json";
 import type { Player, Squad } from "../engine/types";
 import type { XIEntry } from "../engine/strength";
 import { hashSeed } from "../engine/rng";
+import { FORMATIONS, type FormationName } from "../engine/formations";
+import { detectFormation } from "../engine/lineup";
 import { clearSaved, isRecord, readSaved, writeSaved } from "./persist";
 import { USER_EDGE, type Tactic } from "../engine/config";
 import { simulateDuel, type DuelReport, type PlayedMatch } from "../engine/duel";
@@ -61,6 +63,8 @@ interface UclTournamentState {
   outcomes: UclUserOutcome[];
   userXi: XIEntry[];
   userName: string;
+  /** The formation of `userXi` (3-5-2 and 5-3-2 share their slots, so it cannot always be read back from them). */
+  userFormation: FormationName;
   phase: UclTournamentPhase;
   tactic: Tactic;
   match: UclActiveMatch | null;
@@ -69,7 +73,9 @@ interface UclTournamentState {
   penaltyPick: { kick: number; dir: PenaltyDir } | null;
   arcade: UclArcadePending | null;
 
-  begin: (xi: XIEntry[], userName: string) => void;
+  begin: (xi: XIEntry[], userName: string, formation?: FormationName) => void;
+  /** Re-forms the XI between matches: another formation and/or players moved between slots. Past results stay as they were. */
+  setLineup: (xi: XIEntry[], formation: FormationName) => void;
   setTactic: (tactic: Tactic) => void;
   kickOff: () => void;
   startArcade: () => void;
@@ -97,6 +103,7 @@ const initial = {
   play: null,
   outcomes: [] as UclUserOutcome[],
   userXi: [] as XIEntry[],
+  userFormation: "4-3-3" as FormationName,
   userName: "",
   phase: "hub" as UclTournamentPhase,
   tactic: "balanced" as Tactic,
@@ -117,6 +124,21 @@ function isOutcome(v: unknown): v is UclUserOutcome {
     typeof v.extraTime === "boolean" &&
     (v.shootout === null || (isRecord(v.shootout) && typeof v.shootout.user === "number" && typeof v.shootout.opp === "number"))
   );
+}
+
+function savedFormation(value: unknown, xi: XIEntry[]): FormationName {
+  if (typeof value === "string" && value in FORMATIONS) return value as FormationName;
+  return detectFormation(xi) ?? "4-3-3";
+}
+
+/** The same season (seed, field, draw) with the user's finished results replayed: used when the XI changes. */
+function rebuildPlay(seed: string, xi: XIEntry[], userName: string, outcomes: UclUserOutcome[]): UclPlayState | null {
+  let play = createPlayableUcl({ seed, xi, userTeamName: userName, squads: SQUADS, players: PLAYERS, pots: POTS });
+  for (const outcome of outcomes) {
+    if (!currentFixture(play)) return null;
+    play = playUserMatch(play, outcome);
+  }
+  return play;
 }
 
 /** Rebuilds a season in progress from localStorage: same seed, then the user's results replayed in order. */
@@ -140,7 +162,7 @@ function restoreSeason(): Partial<UclTournamentState> | null {
       play = playUserMatch(play, outcome);
     }
     const tactic = raw.tactic === "attacking" || raw.tactic === "defensive" ? raw.tactic : "balanced";
-    return { play, outcomes: raw.outcomes, userXi: xi, userName, tactic, phase: play.stage === "done" ? "done" : "hub" };
+    return { play, outcomes: raw.outcomes, userXi: xi, userFormation: savedFormation(raw.formation, xi), userName, tactic, phase: play.stage === "done" ? "done" : "hub" };
   } catch {
     return null;
   }
@@ -197,12 +219,20 @@ export const useUclTournamentStore = create<UclTournamentState>((set, get) => {
     ...initial,
     ...restored,
 
-    begin: (xi, userName) => {
+    begin: (xi, userName, formation) => {
       const play = createPlayableUcl({ seed: newSeed(), xi, userTeamName: userName, squads: SQUADS, players: PLAYERS, pots: POTS });
-      set({ ...initial, play, userXi: xi, userName });
+      set({ ...initial, play, userXi: xi, userName, userFormation: formation ?? detectFormation(xi) ?? "4-3-3" });
     },
 
     setTactic: (tactic) => set({ tactic }),
+
+    setLineup: (xi, formation) => {
+      const { play, phase, outcomes, userName } = get();
+      if (!play || phase !== "hub" || xi.length !== 11) return;
+      const rebuilt = rebuildPlay(play.seed, xi, userName, outcomes);
+      if (!rebuilt) return;
+      set({ play: rebuilt, userXi: xi, userFormation: formation });
+    },
 
     kickOff: () => {
       const { play, userXi, tactic } = get();
@@ -305,6 +335,7 @@ useUclTournamentStore.subscribe((s) => {
     seed: s.play.seed,
     userName: s.userName,
     tactic: s.tactic,
+    formation: s.userFormation,
     xi: s.userXi.map((e) => ({ slot: { id: e.slot.id, position: e.slot.position }, playerId: e.player.id })),
     outcomes: s.outcomes,
   });

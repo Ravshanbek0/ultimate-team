@@ -55,7 +55,7 @@ export function UclTournamentPage() {
       </header>
 
       {s.phase === "hub" && (
-        <UclHub play={s.play} userXi={s.userXi} tactic={s.tactic} onTactic={s.setTactic} onKickOff={s.kickOff} onPlay={s.startArcade} />
+        <UclHub play={s.play} userXi={s.userXi} formation={s.userFormation} onLineup={s.setLineup} tactic={s.tactic} onTactic={s.setTactic} onKickOff={s.kickOff} onPlay={s.startArcade} />
       )}
       {s.phase === "arcade" && s.arcade && (
         <ArcadeMatch

@@ -2,6 +2,7 @@ import type { Player, Position } from "./types";
 import type { FormationSlot } from "./formations";
 import { ATTACK_WEIGHTS, DEFENSE_WEIGHTS, POSITION_LINES, POSITION_PENALTY } from "./config";
 import { type RNG, weightedPick } from "./rng";
+import { finisherWeight, traitAdjustment } from "./traits";
 
 export interface XIEntry {
   slot: FormationSlot;
@@ -52,16 +53,19 @@ export function computeTeamStrength(xi: XIEntry[]): TeamStrength {
     if (slot.position === "GK") gk = player.gk ?? player.defense;
   }
 
+  // Individual abilities (finishers, pace, aerial threat, a shot-stopping keeper) move the team slightly; zero for
+  // players without a trait entry.
+  const traits = traitAdjustment(xi);
   return {
-    attack: attackWeightSum > 0 ? attackSum / attackWeightSum : 0,
-    defense: defenseWeightSum > 0 ? defenseSum / defenseWeightSum : 0,
+    attack: (attackWeightSum > 0 ? attackSum / attackWeightSum : 0) + traits.attack,
+    defense: (defenseWeightSum > 0 ? defenseSum / defenseWeightSum : 0) + traits.defense,
     gk,
   };
 }
 
-/** Weighted-random scorer among outfield players, by attack rating x position attack weight. */
+/** Weighted-random scorer among outfield players, by attack rating x position attack weight (finishers and pacy players favoured). */
 export function pickScorer(rng: RNG, xi: XIEntry[]): string {
-  const weights = xi.map(({ slot, player }) => player.attack * ATTACK_WEIGHTS[slot.position]);
+  const weights = xi.map((entry) => finisherWeight(entry, ATTACK_WEIGHTS[entry.slot.position]));
   const index = weightedPick(rng, weights);
   return xi[index].player.id;
 }

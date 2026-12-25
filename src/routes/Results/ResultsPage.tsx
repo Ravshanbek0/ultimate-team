@@ -2,10 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useT } from "../../i18n";
 import { Button } from "../../components/Button/Button";
-import { getPlayer, isDraftComplete, useDraftStore } from "../../stores/draftStore";
+import { LineupButton } from "../../components/LineupEditor/LineupButton";
+import { assignmentsOfXi, getPlayer, isDraftComplete, useDraftStore } from "../../stores/draftStore";
 import { useBudgetStore } from "../../stores/budgetStore";
 import { useTournamentStore } from "../../stores/tournamentStore";
 import type { XIEntry } from "../../engine/strength";
+import type { FormationName } from "../../engine/formations";
 import type { ScenarioKind, WorldCupMonteCarloResult } from "../../engine/montecarlo";
 import type { SimWorkerMessage, SimWorkerRequest } from "../../workers/sim.worker";
 import type { ReportView } from "./resultsUtils";
@@ -44,6 +46,8 @@ export function ResultsPage() {
   const budgetSlots = useBudgetStore((s) => s.slots);
   const budgetAssignments = useBudgetStore((s) => s.assignments);
 
+  const formation = useDraftStore((s) => s.formation);
+  const budgetFormation = useBudgetStore((s) => s.formation);
   const slots = mode === "budget" ? budgetSlots : draftSlots;
   const assignments = mode === "budget" ? budgetAssignments : draftAssignments;
 
@@ -115,8 +119,16 @@ export function ResultsPage() {
     };
   }, [result, scenarioKind, xi]);
 
+  const applyLineup = (next: XIEntry[], nextFormation: FormationName) => {
+    const assignments = assignmentsOfXi(next);
+    if (mode === "budget") useBudgetStore.getState().setLineup(nextFormation, assignments);
+    else useDraftStore.getState().setLineup(nextFormation, assignments);
+    // the odds depend on the XI, so the simulation runs again
+    setRunToken((n) => n + 1);
+  };
+
   const startTournament = () => {
-    useTournamentStore.getState().begin(xi, t("results.yourTeamName"), mode);
+    useTournamentStore.getState().begin(xi, t("results.yourTeamName"), mode, mode === "budget" ? budgetFormation : formation);
     navigate("/tournament");
   };
 
@@ -152,6 +164,7 @@ export function ResultsPage() {
             <Button variant="primary" onClick={startTournament}>
               {t("results.playTournament")}
             </Button>
+            <LineupButton xi={xi} formation={mode === "budget" ? budgetFormation : formation} onApply={applyLineup} note={t("lineup.note")} />
           </section>
 
           <nav className={styles.tabs} role="tablist">

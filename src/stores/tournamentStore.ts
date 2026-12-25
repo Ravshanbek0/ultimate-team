@@ -5,6 +5,8 @@ import worldcupData from "../data/competitions/worldcup.json";
 import type { Player, Squad } from "../engine/types";
 import type { XIEntry } from "../engine/strength";
 import { hashSeed } from "../engine/rng";
+import { FORMATIONS, type FormationName } from "../engine/formations";
+import { detectFormation } from "../engine/lineup";
 import { clearSaved, isRecord, readSaved, writeSaved } from "./persist";
 import { USER_EDGE, type Tactic } from "../engine/config";
 import { simulateDuel, type DuelReport, type PlayedMatch } from "../engine/duel";
@@ -68,6 +70,8 @@ interface TournamentState {
   outcomes: UserOutcome[];
   userXi: XIEntry[];
   userName: string;
+  /** The formation of `userXi` (3-5-2 and 5-3-2 share their slots, so it cannot always be read back from them). */
+  userFormation: FormationName;
   /** Which mode the XI came from, so "see the report" goes back to the right results page. */
   mode: "draft" | "budget";
   phase: TournamentPhase;
@@ -79,7 +83,9 @@ interface TournamentState {
   arcade: ArcadePending | null;
 
   /** Starts a fresh tournament for this XI. */
-  begin: (xi: XIEntry[], userName: string, mode?: "draft" | "budget") => void;
+  begin: (xi: XIEntry[], userName: string, mode?: "draft" | "budget", formation?: FormationName) => void;
+  /** Re-forms the XI between matches: another formation and/or players moved between slots. Past results stay as they were. */
+  setLineup: (xi: XIEntry[], formation: FormationName) => void;
   setTactic: (tactic: Tactic) => void;
   kickOff: () => void;
   /** Plays the next match by hand on the 2D pitch instead of watching it. */
@@ -113,6 +119,7 @@ const initial = {
   outcomes: [] as UserOutcome[],
   userXi: [] as XIEntry[],
   userName: "",
+  userFormation: "4-3-3" as FormationName,
   mode: "draft" as "draft" | "budget",
   phase: "hub" as TournamentPhase,
   tactic: "balanced" as Tactic,
@@ -130,6 +137,7 @@ interface SavedTournament {
   userName: string;
   mode: "draft" | "budget";
   tactic: Tactic;
+  formation?: string;
   xi: { slot: { id: string; position: string }; playerId: string }[];
   outcomes: UserOutcome[];
 }
@@ -142,6 +150,21 @@ function isOutcome(v: unknown): v is UserOutcome {
     typeof v.extraTime === "boolean" &&
     (v.shootout === null || (isRecord(v.shootout) && typeof v.shootout.user === "number" && typeof v.shootout.opp === "number"))
   );
+}
+
+function savedFormation(value: unknown, xi: XIEntry[]): FormationName {
+  if (typeof value === "string" && value in FORMATIONS) return value as FormationName;
+  return detectFormation(xi) ?? "4-3-3";
+}
+
+/** The same tournament (seed, field, groups) with the user's finished results replayed: used when the XI changes. */
+function rebuildPlay(seed: string, xi: XIEntry[], userName: string, outcomes: UserOutcome[]): PlayState | null {
+  let play = createPlayableTournament({ seed, xi, userTeamName: userName, squads: SQUADS, players: PLAYERS, groups: GROUPS });
+  for (const outcome of outcomes) {
+    if (!currentFixture(play)) return null;
+    play = playUserMatch(play, outcome);
+  }
+  return play;
 }
 
 /** Rebuilds a tournament in progress from localStorage: same seed, then the user's results replayed in order. */
@@ -170,6 +193,7 @@ function restoreTournament(): Partial<TournamentState> | null {
       outcomes: raw.outcomes,
       userXi: xi,
       userName,
+      userFormation: savedFormation(raw.formation, xi),
       mode: raw.mode === "budget" ? "budget" : "draft",
       tactic,
       phase: play.stage === "done" ? "done" : "hub",
@@ -229,7 +253,7 @@ export const useTournamentStore = create<TournamentState>((set, get) => {
     ...initial,
     ...restored,
 
-    begin: (xi, userName, mode = "draft") => {
+    begin: (xi, userName, mode = "draft", formation) => {
       const play = createPlayableTournament({
         seed: newSeed(),
         xi,
@@ -238,10 +262,19 @@ export const useTournamentStore = create<TournamentState>((set, get) => {
         players: PLAYERS,
         groups: GROUPS,
       });
-      set({ ...initial, play, userXi: xi, userName, mode });
+      set({ ...initial, play, userXi: xi, userName, mode, userFormation: formation ?? detectFormation(xi) ?? "4-3-3" });
     },
 
     setTactic: (tactic) => set({ tactic }),
+
+    setLineup: (xi, formation) => {
+      const { play, phase, outcomes, userName } = get();
+      if (!play || phase !== "hub" || xi.length !== 11) return;
+      // the other 47 teams' results do not depend on the user's XI, so rebuilding from the seed keeps every result as it was
+      const rebuilt = rebuildPlay(play.seed, xi, userName, outcomes);
+      if (!rebuilt) return;
+      set({ play: rebuilt, userXi: xi, userFormation: formation });
+    },
 
     kickOff: () => {
       const { play, userXi, tactic } = get();
@@ -345,6 +378,7 @@ useTournamentStore.subscribe((s) => {
     userName: s.userName,
     mode: s.mode,
     tactic: s.tactic,
+    formation: s.userFormation,
     xi: s.userXi.map((e) => ({ slot: { id: e.slot.id, position: e.slot.position }, playerId: e.player.id })),
     outcomes: s.outcomes,
   };

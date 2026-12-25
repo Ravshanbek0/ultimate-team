@@ -33,6 +33,8 @@ function viewOf(f: PlayFrame, moveMs: number, extra: Partial<LiveView> = {}): Li
     moves: f.moves,
     label: f.label,
     card: f.card,
+    cardRed: f.cardRed,
+    sentOff: f.sentOff,
     focus: f.focus,
     moveMs,
     zoom: f.zoom,

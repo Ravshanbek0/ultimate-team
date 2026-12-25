@@ -13,6 +13,8 @@ interface PitchProps {
   assignments: Record<string, string | null>;
   getPlayer: (playerId: string) => Player | undefined;
   highlightSlotId?: string | null;
+  /** A filled slot that is picked up (for swapping two players). */
+  selectedSlotId?: string | null;
   onSlotClick?: (slotId: string) => void;
 }
 
@@ -20,7 +22,7 @@ function capitalize(tier: string): string {
   return tier.charAt(0) + tier.slice(1).toLowerCase();
 }
 
-export function Pitch({ formation, slots, assignments, getPlayer, highlightSlotId = null, onSlotClick }: PitchProps) {
+export function Pitch({ formation, slots, assignments, getPlayer, highlightSlotId = null, selectedSlotId = null, onSlotClick }: PitchProps) {
   const t = useT();
   const coordinates = SLOT_COORDINATES[formation];
   // each player keeps his real shirt number; a clash inside this XI is settled by standing (see engine/shirtNumbers.ts)
@@ -52,7 +54,7 @@ export function Pitch({ formation, slots, assignments, getPlayer, highlightSlotI
           <button
             key={slot.id}
             type="button"
-            className={`${styles.slot} ${filled ? styles.filled : styles.empty} ${eligible ? styles.eligible : ""}`}
+            className={`${styles.slot} ${filled ? styles.filled : styles.empty} ${eligible ? styles.eligible : ""} ${selectedSlotId === slot.id ? styles.selected : ""}`}
             style={{ left: `${coord.x}%`, top: `${100 - coord.y}%` }}
             onClick={() => onSlotClick?.(slot.id)}
             aria-label={player ? `${numbers[player.id]} ${player.name}` : t(`draft.position.${slot.position}`)}

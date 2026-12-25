@@ -70,6 +70,7 @@ export function LiveMatch({ report, names, getPlayer, onDone, xi, extraTime, fix
     penaltyGoal: t("battle.live.penaltyGoal"),
     save: t("battle.live.save"),
     card: t("battle.live.card"),
+    red: t("battle.live.red"),
     foul: t("battle.live.foul"),
     corner: t("battle.live.corner"),
     penalty: t("battle.live.penalty"),

@@ -63,6 +63,8 @@ interface DraftState {
   /** Picks the competition for the next draft and clears the current one (the formation is kept). */
   setCompetition: (competition: Competition) => void;
   setFormation: (formation: FormationName) => void;
+  /** Re-forms a finished XI: another formation and/or players moved between slots (nobody is added or removed). */
+  setLineup: (formation: FormationName, assignments: Record<string, string | null>) => void;
   spin: () => void;
   respin: () => void;
   pickPlayer: (playerId: string) => void;
@@ -177,6 +179,11 @@ export const useDraftStore = create<DraftState>((set, get) => ({
     });
   },
 
+  setLineup: (formation, assignments) => {
+    const slots = FORMATIONS[formation];
+    set({ formation, slots, assignments: { ...emptyAssignments(slots), ...assignments }, currentSpin: null });
+  },
+
   spin: () => {
     const { competition, slots, assignments, noEliteStreak } = get();
     const result = rollSpin(competition, slots, assignments, noEliteStreak);
@@ -231,6 +238,11 @@ useDraftStore.subscribe((s) => {
   };
   writeSaved(SAVE_KEY, saved);
 });
+
+/** The assignments of a finished XI, keyed by slot id. */
+export function assignmentsOfXi(xi: { slot: { id: string }; player: { id: string } }[]): Record<string, string | null> {
+  return Object.fromEntries(xi.map((e) => [e.slot.id, e.player.id]));
+}
 
 export function isDraftComplete(assignments: Record<string, string | null>): boolean {
   return Object.values(assignments).every((v) => v !== null);

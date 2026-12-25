@@ -172,3 +172,9 @@
   font-size: 0.62rem;
   line-height: 1;
 }
+
+.selected .shirtFilled {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+  transform: scale(1.12);
+}

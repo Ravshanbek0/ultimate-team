@@ -1,12 +1,14 @@
 import type { Player, Position, PositionLine } from "./types";
 import { createRng, mulberry32, weightedPick, type RNG } from "./rng";
-import { computeLambda, simulateMatch, type Side } from "./match";
+import { computeLambda, type Side } from "./match";
 import { computeTeamStrength, effectiveRating, pickScorer, type XIEntry } from "./strength";
-import { generateGoalEvents, generateMatchStats, type MatchStats } from "./matchEvents";
+import { allocateShots, generateGoalEvents, generateMatchStats, pickCornerTaker, type GoalHow, type MatchStats } from "./matchEvents";
+import { generateDiscipline, redCardFactor } from "./discipline";
+import { aerialAttack, aerialDefense, traitsOf } from "./traits";
 import { lineAverage } from "./report";
 import { applyChemistry, computeChemistry, type Chemistry } from "./chemistry";
-import { outcomeProbabilities, poissonPmf, type OutcomeProbabilities } from "./poisson";
-import { DEFENSE_WEIGHTS, DUEL_MODEL, PLAYER_RATING_MODEL, POSITION_LINES, TACTIC_MODEL, type Tactic } from "./config";
+import { outcomeProbabilities, poissonPmf, poissonRandom, type OutcomeProbabilities } from "./poisson";
+import { ATTACK_WEIGHTS, DEFENSE_WEIGHTS, DISCIPLINE_MODEL, DUEL_MODEL, LAMBDA_MAX, LAMBDA_MIN, PLAYER_RATING_MODEL, POSITION_LINES, TACTIC_MODEL, type Tactic } from "./config";
 
 /**
  * 1v1 duel match report. Pure and deterministic from the room seed and the two XIs, so both clients
@@ -33,9 +35,13 @@ export type DuelMoment =
       scoreB: number;
       /** Scored from a penalty kick (no assist). */
       penalty?: boolean;
+      /** How it was scored: a corner header, a cross header, a penalty or open play. */
+      how?: GoalHow;
     }
   | { kind: "save"; minute: number; side: Side; shooterId: string; keeperId: string }
   | { kind: "yellow"; minute: number; side: Side; playerId: string }
+  /** The player is sent off (a second yellow or a straight red) and his team plays short from here. */
+  | { kind: "red"; minute: number; side: Side; playerId: string; reason: "second_yellow" | "straight" }
   /** `side` is the team that committed the foul; `victimId` is the opponent who was fouled. */
   | { kind: "foul"; minute: number; side: Side; playerId: string; victimId: string }
   /** `side` is the team taking the corner. */
@@ -61,6 +67,16 @@ export interface DuelPlayerRow {
   goals: number;
   assists: number;
   isMotm: boolean;
+  /** Shots and shots on target by this player (goals are shots on target). */
+  shots: number;
+  onTarget: number;
+  /** Goals scored with the head. */
+  headers: number;
+  /** Goalkeeper only: shots on target faced and saved. */
+  faced: number;
+  saves: number;
+  /** The player was sent off. */
+  sentOff: boolean;
 }
 
 /** A finding about a team or a reason for the result: a code the UI turns into text, plus values. */
@@ -138,12 +154,9 @@ function pickYellowCardPlayer(rng: RNG, xi: XIEntry[]): string | null {
   return field[weightedPick(rng, weights)].player.id;
 }
 
-/** A player's best claim to take set pieces: wide and attacking midfielders first. */
+/** A player's best claim to take set pieces: wide and attacking midfielders, set-piece specialists first. */
 function pickSetPieceTaker(rng: RNG, xi: XIEntry[]): string | null {
-  const field = xi.filter(({ slot }) => slot.position !== "GK");
-  if (field.length === 0) return null;
-  const weights = field.map(({ slot, player }) => (["CM", "CAM", "RW", "LW"].includes(slot.position) ? 3 : 1) + player.attack / 100);
-  return field[weightedPick(rng, weights)].player.id;
+  return pickCornerTaker(rng, xi);
 }
 
 /** The best finisher takes the penalty. */
@@ -199,6 +212,7 @@ function addLiveEvents(
     for (const moment of moments) {
       if (convertGoals && moment.kind === "goal" && moment.side === side && rng() < m.PENALTY_GOAL_CHANCE) {
         moment.penalty = true;
+        moment.how = "penalty";
         moment.scorerId = takerId;
         moment.assistId = null;
         break; // at most one penalty goal per side
@@ -217,6 +231,47 @@ function addLiveEvents(
     }
   }
   return counts;
+}
+
+/**
+ * A player who has been sent off takes no part in anything that happens from his red card on. Goals, shots, fouls and
+ * corners were drawn before the cards were known to matter, so any later one that names him is given to a team-mate
+ * who is still on the pitch (picked by the usual attacking weights, from the detail rng).
+ */
+function reassignSentOff(rng: RNG, moments: DuelMoment[], xi: Record<Side, XIEntry[]>, redMinute: Map<string, number>): void {
+  if (redMinute.size === 0) return;
+  const gone = (id: string, minute: number) => {
+    const at = redMinute.get(id);
+    return at !== undefined && minute >= at;
+  };
+  const replace = (side: Side, minute: number, id: string | null, avoid: string[]): string | null => {
+    if (id === null || !gone(id, minute)) return id;
+    const pool = xi[side].filter((e) => e.slot.position !== "GK" && !gone(e.player.id, minute) && !avoid.includes(e.player.id));
+    if (pool.length === 0) return id;
+    return pool[weightedPick(rng, pool.map((e) => e.player.attack * ATTACK_WEIGHTS[e.slot.position] + 1))].player.id;
+  };
+  for (const m of moments) {
+    switch (m.kind) {
+      case "goal":
+        m.scorerId = replace(m.side, m.minute, m.scorerId, [m.assistId ?? ""]) ?? m.scorerId;
+        m.assistId = replace(m.side, m.minute, m.assistId, [m.scorerId]);
+        break;
+      case "save":
+        m.shooterId = replace(m.side, m.minute, m.shooterId, []) ?? m.shooterId;
+        break;
+      case "foul":
+        m.playerId = replace(m.side, m.minute, m.playerId, [m.victimId]) ?? m.playerId;
+        m.victimId = replace(other(m.side), m.minute, m.victimId, [m.playerId]) ?? m.victimId;
+        break;
+      case "corner":
+      case "penalty":
+        if (m.kind === "corner") m.takerId = replace(m.side, m.minute, m.takerId, []) ?? m.takerId;
+        else m.takerId = replace(m.side, m.minute, m.takerId, []) ?? m.takerId;
+        break;
+      default:
+        break;
+    }
+  }
 }
 
 function buildProfile(xi: XIEntry[], opponent: XIEntry[]): DuelSideProfile {
@@ -274,6 +329,10 @@ function buildProfile(xi: XIEntry[], opponent: XIEntry[]): DuelSideProfile {
       });
     }
   }
+
+  const aerialEdge = aerialAttack(xi) - aerialDefense(opponent);
+  if (aerialEdge >= m.AERIAL_EDGE_MIN) strengths.push({ code: "aerial_strong", params: { diff: round1(aerialEdge) } });
+  else if (aerialEdge <= -m.AERIAL_EDGE_MIN) weaknesses.push({ code: "aerial_weak", params: { diff: round1(-aerialEdge) } });
 
   if (strengths.length === 0) strengths.push({ code: "balanced", params: {} });
   if (weaknesses.length === 0) weaknesses.push({ code: "no_weakness", params: {} });
@@ -345,7 +404,12 @@ function buildReasons(ctx: ReasonContext): DuelReason[] {
   const pct = (p: number) => Math.round(p * 100);
   const chemTotal = (side: Side) => ctx.chemistry[side].attackBonus + ctx.chemistry[side].defenseBonus;
 
+  const reds = ctx.moments.filter((x): x is Extract<DuelMoment, { kind: "red" }> => x.kind === "red");
+  const redOf = (side: Side) => reds.find((r) => r.side === side);
+
   if (ctx.goalsA === ctx.goalsB) {
+    const redSide = redOf("A") ?? redOf("B");
+    if (redSide) add(redSide.side, "red_card_draw", { name: ctx.playerName(redSide.playerId), minute: redSide.minute });
     if (ctx.goalsA === 0) add(null, "goalless");
     else add(null, "draw_even");
     add(null, "draw_forecast", { pct: pct(ctx.forecast.draw) });
@@ -359,6 +423,11 @@ function buildReasons(ctx: ReasonContext): DuelReason[] {
   const margin = goals[winner] - goals[loser];
 
   if (margin >= m.BIG_MARGIN) add(winner, "big_margin", { diff: margin });
+
+  const foeRed = redOf(loser);
+  const ownRed = redOf(winner);
+  if (foeRed) add(winner, "red_card_foe", { name: ctx.playerName(foeRed.playerId), minute: foeRed.minute });
+  else if (ownRed) add(winner, "red_card_own", { name: ctx.playerName(ownRed.playerId), minute: ownRed.minute });
 
   if (winProb[winner] >= 0.5) add(winner, "forecast_fav", { pct: pct(winProb[winner]) });
   else if (winProb[winner] < m.UPSET_PROB) add(winner, "upset", { pct: pct(winProb[winner]) });
@@ -456,20 +525,28 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
   const { baseA, baseB, chemistry, strengthA, strengthB, shift, edge } = duelSetup(xiA, xiB, options);
   const xi: Record<Side, XIEntry[]> = { A: xiA, B: xiB };
 
+  // Cards come first because a red card changes the match: the team that is a man down from that minute loses part of its
+  // expected goals and the other gains some (a match played by hand books no red, nothing could change its result).
+  const discipline = generateDiscipline(createRng(`${seed}#duel#cards`), xi, !options.played);
+
+  // Expected goals before kick-off (the forecast) and the ones the score is really drawn from (after any red card).
+  const preXg: Record<Side, number> = {
+    A: computeLambda(strengthA.attack, strengthB.defense, options.home === "A"),
+    B: computeLambda(strengthB.attack, strengthA.defense, options.home === "B"),
+  };
+  const withCards = (side: Side) => Math.min(LAMBDA_MAX, Math.max(LAMBDA_MIN, preXg[side] * redCardFactor(discipline.cards, side)));
+  const xg: Record<Side, number> = { A: withCards("A"), B: withCards("B") };
+
   // The score: one Poisson draw per team from its expected goals (side A first, then side B), or the played result.
+  const scoreRng = mulberry32(seed + 1);
   const { goalsA, goalsB } = options.played
     ? {
         goalsA: options.played.goals.filter((g) => g.side === "A").length,
         goalsB: options.played.goals.filter((g) => g.side === "B").length,
       }
-    : simulateMatch(mulberry32(seed + 1), strengthA, strengthB, options.home === "A", options.home === "B");
+    : { goalsA: poissonRandom(scoreRng, xg.A), goalsB: poissonRandom(scoreRng, xg.B) };
   const goals: Record<Side, number> = { A: goalsA, B: goalsB };
   const winner: Side | null = goalsA === goalsB ? null : goalsA > goalsB ? "A" : "B";
-
-  const xg: Record<Side, number> = {
-    A: computeLambda(strengthA.attack, strengthB.defense, options.home === "A"),
-    B: computeLambda(strengthB.attack, strengthA.defense, options.home === "B"),
-  };
   const power: Record<Side, number> = {
     A: (strengthA.attack + strengthA.defense) / 2,
     B: (strengthB.attack + strengthB.defense) / 2,
@@ -496,6 +573,28 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
     stats.shotsB = Math.max(stats.onTargetB, playedStats.shotsB);
   }
 
+  stats.yellowA = discipline.yellows.A;
+  stats.yellowB = discipline.yellows.B;
+  stats.redA = discipline.reds.A;
+  stats.redB = discipline.reds.B;
+  if (!options.played) {
+    // A goalkeeper's quality decides how many shots on target it takes to beat him: with a save rate s, a team
+    // expecting `xg` goals faces about xg * s / (1 - s) saved shots on top of its goals.
+    for (const side of SIDES) {
+      const keeper = goalkeeperOf(xi[other(side)]);
+      const save = keeper ? traitsOf(keeper).saveRate : 0.7;
+      const onTarget = goals[side] + poissonRandom(detail, (xg[side] * save) / (1 - save));
+      const offTarget = Math.max(0, (side === "A" ? stats.shotsA - stats.onTargetA : stats.shotsB - stats.onTargetB));
+      if (side === "A") {
+        stats.onTargetA = onTarget;
+        stats.shotsA = onTarget + offTarget;
+      } else {
+        stats.onTargetB = onTarget;
+        stats.shotsB = onTarget + offTarget;
+      }
+    }
+  }
+
   const moments: DuelMoment[] = [];
   if (options.played) {
     for (const g of options.played.goals) {
@@ -503,8 +602,8 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
     }
   } else {
     for (const side of SIDES) {
-      for (const g of generateGoalEvents(detail, side, xi[side], goals[side], 0)) {
-        moments.push({ kind: "goal", minute: g.minute, side, scorerId: g.scorerId, assistId: g.assistId, scoreA: 0, scoreB: 0 });
+      for (const g of generateGoalEvents(detail, side, xi[side], goals[side], 0, xi[other(side)])) {
+        moments.push({ kind: "goal", minute: g.minute, side, scorerId: g.scorerId, assistId: g.assistId, scoreA: 0, scoreB: 0, how: g.how });
       }
     }
   }
@@ -521,14 +620,19 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
         keeperId: opponentKeeper.id,
       });
     }
-    const yellows = side === "A" ? stats.yellowA : stats.yellowB;
-    for (let i = 0; i < yellows; i++) {
-      const playerId = pickYellowCardPlayer(detail, xi[side]);
-      if (playerId) moments.push({ kind: "yellow", minute: 1 + Math.floor(detail() * 90), side, playerId });
-    }
+  }
+  for (const card of discipline.cards) {
+    if (card.kind === "yellow") moments.push({ kind: "yellow", minute: card.minute, side: card.side, playerId: card.playerId });
+    else moments.push({ kind: "red", minute: card.minute, side: card.side, playerId: card.playerId, reason: card.reason ?? "straight" });
   }
   const extras = addLiveEvents(createRng(`${seed}#duel#live`), moments, xi, stats, !options.played);
-  const kindOrder = { foul: 0, yellow: 1, corner: 2, save: 3, penalty: 4, goal: 5 } as const;
+  reassignSentOff(
+    detail,
+    moments,
+    xi,
+    new Map(discipline.cards.filter((c) => c.kind === "red").map((c) => [c.playerId, c.minute])),
+  );
+  const kindOrder = { foul: 0, yellow: 1, red: 2, corner: 3, save: 4, penalty: 5, goal: 6 } as const;
   moments.sort((a, b) => a.minute - b.minute || kindOrder[a.kind] - kindOrder[b.kind]);
   let runA = 0;
   let runB = 0;
@@ -542,7 +646,17 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
 
   // Match ratings (0-10), the same model the World Cup report uses.
   const players: DuelPlayerRow[] = [];
+  const sentOff = new Set(discipline.cards.filter((c) => c.kind === "red").map((c) => c.playerId));
   for (const side of SIDES) {
+    const goalIds = moments.filter((x) => x.kind === "goal" && x.side === side).map((x) => (x.kind === "goal" ? x.scorerId : ""));
+    const shotLines = allocateShots(
+      detail,
+      xi[side],
+      side === "A" ? stats.shotsA : stats.shotsB,
+      side === "A" ? stats.onTargetA : stats.onTargetB,
+      goalIds,
+    );
+    const faceKeeper = side === "A" ? stats.onTargetB : stats.onTargetA;
     const conceded = goals[other(side)];
     const won = winner === side;
     const lost = winner !== null && !won;
@@ -561,8 +675,26 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
       }
       if (line === "GK") value += faced * m.GK_SAVE_BONUS;
       value += (detail() - 0.5) * 2 * rm.NOISE;
+      const off = sentOff.has(player.id);
+      if (off) value -= DISCIPLINE_MODEL.RED_RATING_PENALTY;
       value = round1(Math.min(rm.MAX, Math.max(rm.MIN, value)));
-      players.push({ playerId: player.id, side, position: slot.position, rating: value, goals: scored, assists: assisted, isMotm: false });
+      const headers = moments.filter((x) => x.kind === "goal" && x.side === side && x.scorerId === player.id && (x.how === "corner" || x.how === "header")).length;
+      const shotLine = shotLines.get(player.id);
+      players.push({
+        playerId: player.id,
+        side,
+        position: slot.position,
+        rating: value,
+        goals: scored,
+        assists: assisted,
+        isMotm: false,
+        shots: shotLine?.shots ?? 0,
+        onTarget: shotLine?.onTarget ?? 0,
+        headers,
+        faced: line === "GK" ? faceKeeper : 0,
+        saves: line === "GK" ? Math.max(0, faceKeeper - conceded) : 0,
+        sentOff: off,
+      });
     }
   }
   const best = players.reduce<DuelPlayerRow | null>((a, b) => (!a || b.rating > a.rating ? b : a), null);
@@ -570,7 +702,7 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
 
   const profiles: Record<Side, DuelSideProfile> = { A: buildProfile(xiA, xiB), B: buildProfile(xiB, xiA) };
   const nameById = new Map<string, string>([...xiA, ...xiB].map(({ player }) => [player.id, player.name]));
-  const forecast = outcomeProbabilities(xg.A, xg.B);
+  const forecast = outcomeProbabilities(preXg.A, preXg.B);
   const areas = buildAreas(xi);
   const reasons = buildReasons({
     goalsA,

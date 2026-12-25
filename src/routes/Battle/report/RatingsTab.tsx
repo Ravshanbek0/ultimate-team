@@ -50,10 +50,18 @@ export function RatingsTab({ report, names, getPlayer }: Props) {
             <span className={styles.ratingName}>
               {getPlayer(row.playerId)?.name ?? row.playerId}
               {row.isMotm && <em className={styles.motmTag}>★ {t("battle.report.motm")}</em>}
-              {(row.goals > 0 || row.assists > 0) && (
+              {(row.goals > 0 || row.assists > 0 || row.shots > 0 || row.faced > 0 || row.sentOff) && (
                 <span className={styles.ratingBadges}>
                   {row.goals > 0 && <span>⚽ {t("battle.report.goalsShort", { n: row.goals })}</span>}
                   {row.assists > 0 && <span>🅰 {t("battle.report.assistsShort", { n: row.assists })}</span>}
+                  {row.headers > 0 && <span>{t("battle.report.headersShort", { n: row.headers })}</span>}
+                  {row.shots > 0 && <span>{t("battle.report.shotsShort", { n: row.shots })}</span>}
+                  {row.faced > 0 && (
+                    <span>
+                      🧤 {t("battle.report.savesShort", { saves: row.saves, faced: row.faced, pct: Math.round((100 * row.saves) / row.faced) })}
+                    </span>
+                  )}
+                  {row.sentOff && <span>🟥 {t("battle.report.sentOffTag")}</span>}
                 </span>
               )}
             </span>

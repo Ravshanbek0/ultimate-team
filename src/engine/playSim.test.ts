@@ -78,6 +78,8 @@ describe("simulatePlay", () => {
         for (const id of ids) {
           expect(f.moves[id].x).toBeGreaterThanOrEqual(0);
           expect(f.moves[id].x).toBeLessThanOrEqual(PITCH_W);
+          // a sent-off player waits beside the touchline
+          if (f.sentOff.includes(id)) continue;
           expect(f.moves[id].y).toBeGreaterThanOrEqual(0);
           expect(f.moves[id].y).toBeLessThanOrEqual(PITCH_H);
         }
@@ -146,3 +148,42 @@ describe("simulatePlay", () => {
     expect(tl.frames[tl.frames.length - 1].label).toBe("fullTime");
   });
 });
+
+describe("red cards and corner goals in the live play", () => {
+  /** A report whose moments include a red card and a corner goal, found by scanning seeds. */
+  function findSeed(pred: (r: DuelReport) => boolean): number {
+    for (let seed = 1; seed < 400; seed++) {
+      const xi = teams(seed);
+      if (pred(simulateDuel(seed, xi.A, xi.B))) return seed;
+    }
+    throw new Error("no seed found");
+  }
+
+  it("a sent-off player is shown off the pitch from his card on and never carries the ball afterwards", () => {
+    const seed = findSeed((r) => r.moments.some((m) => m.kind === "red"));
+    const { tl, report } = play(seed);
+    const red = report.moments.find((m) => m.kind === "red")!;
+    if (red.kind !== "red") throw new Error("unreachable");
+    const idx = tl.frames.findIndex((f) => f.cardRed && f.card === red.playerId);
+    expect(idx).toBeGreaterThanOrEqual(0);
+    const after = tl.frames.slice(idx + 1);
+    expect(after.length).toBeGreaterThan(0);
+    for (const f of after) {
+      expect(f.sentOff).toContain(red.playerId);
+      expect(f.carrier).not.toBe(red.playerId);
+      expect(f.moves[red.playerId].y).toBeGreaterThan(PITCH_H);
+    }
+    expect(tl.frames.slice(0, idx).every((f) => !f.sentOff.includes(red.playerId))).toBe(true);
+  });
+
+  it("a goal from a corner starts with the taker at the flag and is revealed with the report", () => {
+    const seed = findSeed((r) => r.moments.some((m) => m.kind === "goal" && m.how === "corner"));
+    const { tl, report } = play(seed);
+    const goals = report.moments.filter((m) => m.kind === "goal");
+    const revealed = tl.frames.filter((f) => f.reveal !== null).map((f) => f.reveal);
+    expect(new Set(revealed).size).toBe(report.moments.length);
+    expect(goals.length).toBeGreaterThan(0);
+    expect(tl.frames.some((f) => f.label === "corner")).toBe(true);
+  });
+});
+

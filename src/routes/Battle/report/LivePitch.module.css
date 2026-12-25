@@ -262,3 +262,11 @@
     transition-duration: 1ms;
   }
 }
+
+.cardRed {
+  fill: #e5383b;
+}
+
+.sentOff {
+  opacity: 0.4;
+}

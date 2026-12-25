@@ -37,6 +37,8 @@ describe("simulateDuel", () => {
       const adjB = applyChemistry(computeTeamStrength(xiB), computeChemistry(xiB));
       const plain = simulateMatch(mulberry32(seed + 1), adjA, adjB, false, false);
       const report = simulateDuel(seed, xiA, xiB);
+      // a red card changes the expected goals, so the plain draw only applies to matches without one
+      if (report.moments.some((m) => m.kind === "red")) continue;
       expect([report.goalsA, report.goalsB]).toEqual([plain.goalsA, plain.goalsB]);
     }
   });
@@ -249,6 +251,7 @@ describe("simulateDuel home advantage", () => {
       const adjA = applyChemistry(computeTeamStrength(xiA), computeChemistry(xiA));
       const adjB = applyChemistry(computeTeamStrength(xiB), computeChemistry(xiB));
       const plain = simulateMatch(mulberry32(seed + 1), adjA, adjB, true, false);
+      if (homeA.moments.some((m) => m.kind === "red")) continue;
       expect([homeA.goalsA, homeA.goalsB]).toEqual([plain.goalsA, plain.goalsB]);
     }
   });

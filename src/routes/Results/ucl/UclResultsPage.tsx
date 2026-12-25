@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useT } from "../../../i18n";
 import { Button } from "../../../components/Button/Button";
-import { getPlayer, isDraftComplete, useDraftStore } from "../../../stores/draftStore";
+import { LineupButton } from "../../../components/LineupEditor/LineupButton";
+import { assignmentsOfXi, getPlayer, isDraftComplete, useDraftStore } from "../../../stores/draftStore";
 import { useUclTournamentStore } from "../../../stores/uclTournamentStore";
 import type { XIEntry } from "../../../engine/strength";
+import type { FormationName } from "../../../engine/formations";
 import type { UclMonteCarloResult, UclScenarioKind } from "../../../engine/uclMonteCarlo";
 import type { UclSimMessage, UclSimRequest } from "../../../workers/uclSim.worker";
 import type { UclView } from "./uclView";
@@ -30,6 +32,7 @@ export function UclResultsPage() {
   const navigate = useNavigate();
   const slots = useDraftStore((s) => s.slots);
   const assignments = useDraftStore((s) => s.assignments);
+  const formation = useDraftStore((s) => s.formation);
   const complete = isDraftComplete(assignments);
 
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -88,8 +91,13 @@ export function UclResultsPage() {
     };
   }, [result, scenarioKind, xi]);
 
+  const applyLineup = (next: XIEntry[], nextFormation: FormationName) => {
+    useDraftStore.getState().setLineup(nextFormation, assignmentsOfXi(next));
+    setRunToken((n) => n + 1);
+  };
+
   const startTournament = () => {
-    useUclTournamentStore.getState().begin(xi, t("results.yourTeamName"));
+    useUclTournamentStore.getState().begin(xi, t("results.yourTeamName"), formation);
     navigate("/ucl-tournament");
   };
 
@@ -123,6 +131,7 @@ export function UclResultsPage() {
             <Button variant="primary" onClick={startTournament}>
               {t("results.playTournament")}
             </Button>
+            <LineupButton xi={xi} formation={formation} onApply={applyLineup} note={t("lineup.note")} />
           </section>
 
           <nav className={styles.tabs} role="tablist">

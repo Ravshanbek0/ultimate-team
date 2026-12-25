@@ -16,6 +16,7 @@ export type SceneLabelKind =
   | "penaltyGoal"
   | "save"
   | "card"
+  | "red"
   | "foul"
   | "corner"
   | "penalty"
@@ -32,8 +33,10 @@ export interface SceneStep {
   /** Players that leave their normal place for this step (all of them, not a delta). */
   moves: Record<string, Pt>;
   label: SceneLabelKind | null;
-  /** A player showing a yellow card. */
+  /** A player showing a card. */
   card: string | null;
+  /** The card is red (otherwise yellow). */
+  red: boolean;
   /** Players to highlight. */
   focus: string[];
   /** The moment joins the feed (and the score changes) at this step. */
@@ -81,6 +84,7 @@ function stepper() {
         move?: Record<string, Pt>;
         label?: SceneLabelKind;
         card?: string;
+        red?: boolean;
         focus?: string[];
         reveal?: boolean;
       } = {},
@@ -92,6 +96,7 @@ function stepper() {
         moves: { ...moves },
         label: options.label ?? null,
         card: options.card ?? null,
+        red: options.red ?? false,
         focus: options.focus ?? [],
         reveal: options.reveal ?? false,
       });
@@ -156,13 +161,15 @@ function penaltyScene(
 
 function goalScene(m: Extract<DuelMoment, { kind: "goal" }>, ctx: SceneContext): SceneStep[] {
   if (m.penalty) return penaltyScene(m.side, m.scorerId, "goal", m.minute, ctx);
+  if (m.how === "corner" && m.assistId) return cornerGoalScene(m, m.assistId, ctx);
   const dir = dirOf(m.side, ctx);
   const gx = attackGoalX(m.side, ctx.mySide);
   const keeperId = ctx.keeperOf[other(m.side)];
   const scorerHome = ctx.home[m.scorerId] ?? { x: gx - dir * 30, y: CENTER_Y };
   const assistHome = m.assistId ? ctx.home[m.assistId] : undefined;
   const start = assistHome ?? { x: gx - dir * 42, y: CENTER_Y };
-  const shotSpot: Pt = { x: gx - dir * 13, y: clamp(scorerHome.y, 20, 44) };
+  // a header is met closer to the goal than a shot from distance
+  const shotSpot: Pt = { x: gx - dir * (m.how === "header" ? 8 : 13), y: clamp(scorerHome.y, m.how === "header" ? 24 : 20, m.how === "header" ? 40 : 44) };
   const vs = m.minute % 2 === 0 ? 1 : -1;
   const target: Pt = { x: gx, y: CENTER_Y + vs * 3.4 };
 
@@ -211,7 +218,7 @@ export function nearestOpponent(playerId: string, ctx: SceneContext): string | n
 }
 
 function foulScene(
-  m: Extract<DuelMoment, { kind: "foul" | "yellow" }>,
+  m: Extract<DuelMoment, { kind: "foul" | "yellow" | "red" }>,
   victimId: string | null,
   ctx: SceneContext,
 ): SceneStep[] {
@@ -225,21 +232,25 @@ function foulScene(
   const s = stepper();
   s.add(500, spot, { move, label: "foul", focus: victimId ? [m.playerId, victimId] : [m.playerId] });
   if (m.kind === "yellow") s.add(1200, spot, { label: "card", card: m.playerId, focus: [m.playerId], reveal: true });
+  else if (m.kind === "red") s.add(1700, spot, { label: "red", card: m.playerId, red: true, focus: [m.playerId], reveal: true });
   else s.add(700, spot, { label: "foul", focus: [m.playerId], reveal: true });
   return s.steps;
 }
 
-function cornerScene(m: Extract<DuelMoment, { kind: "corner" }>, ctx: SceneContext): SceneStep[] {
-  const dir = dirOf(m.side, ctx);
-  const gx = attackGoalX(m.side, ctx.mySide);
-  const defending = other(m.side);
-  const flagY = m.minute % 2 === 0 ? 1.5 : PITCH_H - 1.5;
+/** Everyone's places for a corner: the taker at the flag, the best-placed attackers and the nearest defenders in the box. */
+function cornerSetup(side: Side, takerId: string, minute: number, ctx: SceneContext, header: string | null = null) {
+  const dir = dirOf(side, ctx);
+  const gx = attackGoalX(side, ctx.mySide);
+  const defending = other(side);
+  const flagY = minute % 2 === 0 ? 1.5 : PITCH_H - 1.5;
   const flag: Pt = { x: gx - dir * 0.8, y: flagY };
 
-  const attackers = outfield(m.side, ctx)
-    .filter((id) => id !== m.takerId)
+  const attackers = outfield(side, ctx)
+    .filter((id) => id !== takerId && id !== header)
     .sort((a, b) => dir * (ctx.home[b].x - ctx.home[a].x) || a.localeCompare(b))
-    .slice(0, 5);
+    .slice(0, header ? 4 : 5);
+  // the header is taken by the scorer, who stands in the best spot (the first one)
+  if (header) attackers.unshift(header);
   const attackSpots: Pt[] = [
     { x: gx - dir * 7, y: 26 },
     { x: gx - dir * 9, y: 32 },
@@ -256,14 +267,35 @@ function cornerScene(m: Extract<DuelMoment, { kind: "corner" }>, ctx: SceneConte
     { x: gx - dir * 8, y: 30 },
     { x: gx - dir * 8, y: 34 },
   ];
-  const move: Record<string, Pt> = { [m.takerId]: flag };
+  const move: Record<string, Pt> = { [takerId]: flag };
   attackers.forEach((id, i) => (move[id] = attackSpots[i]));
   defenders.forEach((id, i) => (move[id] = defendSpots[i]));
+  return { dir, gx, flag, move, headSpot: attackSpots[0] };
+}
 
+function cornerScene(m: Extract<DuelMoment, { kind: "corner" }>, ctx: SceneContext): SceneStep[] {
+  const { dir, gx, flag, move } = cornerSetup(m.side, m.takerId, m.minute, ctx);
   const s = stepper();
   s.add(700, flag, { move, label: "corner", focus: [m.takerId] });
   s.add(650, { x: gx - dir * 8, y: CENTER_Y }, { focus: [m.takerId] });
   s.add(550, { x: gx - dir * 26, y: m.minute % 2 === 0 ? 22 : 42 }, { label: "corner", reveal: true });
+  return s.steps;
+}
+
+/** A corner that ends in a goal: the taker delivers, the scorer rises in the box and heads it past the keeper. */
+function cornerGoalScene(m: Extract<DuelMoment, { kind: "goal" }>, takerId: string, ctx: SceneContext): SceneStep[] {
+  const { dir, gx, flag, move, headSpot } = cornerSetup(m.side, takerId, m.minute, ctx, m.scorerId);
+  const keeperId = ctx.keeperOf[other(m.side)];
+  const vs = m.minute % 2 === 0 ? 1 : -1;
+  const target: Pt = { x: gx, y: CENTER_Y + vs * 3.4 };
+  const s = stepper();
+  s.add(700, flag, { move, label: "corner", focus: [takerId] });
+  s.add(650, { x: headSpot.x, y: headSpot.y - 1 }, { focus: [takerId, m.scorerId] });
+  s.add(450, target, {
+    move: keeperId ? { [keeperId]: { x: gx - dir * 1.5, y: CENTER_Y - vs * 3.4 } } : {},
+    focus: [m.scorerId],
+  });
+  s.add(1300, target, { label: "goal", focus: [m.scorerId], reveal: true });
   return s.steps;
 }
 
@@ -279,6 +311,7 @@ export function buildScene(m: DuelMoment, ctx: SceneContext): SceneStep[] {
     case "save":
       return saveScene(m, ctx);
     case "yellow":
+    case "red":
       return foulScene(m, nearestOpponent(m.playerId, ctx), ctx);
     case "foul":
       return foulScene(m, m.victimId, ctx);
@@ -381,6 +414,7 @@ export function playAfter(m: DuelMoment, ctx: SceneContext): OpenPlay {
       // free kick for the fouled team, taken by the player who was fouled
       return { carrier: m.victimId ?? nearestOutfield(other(m.side), ctx.home[m.playerId] ?? CENTER_SPOT, ctx), possession: other(m.side) };
     case "yellow":
+    case "red":
       return { carrier: nearestOpponent(m.playerId, ctx) ?? kickoffPlay(other(m.side), ctx).carrier, possession: other(m.side) };
   }
 }

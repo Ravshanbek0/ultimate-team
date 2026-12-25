@@ -2,6 +2,8 @@ import { useT } from "../../i18n";
 import type { Tactic } from "../../engine/config";
 import { currentFixture, userResults, type PlayState } from "../../engine/tournamentPlay";
 import type { XIEntry } from "../../engine/strength";
+import type { FormationName } from "../../engine/formations";
+import { LineupButton } from "../../components/LineupEditor/LineupButton";
 import { FixtureCard } from "./FixtureCard";
 import { GroupTable } from "./GroupTable";
 import { opponentId, teamNameOf, userGoals, userOutcomeOf } from "./tournamentUtils";
@@ -10,6 +12,8 @@ import styles from "./Tournament.module.css";
 interface Props {
   play: PlayState;
   userXi: XIEntry[];
+  formation: FormationName;
+  onLineup: (xi: XIEntry[], formation: FormationName) => void;
   tactic: Tactic;
   onTactic: (tactic: Tactic) => void;
   onKickOff: () => void;
@@ -17,7 +21,7 @@ interface Props {
 }
 
 /** Between matches: where the tournament stands, and the next fixture with its tactic choice. */
-export function HubView({ play, userXi, tactic, onTactic, onKickOff, onPlay }: Props) {
+export function HubView({ play, userXi, formation, onLineup, tactic, onTactic, onKickOff, onPlay }: Props) {
   const t = useT();
   const fixture = currentFixture(play);
   const played = userResults(play);
@@ -27,6 +31,11 @@ export function HubView({ play, userXi, tactic, onTactic, onKickOff, onPlay }: P
     <div className={styles.stack}>
       {fixture && (
         <FixtureCard play={play} fixture={fixture} userXi={userXi} tactic={tactic} onTactic={onTactic} onKickOff={onKickOff} onPlay={onPlay} />
+      )}
+      {fixture && (
+        <section className={styles.card}>
+          <LineupButton xi={userXi} formation={formation} onApply={onLineup} note={t("lineup.noteTournament")} />
+        </section>
       )}
       {play.stage === "group" && <GroupTable play={play} groupId={userGroupId} />}
       {played.length > 0 && (
