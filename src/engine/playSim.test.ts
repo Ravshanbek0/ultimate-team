@@ -148,6 +148,19 @@ describe("simulatePlay", () => {
     expect(tl.frames.filter((f) => f.label === "halfTime")).toHaveLength(1);
     expect(tl.frames[tl.frames.length - 1].label).toBe("fullTime");
   });
+
+  it("the half-time break comes at 45 minutes (never later than 47) and the match ends at about 90, whatever happens in it", () => {
+    for (let seed = 1; seed <= 25; seed++) {
+      const { tl } = play(seed);
+      const breaks = tl.frames.filter((f) => f.label === "halfTime");
+      expect(breaks).toHaveLength(1);
+      expect(breaks[0].minute).toBeGreaterThanOrEqual(45);
+      expect(breaks[0].minute).toBeLessThanOrEqual(47);
+      const end = tl.frames[tl.frames.length - 1].minute;
+      expect(end).toBeGreaterThanOrEqual(90);
+      expect(end).toBeLessThanOrEqual(93);
+    }
+  });
 });
 
 describe("red cards and corner goals in the live play", () => {

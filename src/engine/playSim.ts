@@ -781,17 +781,26 @@ export function simulatePlay(input: PlayInput): PlayTimeline {
   let guard = 0;
   while (s.t < input.endMinute && guard++ < 4000) {
     const item = items[next];
-    if (!halfDone && s.t >= HALF_TIME_MINUTE && (!item || item.minute > s.t)) {
+    // the break comes as soon as the clock reaches 45', once the first half's own items (minute <= 45) have been played
+    const secondHalfNext = item === undefined || item.minute > HALF_TIME_MINUTE;
+    if (!halfDone && s.t >= HALF_TIME_MINUTE && secondHalfNext) {
       halfTime(s);
       halfDone = true;
       continue;
     }
-    if (item && item.minute - s.t <= BUILD_LEAD) {
+    // an item of the second half does not start (and so cannot push the clock past) the break
+    const waitsForBreak = !halfDone && item !== undefined && item.minute > HALF_TIME_MINUTE;
+    if (item && !waitsForBreak && item.minute - s.t <= BUILD_LEAD) {
       next += 1;
+      const before = s.t;
       if (item.kind === "moment") playMoment(s, item.m, item.index);
       else if (item.kind === "shot") playShot(s, item.side, item.result);
       else if (item.kind === "duel") playDuel(s, item);
       else playOffside(s, item.side);
+      // the build-up and the scene are staged for the picture, they are not extra match time: the clock goes back to
+      // where the schedule puts it, otherwise every item (about 40 a match) pushes it ahead and the half-time break
+      // (and the whole second half) slides later and later
+      s.t = Math.max(before, item.minute);
       continue;
     }
     openAction(s);

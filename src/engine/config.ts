@@ -298,17 +298,17 @@ export const LIVE_MATCH_MS_PER_MINUTE = 150;
 /**
  * Playback speeds of the live broadcast, as a multiplier on every duration (pauses, passes, scenes).
  * 1x is deliberately slow so every pass and every scene can be followed; 2x is nearly twice as fast, 3x
- * about three times as fast (measured: a match with a handful of events takes about 105, 58 and 36 seconds).
+ * about three times as fast (measured over 60 simulated matches: the frames add up to about 185, 103 and 64 seconds).
  */
 export type LiveSpeed = 1 | 2 | 3;
 export const LIVE_SPEEDS: readonly LiveSpeed[] = [1, 2, 3];
 export const LIVE_SPEED_TIME_SCALE: Record<LiveSpeed, number> = { 1: 1.8, 2: 1, 3: 0.62 };
 
 /**
- * The 1v1 broadcast has no speed choice: both players watch the same match at 1.5x the "1x" pace above
- * (a duration multiplier of 1.8 / 1.5 = 1.2), so neither has to agree on, or fiddle with, a speed.
+ * The 1v1 broadcast has no speed choice: both players watch the same match at the "1x" pace above
+ * (a duration multiplier of 1.8 / 1 = 1.8), so neither has to agree on, or fiddle with, a speed.
  */
-export const DUEL_LIVE_SPEED = 1.5;
+export const DUEL_LIVE_SPEED = 1;
 export const DUEL_LIVE_TIME_SCALE = LIVE_SPEED_TIME_SCALE[1] / DUEL_LIVE_SPEED;
 
 /**
