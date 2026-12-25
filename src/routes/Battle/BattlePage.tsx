@@ -8,7 +8,7 @@ import { positionPenalty } from "../../engine/strength";
 import { POSITION_PENALTY, AUCTION_BID_INCREMENT_M, AUCTION_LOT_DURATION_MS } from "../../engine/config";
 import { slotsOf, type AuctionSide } from "../../engine/auction";
 import type { Player } from "../../engine/types";
-import playersData from "../../data/players.json";
+import { DUEL_PLAYERS_BY_ID } from "../../engine/duelPool";
 import { useBattleStore } from "../../stores/battleStore";
 import { SquadSheet } from "./SquadSheet";
 import { ResultSection } from "./ResultSection";
@@ -16,7 +16,7 @@ import { PlayedResult } from "./PlayedResult";
 import { usePurchaseNotice } from "./usePurchaseNotice";
 import styles from "./BattlePage.module.css";
 
-const PLAYERS_BY_ID = new Map((playersData as Player[]).map((p) => [p.id, p]));
+const PLAYERS_BY_ID = DUEL_PLAYERS_BY_ID;
 /** A stable lookup (the result screens use it in memo dependencies). */
 const getPlayer = (id: string): Player | undefined => PLAYERS_BY_ID.get(id);
 

@@ -654,8 +654,8 @@
   "club": "real-madrid"
  },
  {
-  "id": "alisson-becker-ucl",
-  "name": "Alisson Becker",
+  "id": "alisson-ucl",
+  "name": "Alisson",
   "nation": "BRA",
   "positions": [
    "GK"
@@ -5656,15 +5656,15 @@
   "club": "shakhtar"
  },
  {
-  "id": "alisson-ucl",
-  "name": "Alisson",
+  "id": "alisson-santos-ucl",
+  "name": "Alisson Santos",
   "nation": "BRA",
   "positions": [
    "LW"
   ],
-  "rating": 85,
-  "attack": 87,
-  "defense": 60,
+  "rating": 70,
+  "attack": 72,
+  "defense": 45,
   "club": "shakhtar"
  },
  {

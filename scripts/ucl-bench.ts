@@ -144,7 +144,7 @@ export const UCL_BENCH: Record<string, Row[]> = {
   shakhtar: [
     ["Kiril Fesyun", "UKR", "GK", 68, 23], ["Marlon Santos", "BRA", "CB", 70, 4], ["Alan Matturro", "URU", "CB", 68, 28],
     ["Isaque", "BRA", "CM", 69, 14], ["Dmytro Kryskiv", "UKR", "CM", 68, 8], ["Lassina Traoré", "BFA", "ST", 72, 2],
-    ["Alisson", "BRA", "LW", 70, 30],
+    ["Alisson Santos", "BRA", "LW", 70, 30],
   ],
   galatasaray: [
     ["Günay Güvenç", "TUR", "GK", 68, 19], ["Chadaille Bitshiabu", "FRA", "CB", 72, 3], ["Ismail Jakobs", "SEN", "LB", 75, 4],

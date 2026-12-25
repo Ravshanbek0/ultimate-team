@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import playersData from "../data/players.json";
-import type { Player } from "../engine/types";
+import { DUEL_PLAYERS } from "../engine/duelPool";
 import { priceFor } from "../engine/pricing";
 import { positionPenalty } from "../engine/strength";
 import { POSITION_PENALTY } from "../engine/config";
@@ -17,7 +16,7 @@ import { createArcade, stepArcade, playedMatch, NO_INPUT } from "../engine/arcad
  * join, bidding, passing, reload, auto-fill and the final match -- runs end to end without Firebase.
  */
 
-const PLAYERS = playersData as Player[];
+const PLAYERS = DUEL_PLAYERS;
 type Listener<T> = (value: T) => void;
 
 class FakeDatabase {

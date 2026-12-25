@@ -40,7 +40,7 @@ export const UCL_CLUBS: ClubSource[] = [
     ["Federico Valverde", "URU", "CM", 87, 8], ["Jude Bellingham", "ENG", "CM", 86, 5], ["Bernardo Silva", "POR", "RW", 85, 20],
     ["Kylian Mbappé", "FRA", "ST", 91, 10], ["Vinícius Júnior", "BRA", "LW", 85, 7] ] },
   { id: "liverpool", code: "LIV", name: "Liverpool", pot: 1, xi: [
-    ["Alisson Becker", "BRA", "GK", 85, 1], ["Jeremie Frimpong", "NED", "RB", 80, 30], ["Virgil van Dijk", "NED", "CB", 85, 4],
+    ["Alisson", "BRA", "GK", 85, 1], ["Jeremie Frimpong", "NED", "RB", 80, 30], ["Virgil van Dijk", "NED", "CB", 85, 4],
     ["Ronald Araújo", "URU", "CB", 83, 33], ["Milos Kerkez", "HUN", "LB", 80, 6], ["Ryan Gravenberch", "NED", "CDM", 84, 38],
     ["Dominik Szoboszlai", "HUN", "CM", 85, 8], ["Florian Wirtz", "GER", "CM", 85, 7], ["Bradley Barcola", "FRA", "RW", 83, 29],
     ["Hugo Ekitike", "FRA", "ST", 84, 22], ["Cody Gakpo", "NED", "LW", 83, 18] ] },

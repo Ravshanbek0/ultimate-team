@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import playersData from "../data/players.json";
+import { DUEL_PLAYERS } from "./duelPool";
 import { FORMATIONS, type FormationName, type FormationSlot } from "./formations";
 import type { Player } from "./types";
 import { createRng } from "./rng";
@@ -545,19 +545,22 @@ describe("closing a lot as soon as nothing is left to wait for", () => {
 });
 
 describe("every formation can be auctioned on the real 80+ pool", () => {
-  it("the 1v1 pool is 80+ and still has enough players of every line for two full XIs", () => {
-    const pool = auctionPool(playersData as unknown as Player[]);
+  it("the 1v1 pool is 80+, spans the Champions League clubs, and has plenty of players in every line", () => {
+    const pool = auctionPool(DUEL_PLAYERS);
     expect(AUCTION_MIN_LOT_RATING).toBe(80);
     expect(pool.every((p) => p.rating >= 80)).toBe(true);
+    expect(pool.length).toBeGreaterThanOrEqual(150);
     const line = (p: Player) => POSITION_LINES[p.positions[0]];
     // the biggest need of any formation pair is 5 defenders and 5 midfielders per side
-    expect(pool.filter((p) => line(p) === "GK").length).toBeGreaterThanOrEqual(2);
-    expect(pool.filter((p) => line(p) === "DEF").length).toBeGreaterThanOrEqual(10);
-    expect(pool.filter((p) => line(p) === "MID").length).toBeGreaterThanOrEqual(10);
-    expect(pool.filter((p) => line(p) === "FWD").length).toBeGreaterThanOrEqual(6);
+    expect(pool.filter((p) => line(p) === "GK").length).toBeGreaterThanOrEqual(15);
+    expect(pool.filter((p) => line(p) === "DEF").length).toBeGreaterThanOrEqual(40);
+    expect(pool.filter((p) => line(p) === "MID").length).toBeGreaterThanOrEqual(35);
+    expect(pool.filter((p) => line(p) === "FWD").length).toBeGreaterThanOrEqual(35);
+    // players of at least 20 different clubs are on offer (the club is on the player)
+    expect(new Set(pool.map((p) => p.club).filter(Boolean)).size).toBeGreaterThanOrEqual(20);
   });
 
-  const real = auctionPool(playersData as unknown as Player[]);
+  const real = auctionPool(DUEL_PLAYERS);
   const realById = new Map(real.map((p) => [p.id, p]));
   const names = Object.keys(FORMATIONS) as FormationName[];
 
@@ -665,7 +668,7 @@ describe("the overall auction clock", () => {
   });
 
   it("autoFillRemaining records which slots the computer filled", () => {
-    const real = auctionPool(playersData as unknown as Player[]);
+    const real = auctionPool(DUEL_PLAYERS);
     const byRealId = new Map(real.map((p) => [p.id, p]));
     const start = createAuction(createRng("af"), real, byRealId, "4-4-2", 280, 0, 1_000);
     const done = autoFillRemaining(tick(start, byRealId, 1_000), real);

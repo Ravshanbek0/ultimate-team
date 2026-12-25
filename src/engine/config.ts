@@ -143,8 +143,9 @@ export const AUCTION_BUDGET_DEFAULT_M = BUDGET_DEFAULT_M;
 
 /**
  * Only players rated at least this come up as 1v1 lots, so every lot is a recognisable,
- * high-calibre player (68 of the 528 players: 8 goalkeepers, 20 defenders, 19 midfielders, 21 forwards)
- * and nobody has to bid on a 70-rated name. Was 75 until the user asked for 80.
+ * high-calibre player and nobody has to bid on a 70-rated name. Was 75 until the user asked for 80. The 1v1 draws
+ * from the World Cup AND the Champions League players (`engine/duelPool.ts`): 162 players at 80+ (21 goalkeepers,
+ * 52 defenders, 43 midfielders, 46 forwards; 68 of them are in the World Cup data alone).
  */
 export const AUCTION_MIN_LOT_RATING = 80;
 
@@ -153,10 +154,11 @@ export const AUCTION_MIN_LOT_RATING = 80;
  * two squads built from the same 80+ pool almost a coin flip: measured over 1,000 simulated auctions the average
  * favourite had only a 40.5% win chance against 32.3% for the underdog, so the "worse" team won about every third
  * match. A smaller scale lets a rating gap count for more; `BASE_GOALS` is raised with it so a match still has about
- * 2.7 goals. Measured the same way: favourite 46.2%, draw 25.7%, underdog 28.0%, 2.68 goals a match. Used only by
- * 1v1 (simulate and hand-played reports), never by the World Cup or the Champions League.
+ * 2.7 goals. Measured the same way on the 162-player pool: favourite 49.2%, draw 25.6%, underdog 25.3%, 2.66 goals a
+ * match (the global model: 41.6 / 27.8 / 30.6, 2.37 goals). Used only by 1v1 (simulate and hand-played reports),
+ * never by the World Cup or the Champions League.
  */
-export const DUEL_1V1_MODEL = { SCALE: 10, BASE_GOALS: 1.75 } as const;
+export const DUEL_1V1_MODEL = { SCALE: 10, BASE_GOALS: 1.85 } as const;
 
 /** Minimum amount a new bid must exceed the current highest bid by. */
 export const AUCTION_BID_INCREMENT_M = 1;

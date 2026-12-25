@@ -1,18 +1,16 @@
 import { describe, expect, it } from "vitest";
-import playersData from "../data/players.json";
-import type { Player } from "./types";
+import { DUEL_PLAYERS, DUEL_PLAYERS_BY_ID } from "./duelPool";
 import { auctionPool, autoFillRemaining, createAuction } from "./auction";
 import { mulberry32 } from "./rng";
 import type { XIEntry } from "./strength";
 import { simulateDuel, type DuelMoment } from "./duel";
 import { DUEL_1V1_MODEL } from "./config";
 
-const PLAYERS = playersData as Player[];
-const BY_ID = new Map(PLAYERS.map((p) => [p.id, p]));
+const BY_ID = DUEL_PLAYERS_BY_ID;
 
 /** Two complete XIs built the way a real auction ends (auto-fill of two empty sides) from the real 1v1 pool. */
 function teams(seed: number): { xiA: XIEntry[]; xiB: XIEntry[] } {
-  const pool = auctionPool(PLAYERS);
+  const pool = auctionPool(DUEL_PLAYERS);
   const empty = createAuction(mulberry32(seed), pool, BY_ID, "4-3-3", 500, 0);
   const done = autoFillRemaining({ ...empty, currentLot: null, status: "complete" }, pool);
   const build = (side: "A" | "B"): XIEntry[] =>

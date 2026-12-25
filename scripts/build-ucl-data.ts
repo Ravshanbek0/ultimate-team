@@ -23,8 +23,10 @@ const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").t
 const slug = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const clamp = (n: number) => Math.max(1, Math.min(99, n));
 
+// A World Cup rating is reused for the same person only: same normalised name and nation, and both goalkeepers or both
+// outfield (Alisson Santos, a Shakhtar winger, is not the goalkeeper Alisson Becker).
 const wcRating = new Map<string, number>();
-for (const p of wcPlayers) wcRating.set(`${norm(p.name)}|${p.nation}`, p.rating);
+for (const p of wcPlayers) wcRating.set(`${norm(p.name)}|${p.nation}|${p.positions[0] === "GK"}`, p.rating);
 
 for (const id of Object.keys(UCL_BENCH)) if (!UCL_CLUBS.some((c) => c.id === id)) throw new Error(`Bench for unknown club ${id}`);
 
@@ -42,7 +44,7 @@ for (const club of UCL_CLUBS) {
     const id = `${slug(name)}-ucl`;
     if (seen.has(id)) throw new Error(`Duplicate player ${name}`);
     seen.add(id);
-    const known = wcRating.get(`${norm(name)}|${nation}`);
+    const known = wcRating.get(`${norm(name)}|${nation}|${pos === "GK"}`);
     if (known !== undefined) reused++;
     const rating = known ?? ownRating;
     const [a, d] = OFFSETS[pos];

@@ -1002,7 +1002,8 @@
     "rating": 85,
     "attack": 35,
     "defense": 65,
-    "gk": 85
+    "gk": 85,
+    "club": "liverpool"
   },
   {
     "id": "gabriel-magalhaes-26",

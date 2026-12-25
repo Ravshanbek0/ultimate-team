@@ -1,6 +1,5 @@
 import { create } from "zustand";
-import playersData from "../data/players.json";
-import type { Player } from "../engine/types";
+import { DUEL_PLAYERS, DUEL_PLAYERS_BY_ID } from "../engine/duelPool";
 import type { FormationName } from "../engine/formations";
 import {
   autoFillRemaining,
@@ -55,10 +54,9 @@ import {
 
 import { clearSaved, isRecord, readSaved, writeSaved } from "./persist";
 
-const PLAYERS = playersData as Player[];
-const PLAYERS_BY_ID = new Map(PLAYERS.map((p) => [p.id, p]));
+const PLAYERS_BY_ID = DUEL_PLAYERS_BY_ID;
 /** Lots (and auto-fill picks) come only from well-known, high-rated players. */
-const AUCTION_PLAYERS = auctionPool(PLAYERS);
+const AUCTION_PLAYERS = auctionPool(DUEL_PLAYERS);
 
 /** The goal model of every 1v1 report (see `DUEL_1V1_MODEL`): both clients must pass the same options. */
 const DUEL_1V1_OPTIONS = { scale: DUEL_1V1_MODEL.SCALE, baseGoals: DUEL_1V1_MODEL.BASE_GOALS };

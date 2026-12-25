@@ -87,7 +87,7 @@
   "name": "Liverpool",
   "year": 2027,
   "playerIds": [
-   "alisson-becker-ucl",
+   "alisson-ucl",
    "jeremie-frimpong-ucl",
    "virgil-van-dijk-ucl",
    "ronald-araujo-ucl",
@@ -698,7 +698,7 @@
    "isaque-ucl",
    "dmytro-kryskiv-ucl",
    "lassina-traore-ucl",
-   "alisson-ucl"
+   "alisson-santos-ucl"
   ]
  },
  {
