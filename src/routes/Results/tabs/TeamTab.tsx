@@ -1,6 +1,7 @@
 import { useT } from "../../../i18n";
 import { USER_TEAM_ID } from "../../../engine/worldcup";
 import type { ReportView } from "../resultsUtils";
+import { DuelsCard } from "../DuelsCard";
 import styles from "../Panels.module.css";
 
 /** Compares one metric of the user's team with the average of the other 47. */
@@ -54,6 +55,8 @@ export function TeamTab({ view }: { view: ReportView }) {
           <Compare key={line.line} label={t(`results.team.line.${line.line}`)} mine={line.mine} field={line.field} />
         ))}
       </section>
+
+      <DuelsCard duels={result.duels} playerName={view.playerName} />
 
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>{t("results.team.ranking")}</h2>

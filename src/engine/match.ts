@@ -1,10 +1,41 @@
 import type { RNG } from "./rng";
 import { poissonRandom } from "./poisson";
+import { computeLanes } from "./lanes";
+import type { XIEntry } from "./strength";
 import { BASE_GOALS, SCALE, HOME_ADV, MISMATCH_GAP, MISMATCH_EXTRA, LAMBDA_MIN, LAMBDA_MAX, EXTRA_TIME_FACTOR } from "./config";
 
 export interface MatchStrength {
   attack: number;
   defense: number;
+  /**
+   * The lineup behind these numbers. When both teams of a match carry one, the individual duels between them
+   * (engine/lanes.ts) add a small, capped adjustment to each side's attack, the same one the match report uses.
+   * Without a lineup the match is played on the plain team strengths.
+   */
+  xi?: XIEntry[];
+}
+
+const laneCache = new WeakMap<XIEntry[], WeakMap<XIEntry[], number>>();
+
+/** What the duels of `a`'s attackers against `b`'s defenders add to `a`'s attack (0 when a lineup is missing). Cached per pair. */
+export function laneAdjustment(a: MatchStrength, b: MatchStrength): number {
+  if (!a.xi || !b.xi || a.xi.length === 0 || b.xi.length === 0) return 0;
+  let inner = laneCache.get(a.xi);
+  if (!inner) {
+    inner = new WeakMap();
+    laneCache.set(a.xi, inner);
+  }
+  let value = inner.get(b.xi);
+  if (value === undefined) {
+    value = computeLanes(a.xi, b.xi).adjustment;
+    inner.set(b.xi, value);
+  }
+  return value;
+}
+
+/** Expected goals of `a` against `b`, including the duels between their lineups when both are known. */
+export function lambdaBetween(a: MatchStrength, b: MatchStrength, aIsHome: boolean): number {
+  return computeLambda(a.attack + laneAdjustment(a, b), b.defense, aIsHome);
 }
 
 export interface MatchResult {
@@ -46,8 +77,8 @@ export function simulateMatch(
   homeA: boolean,
   homeB: boolean,
 ): MatchResult {
-  const lambdaA = computeLambda(a.attack, b.defense, homeA);
-  const lambdaB = computeLambda(b.attack, a.defense, homeB);
+  const lambdaA = lambdaBetween(a, b, homeA);
+  const lambdaB = lambdaBetween(b, a, homeB);
   return {
     goalsA: poissonRandom(rng, lambdaA),
     goalsB: poissonRandom(rng, lambdaB),
@@ -64,8 +95,8 @@ export function simulateKnockout(rng: RNG, a: KnockoutStrength, b: KnockoutStren
 
   if (goalsA === goalsB) {
     wentToExtraTime = true;
-    const lambdaA = computeLambda(a.attack, b.defense, false) * EXTRA_TIME_FACTOR;
-    const lambdaB = computeLambda(b.attack, a.defense, false) * EXTRA_TIME_FACTOR;
+    const lambdaA = lambdaBetween(a, b, false) * EXTRA_TIME_FACTOR;
+    const lambdaB = lambdaBetween(b, a, false) * EXTRA_TIME_FACTOR;
     goalsA += poissonRandom(rng, lambdaA);
     goalsB += poissonRandom(rng, lambdaB);
   }

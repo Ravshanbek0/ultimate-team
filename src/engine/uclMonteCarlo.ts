@@ -1,5 +1,6 @@
 import type { Player, Squad } from "./types";
 import { createRng } from "./rng";
+import { summarizeDuels, type DuelSummary } from "./duelSummary";
 import { MONTE_CARLO_RUNS, USER_EDGE } from "./config";
 import { type XIEntry, computeTeamStrength, pickScorer } from "./strength";
 import { pickBestXI } from "./worldcup";
@@ -88,6 +89,8 @@ export interface UclMonteCarloResult {
   topScorers: { playerId: string; avgGoals: number }[];
   titleOdds: { teamId: string; probability: number }[];
   lines: UclLine[];
+  /** What the individual duels and style fit mean for the user's XI across the other 35 clubs (engine/duelSummary.ts). */
+  duels: DuelSummary;
   scenarios: UclScenario[];
 }
 
@@ -252,6 +255,10 @@ export function runUclMonteCarlo(input: UclMonteCarloInput): UclMonteCarloResult
     topScorers: Array.from(scorerTotals.entries()).map(([playerId, t]) => ({ playerId, avgGoals: t / runs })).sort((a, b) => b.avgGoals - a.avgGoals),
     titleOdds: Array.from(championCounts.entries()).map(([teamId, n]) => ({ teamId, probability: n / runs })).sort((a, b) => b.probability - a.probability),
     lines,
+    duels: summarizeDuels(
+      input.xi,
+      teams.filter((x) => !x.isUser).map((x) => ({ id: x.id, name: x.name, xi: x.xi, power: (x.attack + x.defense) / 2 })),
+    ),
     scenarios,
   };
 }

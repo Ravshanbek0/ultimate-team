@@ -160,6 +160,8 @@ export interface DuelLane {
   markerIds: string[];
   supporterIds: string[];
   slot: string;
+  /** Every duel played, in order: whether the attacker won, and if not, which covering player stopped him. */
+  events: { won: boolean; stopperId: string | null }[];
   /** Chance the attacker wins a duel. */
   pWin: number;
   /** Duels played in the match and how many the attacker won (descriptive: drawn after the score is decided). */
@@ -735,24 +737,31 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
     for (const lane of lanes[side].lanes) {
       const attempts = LANE_MODEL.ATTEMPTS_BASE + poissonRandom(laneRng, lane.weight * LANE_MODEL.ATTEMPTS_PER_WEIGHT);
       let won = 0;
-      for (let i = 0; i < attempts; i++) if (laneRng() < lane.pWin) won += 1;
+      const events: { won: boolean; stopperId: string | null }[] = [];
+      for (let i = 0; i < attempts; i++) {
+        if (laneRng() < lane.pWin) {
+          won += 1;
+          events.push({ won: true, stopperId: null });
+        } else {
+          // a lost duel is a stop by one of the covering players, the main marker most often
+          let r = laneRng();
+          const stopper = lane.markers.find((x) => (r -= x.weight) < 0) ?? lane.markers[0];
+          tackleBy.set(stopper.id, (tackleBy.get(stopper.id) ?? 0) + 1);
+          events.push({ won: false, stopperId: stopper.id });
+        }
+      }
       duels[side].push({
         attackerId: lane.attackerId,
         markerIds: lane.markerIds,
         supporterIds: lane.supporters.map((x) => x.id),
         slot: lane.attackerSlot,
+        events,
         pWin: Math.round(lane.pWin * 100) / 100,
         attempts,
         won,
       });
       duelBy.set(lane.attackerId, { attempts, won });
-      const lost = attempts - won;
-      // each duel the attacker loses is a stop by one of the covering players, the main marker most often
-      for (let i = 0; i < lost; i++) {
-        let r = laneRng();
-        const stopper = lane.markers.find((x) => (r -= x.weight) < 0) ?? lane.markers[0];
-        tackleBy.set(stopper.id, (tackleBy.get(stopper.id) ?? 0) + 1);
-      }
+
     }
   }
 

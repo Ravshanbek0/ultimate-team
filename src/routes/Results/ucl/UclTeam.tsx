@@ -1,6 +1,7 @@
 import { useT } from "../../../i18n";
 import { UCL_USER_ID } from "../../../engine/uclMonteCarlo";
 import type { UclView } from "./uclView";
+import { DuelsCard } from "../DuelsCard";
 import styles from "../Panels.module.css";
 
 function Compare({ label, mine, field }: { label: string; mine: number; field: number }) {
@@ -52,6 +53,8 @@ export function UclTeam({ view }: { view: UclView }) {
           <Compare key={line.line} label={t(`results.team.line.${line.line}`)} mine={line.mine} field={line.field} />
         ))}
       </section>
+
+      <DuelsCard duels={result.duels} playerName={view.playerName} />
 
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>{t("ucl.scorers.title")}</h2>

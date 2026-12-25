@@ -594,5 +594,17 @@
   "battle.report.duels.note": "Each attacker faces the opponents who cover him — the nearest full-back or centre-backs, with the holding midfielder closing in (the first name is the main marker) — and is helped by the team-mates around him (full-back, midfielders, striker, number ten). His strength in the duel blends his own skill with how well those team-mates link up with him (passing, a creator among them, the same nation, no two ball-dominant stars). The chance moves the expected goals a little (shown as \"duels\" above); the counts here are played out afterwards around the score.",
   "battle.report.dribblesShort": "dribbles {won}/{n}",
   "battle.report.stopsShort": "stops {n}",
-  "battle.live.c.solo": "{a} dribbles past defender after defender and shoots!"
+  "battle.live.c.solo": "{a} dribbles past defender after defender and shoots!",
+  "results.duels.title": "Duels: your attackers against the whole field",
+  "results.duels.summary": "Averaged over all opponents, the individual duels move your attack by {attack} points and your opponents' attack against you by {conceded}.",
+  "results.duels.range": "Toughest: {hard} ({hardPct}) · easiest: {easy} ({easyPct}) · helped by {helpers}",
+  "results.duels.threats": "Opposing attackers most likely to beat your cover",
+  "results.duels.threat": "{name} ({team}) wins {pct} of duels against {markers}",
+  "results.duels.rivals": "Against the strongest teams (attack change: yours / theirs)",
+  "results.duels.rival": "{team}: yours {mine}, theirs {theirs}",
+  "results.duels.style": "Style fit and leadership",
+  "results.duels.note": "Each attacker faces the players who cover him and is helped by the team-mates around him (see the Analysis tab of a played match). The win chance is how often he gets the better of that cover. These duels are part of every simulated match on this page, as a small capped adjustment to attack; the bars are averages over the other teams' best lineups.",
+  "battle.live.duel": "Duel!",
+  "battle.live.c.duelWon": "{a} beats {b} in the duel",
+  "battle.live.c.duelLost": "{b} stops {a} in the duel"
 }

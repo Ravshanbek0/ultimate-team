@@ -51,8 +51,8 @@ export function LiveMatch({ report, names, getPlayer, onDone, xi, extraTime, fix
   const endMinute = extraTime ? 120 : 90;
   // The whole play is computed up front from the report (the same on every device), then only replayed.
   const timeline = useMemo(
-    () => simulatePlay({ seed: playSeed(xi, moments), xi, moments, stats: report.stats, viewSide: names.mySide, endMinute }),
-    [xi, moments, report.stats, names.mySide, endMinute],
+    () => simulatePlay({ seed: playSeed(xi, moments), xi, moments, stats: report.stats, duels: report.duels, viewSide: names.mySide, endMinute }),
+    [xi, moments, report.stats, report.duels, names.mySide, endMinute],
   );
   const sound = useLiveSound();
   const [camera, setCamera] = useState<"follow" | "full">("follow");
@@ -77,6 +77,7 @@ export function LiveMatch({ report, names, getPlayer, onDone, xi, extraTime, fix
     miss: t("battle.live.miss"),
     wide: t("battle.live.wide"),
     offside: t("battle.live.offside"),
+    duel: t("battle.live.duel"),
     halfTime: t("battle.live.halfTime"),
     fullTime: t("battle.live.fullTime"),
   };

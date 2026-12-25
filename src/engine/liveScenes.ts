@@ -24,6 +24,7 @@ export type SceneLabelKind =
   | "halfTime"
   | "offside"
   | "wide"
+  | "duel"
   | "fullTime";
 
 export interface SceneStep {

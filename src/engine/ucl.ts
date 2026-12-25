@@ -1,5 +1,5 @@
 import { type RNG, shuffleInPlace } from "./rng";
-import { computeLambda } from "./match";
+import { lambdaBetween } from "./match";
 import { poissonRandom } from "./poisson";
 import { EXTRA_TIME_FACTOR } from "./config";
 import type { XIEntry } from "./strength";
@@ -138,11 +138,11 @@ export function rankTable(rng: RNG, matches: UclLeagueMatch[], teamIds: string[]
   );
 }
 
-type Strengths = Pick<UclTeam, "attack" | "defense" | "gk">;
+type Strengths = Pick<UclTeam, "attack" | "defense" | "gk" | "xi">;
 
 /** One 90-minute match: [home goals, away goals]. */
 export function playLegGoals(rng: RNG, home: Strengths, away: Strengths): [number, number] {
-  return [poissonRandom(rng, computeLambda(home.attack, away.defense, true)), poissonRandom(rng, computeLambda(away.attack, home.defense, false))];
+  return [poissonRandom(rng, lambdaBetween(home, away, true)), poissonRandom(rng, lambdaBetween(away, home, false))];
 }
 
 /**
@@ -162,8 +162,8 @@ export function playTwoLegs(rng: RNG, round: UclRound, a: UclTeam, b: UclTeam): 
   ];
   if (aggA === aggB) {
     extraTime = true;
-    const etB = poissonRandom(rng, computeLambda(b.attack, a.defense, true) * EXTRA_TIME_FACTOR);
-    const etA = poissonRandom(rng, computeLambda(a.attack, b.defense, false) * EXTRA_TIME_FACTOR);
+    const etB = poissonRandom(rng, lambdaBetween(b, a, true) * EXTRA_TIME_FACTOR);
+    const etA = poissonRandom(rng, lambdaBetween(a, b, false) * EXTRA_TIME_FACTOR);
     aggA += etA;
     aggB += etB;
     legs[1] = { ...legs[1], homeGoals: h2 + etB, awayGoals: a2 + etA };
@@ -179,14 +179,14 @@ export function playTwoLegs(rng: RNG, round: UclRound, a: UclTeam, b: UclTeam): 
 
 /** The single final on neutral ground. */
 export function playFinal(rng: RNG, a: UclTeam, b: UclTeam): UclTie {
-  let goalsA = poissonRandom(rng, computeLambda(a.attack, b.defense, false));
-  let goalsB = poissonRandom(rng, computeLambda(b.attack, a.defense, false));
+  let goalsA = poissonRandom(rng, lambdaBetween(a, b, false));
+  let goalsB = poissonRandom(rng, lambdaBetween(b, a, false));
   let extraTime = false;
   let penalties = false;
   if (goalsA === goalsB) {
     extraTime = true;
-    goalsA += poissonRandom(rng, computeLambda(a.attack, b.defense, false) * EXTRA_TIME_FACTOR);
-    goalsB += poissonRandom(rng, computeLambda(b.attack, a.defense, false) * EXTRA_TIME_FACTOR);
+    goalsA += poissonRandom(rng, lambdaBetween(a, b, false) * EXTRA_TIME_FACTOR);
+    goalsB += poissonRandom(rng, lambdaBetween(b, a, false) * EXTRA_TIME_FACTOR);
   }
   let winnerId: string;
   if (goalsA !== goalsB) winnerId = goalsA > goalsB ? a.id : b.id;

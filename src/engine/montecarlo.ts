@@ -1,3 +1,4 @@
+import { summarizeDuels, type DuelSummary } from "./duelSummary";
 import type { Player, Squad } from "./types";
 import { createRng } from "./rng";
 import type { XIEntry, TeamStrength } from "./strength";
@@ -95,6 +96,8 @@ export interface WorldCupMonteCarloResult {
   titleOdds: { teamId: string; probability: number }[];
   teams: TeamSummary[];
   lines: LineStrength[];
+  /** What the individual duels and style fit mean for the user's XI across the whole field (engine/duelSummary.ts). */
+  duels: DuelSummary;
   /** Distinct, fully-played tournaments: most likely, best and worst case seen. */
   scenarios: Scenario[];
 }
@@ -277,6 +280,10 @@ export function runWorldCupMonteCarlo(input: WorldCupMonteCarloInput): WorldCupM
     titleOdds,
     teams: summarizeTeams(teams),
     lines: lineStrengths(input.xi, teams),
+    duels: summarizeDuels(
+      input.xi,
+      teams.filter((x) => !x.isUser).map((x) => ({ id: x.id, name: x.name, xi: x.xi, power: (x.attack + x.defense) / 2 })),
+    ),
     scenarios,
   };
 }

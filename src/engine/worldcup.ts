@@ -1,6 +1,6 @@
 import type { Player, Squad } from "./types";
 import { type RNG, mulberry32 } from "./rng";
-import { simulateMatch, simulateKnockout, computeLambda } from "./match";
+import { simulateMatch, simulateKnockout, lambdaBetween } from "./match";
 import {
   type GoalEvent,
   type MatchStats,
@@ -344,8 +344,8 @@ export function simulateWorldCupOnce(
       shootout: knockout?.penalties ? generateShootoutScore(detailRng, knockout.winnerIsA) : null,
       winnerId: knockout ? (knockout.winnerIsA ? a.id : b.id) : level ? null : goalsA > goalsB ? a.id : b.id,
       stats: generateMatchStats(detailRng, {
-        xgA: computeLambda(a.attack, b.defense, false),
-        xgB: computeLambda(b.attack, a.defense, false),
+        xgA: lambdaBetween(a, b, false),
+        xgB: lambdaBetween(b, a, false),
         goalsA,
         goalsB,
         powerA: power(a),

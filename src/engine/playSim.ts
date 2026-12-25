@@ -1,4 +1,4 @@
-import type { DuelMoment } from "./duel";
+import type { DuelLane, DuelMoment } from "./duel";
 import type { Side } from "./match";
 import type { MatchStats } from "./matchEvents";
 import { LANE_MODEL, POSITION_LINES } from "./config";
@@ -91,6 +91,8 @@ export interface PlayInput {
   xi: Record<Side, XIEntry[]>;
   moments: DuelMoment[];
   stats: Pick<MatchStats, "possessionA" | "possessionB" | "shotsA" | "shotsB" | "onTargetA" | "onTargetB">;
+  /** The report's individual duels (attacker against his cover); a few of them are played out on the pitch. */
+  duels?: Record<Side, DuelLane[]>;
   /** The side whose attacking direction is "to the right" on the screen. */
   viewSide: Side;
   endMinute: number;
@@ -109,6 +111,8 @@ const HALF_TIME_MINUTE = 45;
 const PLAY_PACE = 0.55;
 /** At most this many unscored shots per team are drawn (the stats table still counts all of them). */
 const MAX_DRAWN_SHOTS = 5;
+/** At most this many of each team's duels are staged (the report still counts all of them). */
+const MAX_DRAWN_DUELS = 6;
 
 type Line = "GK" | "DEF" | "MID" | "FWD";
 interface Skill {
@@ -124,7 +128,8 @@ interface Skill {
 type Scheduled =
   | { minute: number; kind: "moment"; index: number; m: DuelMoment }
   | { minute: number; kind: "shot"; side: Side; result: "wide" | "blocked" | "saved" }
-  | { minute: number; kind: "offside"; side: Side };
+  | { minute: number; kind: "offside"; side: Side }
+  | { minute: number; kind: "duel"; side: Side; lane: DuelLane; won: boolean; stopperId: string | null };
 
 interface Sim {
   rng: RNG;
@@ -622,6 +627,51 @@ function playShot(s: Sim, side: Side, result: "wide" | "blocked" | "saved"): voi
   }
 }
 
+/**
+ * One of the report's duels staged on the pitch: the attacker gets the ball, his main marker and a second covering
+ * player close in while a team-mate offers a pass; then he either beats the cover or loses the ball to the player the
+ * report says stopped him.
+ */
+function playDuel(s: Sim, item: Extract<Scheduled, { kind: "duel" }>): void {
+  const { side, lane, won } = item;
+  const dir = dirOf(side);
+  const live = (id: string) => !s.out.includes(id) && s.ctx.home[id] !== undefined;
+  if (!live(lane.attackerId)) return;
+  const covering = lane.markerIds.filter(live);
+  const marker = won ? covering[0] : item.stopperId && live(item.stopperId) ? item.stopperId : covering[0];
+  if (!marker) return;
+  const helper = covering.find((id) => id !== marker);
+  const mate = lane.supporterIds.find((id) => live(id) && id !== lane.attackerId);
+
+  buildUp(s, side, lane.attackerId, null, true);
+  const me = s.pos[lane.attackerId];
+  const swing = s.rng() < 0.5 ? 1 : -1;
+  const at: Pt = { x: clamp(me.x, 6, PITCH_W - 6), y: clamp(me.y, 5, PITCH_H - 5) };
+  const over: Record<string, Pt> = {
+    [lane.attackerId]: at,
+    [marker]: { x: at.x + dir * 2.4, y: at.y },
+  };
+  if (helper) over[helper] = { x: at.x + dir * 4.5, y: clamp(at.y + swing * 3.5, 3, PITCH_H - 3) };
+  if (mate) over[mate] = { x: at.x - dir * 3, y: clamp(at.y - swing * 5, 3, PITCH_H - 3) };
+  emit(s, { ms: 520, ball: { x: at.x + dir * CARRY_GAP, y: at.y }, carrier: lane.attackerId, over, focus: [lane.attackerId, marker], label: "duel", side, zoom: 1.85, phase: "scene" });
+
+  if (won) {
+    const past: Pt = { x: clamp(at.x + dir * 8, 2, PITCH_W - 2), y: clamp(at.y - swing * 2.5, 3, PITCH_H - 3) };
+    setBall(s, side, lane.attackerId, { x: clamp(past.x + dir * CARRY_GAP, 1, PITCH_W - 1), y: past.y });
+    emit(s, {
+      ms: 560,
+      over: { [lane.attackerId]: past, [marker]: { x: at.x - dir * 1.5, y: at.y + swing * 2 }, ...(helper ? { [helper]: { x: at.x + dir * 3, y: at.y + swing * 4 } } : {}) },
+      focus: [lane.attackerId],
+      cue: "kick",
+      comm: { code: "duelWon", a: lane.attackerId, b: marker },
+      zoom: 1.7,
+    });
+    tick(s, 0.45, true);
+  } else {
+    turnover(s, marker, { x: at.x + dir * 1.8, y: at.y }, { code: "duelLost", a: lane.attackerId, b: marker }, 520);
+  }
+}
+
 /** A through ball to a runner who was offside: the flag goes up and the defending side restarts. */
 function playOffside(s: Sim, side: Side): void {
   const dir = dirOf(side);
@@ -665,6 +715,12 @@ function scheduleItems(
     ];
     shuffleInPlace(rng, results);
     for (const result of results.slice(0, MAX_DRAWN_SHOTS)) items.push({ minute: 3 + rng() * 85, kind: "shot", side, result });
+    // a handful of the report's duels are staged, with the outcome the report recorded for them
+    const events = (input.duels?.[side] ?? []).flatMap((lane) => lane.events.map((e) => ({ lane, e })));
+    shuffleInPlace(rng, events);
+    for (const { lane, e } of events.slice(0, MAX_DRAWN_DUELS)) {
+      items.push({ minute: 4 + rng() * 84, kind: "duel", side, lane, won: e.won, stopperId: e.stopperId });
+    }
     const offsides = Math.floor(rng() * 2);
     for (let i = 0; i < offsides; i++) items.push({ minute: 5 + rng() * 80, kind: "offside", side });
   }
@@ -734,6 +790,7 @@ export function simulatePlay(input: PlayInput): PlayTimeline {
       next += 1;
       if (item.kind === "moment") playMoment(s, item.m, item.index);
       else if (item.kind === "shot") playShot(s, item.side, item.result);
+      else if (item.kind === "duel") playDuel(s, item);
       else playOffside(s, item.side);
       continue;
     }

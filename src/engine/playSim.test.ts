@@ -32,6 +32,7 @@ function play(seed: number, viewSide: "A" | "B" = "A"): { tl: PlayTimeline; repo
     xi,
     moments: report.moments,
     stats: report.stats,
+    duels: report.duels,
     viewSide,
     endMinute: 90,
   });
@@ -187,3 +188,44 @@ describe("red cards and corner goals in the live play", () => {
   });
 });
 
+
+describe("duels on the pitch", () => {
+  it("stages a few of the report's duels, each with the outcome the report recorded", () => {
+    let shown = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      const { tl, report } = play(seed);
+      const duelFrames = tl.frames.filter((f) => f.label === "duel");
+      const outcomes = tl.frames.filter((f) => f.commentary?.code === "duelWon" || f.commentary?.code === "duelLost");
+      shown += duelFrames.length;
+      expect(duelFrames.length).toBeLessThanOrEqual(12);
+      expect(outcomes.length).toBeLessThanOrEqual(duelFrames.length);
+      // every staged outcome is one of the report's: a won duel names the attacker and a covering player, a lost one the stopper
+      const lanes = [...report.duels.A, ...report.duels.B];
+      for (const f of outcomes) {
+        const lane = lanes.find((l) => l.attackerId === f.commentary!.a);
+        expect(lane).toBeDefined();
+        if (f.commentary!.code === "duelLost") {
+          expect(lane!.events.some((e) => !e.won && e.stopperId === f.commentary!.b)).toBe(true);
+        } else {
+          expect(lane!.markerIds).toContain(f.commentary!.b);
+          expect(lane!.events.some((e) => e.won)).toBe(true);
+        }
+      }
+    }
+    expect(shown).toBeGreaterThan(20);
+  });
+
+  it("keeps every player on the pitch during a duel and the match deterministic", () => {
+    const { tl } = play(5);
+    for (const f of tl.frames.filter((x) => x.label === "duel" || x.commentary?.code === "duelWon")) {
+      for (const id of Object.keys(f.moves)) {
+        if (f.sentOff.includes(id)) continue;
+        expect(f.moves[id].x).toBeGreaterThanOrEqual(0);
+        expect(f.moves[id].x).toBeLessThanOrEqual(PITCH_W);
+        expect(f.moves[id].y).toBeGreaterThanOrEqual(0);
+        expect(f.moves[id].y).toBeLessThanOrEqual(PITCH_H);
+      }
+    }
+    expect(play(5).tl).toEqual(play(5).tl);
+  });
+});

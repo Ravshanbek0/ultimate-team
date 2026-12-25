@@ -594,5 +594,17 @@
   "battle.report.duels.note": "Har bir hujumchini yaqin himoyachilar qo'riqlaydi — eng yaqin chekka yoki markaziy himoyachilar va yordamga keluvchi tayanch yarimhimoyachi (birinchi ism asosiy qo'riqchi). Hujumchiga atrofdagi o'yindoshlari (chekka himoyachi, yarimhimoyachilar, hujumchi, o'nlik) yordam beradi. Duelda uning kuchi o'z mahorati va ular bilan uyg'unligidan (uzatma, yaratuvchi, bir davlat, ikki yulduz bir-biriga xalaqit bermasligi) tuziladi. Ehtimol kutilgan golni biroz o'zgartiradi (yuqorida \"duellar\"); bu yerdagi sonlar hisobdan keyin o'ynaladi.",
   "battle.report.dribblesShort": "driblinglar {won}/{n}",
   "battle.report.stopsShort": "to'xtatdi {n}",
-  "battle.live.c.solo": "{a} bir necha himoyachini aldab o'tib zarba beradi!"
+  "battle.live.c.solo": "{a} bir necha himoyachini aldab o'tib zarba beradi!",
+  "results.duels.title": "Duellar: hujumchilaringiz butun maydon bo'ylab",
+  "results.duels.summary": "Barcha raqiblar bo'yicha o'rtacha: individual duellar hujumingizga {attack} ball, raqiblarning sizga qarshi hujumiga {conceded} ball qo'shadi.",
+  "results.duels.range": "Eng qiyin: {hard} ({hardPct}) · eng oson: {easy} ({easyPct}) · yordamchilari: {helpers}",
+  "results.duels.threats": "Himoyangizni yengish ehtimoli eng yuqori raqib hujumchilari",
+  "results.duels.threat": "{name} ({team}) duellarning {pct} ini yutadi (qo'riqchilar: {markers})",
+  "results.duels.rivals": "Eng kuchli jamoalarga qarshi (hujum o'zgarishi: sizniki / ularniki)",
+  "results.duels.rival": "{team}: sizniki {mine}, ularniki {theirs}",
+  "results.duels.style": "Uslub uyg'unligi va yetakchilik",
+  "results.duels.note": "Har bir hujumchi o'zini qo'riqlovchilarga duch keladi va atrofdagi o'yindoshlari yordam beradi (o'ynalgan o'yinning \"Tahlil\" tabiga qarang). Yutish ehtimoli — u shu qo'riqlovchilardan ustun kelish ulushi. Bu duellar shu sahifadagi har bir simulyatsiya o'yiniga hujumga kichik, cheklangan tuzatma sifatida kiradi; chiziqlar boshqa jamoalarning eng yaxshi tarkiblari bo'yicha o'rtacha.",
+  "battle.live.duel": "Duel!",
+  "battle.live.c.duelWon": "{a} duelda {b} ni yengib o'tadi",
+  "battle.live.c.duelLost": "{b} duelda {a} ni to'xtatadi"
 }

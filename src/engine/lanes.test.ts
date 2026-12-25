@@ -8,6 +8,8 @@ import { computeChemistry } from "./chemistry";
 import { simulateDuel, type DuelMoment } from "./duel";
 import { LANE_MODEL } from "./config";
 import type { XIEntry } from "./strength";
+import { summarizeDuels } from "./duelSummary";
+import { laneAdjustment, lambdaBetween } from "./match";
 
 const PLAYERS = [...(uclPlayers as Player[]), ...(wcPlayers as Player[])];
 const byName = (name: string): Player => {
@@ -187,5 +189,38 @@ describe("report: duels, solo goals and tackles", () => {
   it("the forecast shown before the match already includes the duels (xG matches the model card)", () => {
     const r = simulateDuel(7, xi({ RW: "Lamine Yamal" }), xi({ LB: "Nuno Mendes" }, {}, "B"));
     expect(r.model.A.laneAttack).toBeCloseTo(computeLanes(xi({ RW: "Lamine Yamal" }), xi({ LB: "Nuno Mendes" }, {}, "B")).adjustment, 1);
+  });
+});
+
+describe("duels in whole-tournament simulations and probability pages", () => {
+  const field = [
+    { id: "b1", name: "Alpha", xi: xi({}, {}, "B"), power: 80 },
+    { id: "b2", name: "Beta", xi: xi({ LB: "Nuno Mendes", RB: "Achraf Hakimi" }, {}, "B"), power: 85 },
+    { id: "b3", name: "Gamma", xi: xi({ ST: "Erling Haaland", RW: "Mohamed Salah" }, {}, "B"), power: 78 },
+  ];
+
+  it("a match between two lineups uses the same adjustment as the report; without a lineup it is the plain match", () => {
+    const a = { attack: 80, defense: 80, xi: xi({ RW: "Lamine Yamal" }) };
+    const b = { attack: 80, defense: 80, xi: xi({ LB: "Nuno Mendes" }, {}, "B") };
+    expect(laneAdjustment(a, b)).toBeCloseTo(computeLanes(a.xi, b.xi).adjustment, 9);
+    expect(laneAdjustment(a, b)).toBe(laneAdjustment(a, b));
+    expect(laneAdjustment({ attack: 80, defense: 80 }, b)).toBe(0);
+    expect(lambdaBetween({ attack: 80, defense: 80 }, { attack: 80, defense: 80 }, false)).toBeCloseTo(lambdaBetween({ ...a, xi: [] }, b, false), 9);
+  });
+
+  it("summarises the user's duels across a field: per attacker, threats, strongest rivals and style", () => {
+    const sum = summarizeDuels(xi({ RW: "Lamine Yamal", ST: "Kylian Mbappé" }), field, 2, 3);
+    expect(sum.attackers.length).toBeGreaterThanOrEqual(4);
+    for (const a of sum.attackers) {
+      expect(a.avgWin).toBeGreaterThan(0);
+      expect(a.avgWin).toBeLessThan(1);
+      expect(a.hardest.pWin).toBeLessThanOrEqual(a.easiest.pWin);
+      expect(a.supporterIds.length).toBeGreaterThan(0);
+    }
+    expect(sum.threats.length).toBe(3);
+    expect(sum.threats[0].pWin).toBeGreaterThanOrEqual(sum.threats[2].pWin);
+    expect(sum.rivals.map((r) => r.teamName)).toEqual(["Beta", "Alpha"]);
+    expect(sum.style.clashes.length).toBeGreaterThan(0);
+    expect(summarizeDuels(xi({}), field)).toEqual(summarizeDuels(xi({}), field));
   });
 });
