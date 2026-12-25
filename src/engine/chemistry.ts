@@ -1,7 +1,7 @@
 import type { Position, PositionLine } from "./types";
 import { effectiveRating, type TeamStrength, type XIEntry } from "./strength";
 import { CHEMISTRY_MODEL, POSITION_LINES, STYLE_MODEL } from "./config";
-import { traitsOf } from "./traits";
+import { playTogether, traitsOf } from "./traits";
 
 /**
  * Team chemistry for the 1v1 duel: a small, capped adjustment to a team's attack and defense for how
@@ -89,6 +89,8 @@ function styleTerms(xi: XIEntry[]) {
   const clashes: StyleClash[] = [];
   for (let i = 0; i < alphas.length; i++) {
     for (let j = i + 1; j < alphas.length; j++) {
+      // clubmates and compatriots have played together: no clash between them
+      if (playTogether(alphas[i].player, alphas[j].player)) continue;
       const relieved = outfieldLeader;
       const penalty = round2(m.CLASH_PENALTY * overlap(alphas[i].slot.position, alphas[j].slot.position) * (relieved ? 1 - m.CLASH_LEADER_RELIEF : 1));
       clashes.push({ a: alphas[i].player.name, b: alphas[j].player.name, penalty, relieved });

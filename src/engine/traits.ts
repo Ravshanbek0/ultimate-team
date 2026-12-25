@@ -89,6 +89,14 @@ export function traitsOf(player: Player): PlayerTraits {
   };
 }
 
+/**
+ * Two players who really play together: the same national team, or the same club (both known). They have trained and
+ * played side by side, so the "two ball-dominant stars get in each other's way" rule never applies to such a pair.
+ */
+export function playTogether(a: Player, b: Player): boolean {
+  return a.nation === b.nation || (a.club !== undefined && a.club === b.club);
+}
+
 function weightedDeviation(xi: XIEntry[], weights: Record<Position, number>, pick: (t: PlayerTraits) => number): number {
   let sum = 0;
   let total = 0;

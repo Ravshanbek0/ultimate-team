@@ -1,6 +1,6 @@
 import { LANE_MODEL } from "./config";
 import { positionPenalty, type XIEntry } from "./strength";
-import { traitsOf } from "./traits";
+import { playTogether, traitsOf } from "./traits";
 import type { Position } from "./types";
 
 /**
@@ -104,8 +104,8 @@ function linkSkill(mate: XIEntry, attacker: XIEntry, withTags: boolean): number 
   let link = base;
   if (t.creator) link += m.LINK_CREATOR;
   if (mate.player.nation === attacker.player.nation) link += m.LINK_SAME_NATION;
-  // two ball-dominant stars compete for the ball instead of combining
-  if (t.alpha && traitsOf(attacker.player).alpha) link -= m.LINK_ALPHA_CLASH;
+  // two ball-dominant stars compete for the ball instead of combining (not if they play together for club or country)
+  if (t.alpha && traitsOf(attacker.player).alpha && !playTogether(mate.player, attacker.player)) link -= m.LINK_ALPHA_CLASH;
   return link;
 }
 

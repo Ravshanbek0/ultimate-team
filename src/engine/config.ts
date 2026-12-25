@@ -620,7 +620,8 @@ export const LANE_MODEL = {
  * the same space: two of them in neighbouring attacking slots get in each other's way, which costs the team attack and
  * is worse for both of them. This is a style overlap, not a statement about any two people. A player tagged `leader`
  * (captain-type: organises and calms the team) halves the clash and adds a little to attack and defence; a creator next
- * to an alpha feeds him and lifts the pair a little.
+ * to an alpha feeds him and lifts the pair a little. Two alphas who play together (the same club or the same national
+ * team, `playTogether` in engine/traits.ts) never clash, in this model or in the duels' supporter links.
  */
 export const STYLE_MODEL = {
   /** Attack points lost per clashing pair of alphas in neighbouring slots (opposite wings count half). */

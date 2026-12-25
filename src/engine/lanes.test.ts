@@ -129,6 +129,30 @@ describe("style fit and leadership", () => {
     expect(calm.clashes.length).toBeLessThanOrEqual(clash.clashes.length);
   });
 
+  it("two alpha stars who play together (same club or same national team) never clash", () => {
+    // Kvaratskhelia and Dembélé are both PSG; Dembélé and Mbappé are both France; Vinícius and Mbappé are both Real Madrid
+    const psg = computeChemistry(xi({ LW: "Khvicha Kvaratskhelia", ST: "Ousmane Dembélé" }, { RW: "Gabriel Jesus" }));
+    expect(psg.clashes).toEqual([]);
+    const france = computeChemistry(xi({ LW: "Gabriel Jesus", RW: "Ousmane Dembélé", ST: "Kylian Mbappé" }));
+    expect(france.clashes).toEqual([]);
+    const madrid = computeChemistry(xi({ LW: "Vinícius Júnior", ST: "Kylian Mbappé" }, { RW: "Gabriel Jesus" }));
+    expect(madrid.clashes).toEqual([]);
+    // strangers still clash
+    const strangers = computeChemistry(xi({ RW: "Lamine Yamal", ST: "Kylian Mbappé" }, { LW: "Gabriel Jesus" }));
+    expect(strangers.clashes.length).toBeGreaterThan(0);
+  });
+
+  it("the same pair clashes once they no longer share a club, and the duel link follows the same rule", () => {
+    const together = xi({ RW: "Vinícius Júnior", ST: "Kylian Mbappé" }, { LW: "Gabriel Jesus" });
+    const apart = together.map((e) => (e.slot.id === "ST" ? { ...e, player: { ...e.player, club: "psg" } } : e));
+    expect(computeChemistry(together).clashes).toEqual([]);
+    expect(computeChemistry(apart).clashes.length).toBeGreaterThan(0);
+    expect(computeChemistry(apart).attackBonus).toBeLessThan(computeChemistry(together).attackBonus);
+    const defenders = xi({}, {}, "B");
+    const gap = (r: ReturnType<typeof computeLanes>) => laneOf(r, "RW").attackerSkill - laneOf(r, "RW").plainAttacker;
+    expect(gap(computeLanes(together, defenders))).toBeGreaterThan(gap(computeLanes(apart, defenders)));
+  });
+
   it("a captain-type leader halves the clash and adds a little to attack and defence", () => {
     const noLeader = computeChemistry(xi({ RW: "Lamine Yamal", ST: "Kylian Mbappé", LW: "Vinícius Júnior", CM1: "Pedri", CM2: "Kevin De Bruyne", RB: "Achraf Hakimi", CDM: "Rodri", CB2: "Virgil van Dijk" }, {}));
     const leaderless = computeChemistry(
