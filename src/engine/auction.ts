@@ -72,6 +72,12 @@ export interface AuctionState {
    * Absent = no overall limit.
    */
   endsAtMs?: number;
+  /**
+   * Players who came up as a lot and found no buyer, in the order they went unsold. With an overall time
+   * limit they come back when the queue runs out, so the auction lasts as long as the clock instead of
+   * ending (and auto-filling the open slots) while there is still time. Only kept when `endsAtMs` is set.
+   */
+  unsold?: string[];
   /** Slot ids that `autoFillRemaining` filled, per side: not picked by the player, so the UI can say so. */
   autoFilled?: Record<AuctionSide, string[]>;
 }
@@ -183,6 +189,16 @@ function openNextLot(state: AuctionState, playersById: Map<string, Player>, now:
     const player = playersById.get(queue[0]);
     if (player && lotHasAnyBidder(state, player)) break;
     queue = queue.slice(1);
+  }
+  if (queue.length === 0 && state.endsAtMs !== undefined && (state.unsold?.length ?? 0) > 0) {
+    // the queue is used up but the clock is not: the players nobody bought come up again (in the order they went
+    // unsold), so a side that passed on many lots can still fill its XI itself instead of getting auto-filled
+    const again = (state.unsold ?? []).filter((id) => {
+      const player = playersById.get(id);
+      return player !== undefined && lotHasAnyBidder(state, player);
+    });
+    state = { ...state, unsold: [] };
+    queue = again;
   }
   if (queue.length === 0) {
     return { ...state, lotQueue: queue, currentLot: null, status: "complete" };
@@ -377,7 +393,11 @@ function resolveLot(state: AuctionState, playersById: Map<string, Player>, now: 
     };
   }
 
-  return openNextLot({ ...state, sides, currentLot: null }, playersById, now);
+  const unsold =
+    !(lot.highestBidder && lot.highestBidderSlotId) && state.endsAtMs !== undefined
+      ? [...(state.unsold ?? []), lot.playerId]
+      : state.unsold;
+  return openNextLot({ ...state, sides, currentLot: null, ...(unsold ? { unsold } : {}) }, playersById, now);
 }
 
 /**

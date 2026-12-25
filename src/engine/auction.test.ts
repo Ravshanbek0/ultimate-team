@@ -658,3 +658,97 @@ describe("the overall auction clock", () => {
     expect(done.autoFilled!.A.every((id) => done.sides.A.assignments[id])).toBe(true);
   });
 });
+
+describe("an auction with a clock lasts as long as the clock", () => {
+  const players = [
+    makePlayer("st1", 80, ["ST"]),
+    makePlayer("st2", 78, ["ST"]),
+    makePlayer("cb1", 77, ["CB"]),
+    makePlayer("gk1", 76, ["GK"], { gk: 76 }),
+  ];
+  const byId = new Map(players.map((p) => [p.id, p]));
+  const lot = (playerId: string, deadlineMs: number): AuctionLotState => ({
+    playerId,
+    basePrice: 10,
+    highestBid: 0,
+    highestBidder: null,
+    highestBidderSlotId: null,
+    passedBy: [],
+    deadlineMs,
+  });
+  /** Both sides pass on the current lot, `gapMs` of real time after each other. */
+  function bothPass(state: AuctionState, at: number): AuctionState {
+    const a = passLot(state, byId, "A", at);
+    if (!a.ok) throw new Error(a.error);
+    const b = passLot(a.state, byId, "B", at + 1000);
+    if (!b.ok) throw new Error(b.error);
+    return b.state;
+  }
+
+  it("brings unsold players back when the queue runs out and there is still time", () => {
+    let state = makeState({ endsAtMs: 600_000, lotQueue: ["st2"], currentLot: lot("st1", 20_000) });
+    state = bothPass(state, 1000); // st1 unsold, st2 comes up
+    expect(state.currentLot!.playerId).toBe("st2");
+    state = bothPass(state, 5000); // st2 unsold too: the queue is empty, but the clock is not
+    expect(state.status).toBe("bidding");
+    expect(state.currentLot!.playerId).toBe("st1"); // the first unsold player comes back first
+    expect(state.lotQueue).toEqual(["st2"]);
+  });
+
+  it("never offers a player again once somebody bought him", () => {
+    let state = makeState({ endsAtMs: 600_000, lotQueue: ["st2"], currentLot: lot("st1", 20_000) });
+    const bid = placeBid(state, byId, "A", "ST", 12, 1000);
+    if (!bid.ok) throw new Error(bid.error);
+    const passed = passLot(bid.state, byId, "B", 2000); // the other side lets him go: st1 is sold to A
+    if (!passed.ok) throw new Error(passed.error);
+    state = passed.state;
+    expect(state.sides.A.assignments.ST).toBe("st1");
+    expect(state.currentLot!.playerId).toBe("st2");
+    state = bothPass(state, 5000); // st2 unsold: the only one to come back
+    expect(state.currentLot!.playerId).toBe("st2");
+    expect(state.lotQueue).toEqual([]);
+  });
+
+  it("only brings back players somebody could still use", () => {
+    // side A has its ST filled and B too: st1 and st2 are of no use to anyone any more, cb1 is
+    const full = { budgetRemaining: 400, assignments: { GK: null, CB1: null, CB2: null, ST: "someone" } };
+    let state = makeState({ endsAtMs: 600_000, sides: { A: full, B: { ...full } }, unsold: ["st1", "st2"], lotQueue: [], currentLot: lot("cb1", 20_000) });
+    const bid = placeBid(state, byId, "A", "CB1", 12, 1000);
+    if (!bid.ok) throw new Error(bid.error);
+    const sold = passLot(bid.state, byId, "B", 2000); // cb1 is sold to A
+    if (!sold.ok) throw new Error(sold.error);
+    expect(sold.state.sides.A.assignments.CB1).toBe("cb1");
+    expect(sold.state.status).toBe("complete"); // st1 and st2 are unsold but nobody has a slot for them
+  });
+
+  it("ends at the clock, not before: a whole stream of passes keeps the auction going", () => {
+    const pool = Array.from({ length: 40 }, (_, i) => makePlayer(`p${i}`, 76 + (i % 10), i % 5 === 0 ? ["GK"] : i % 2 ? ["CB"] : ["ST"], i % 5 === 0 ? { gk: 80 } : {}));
+    const poolById = new Map(pool.map((p) => [p.id, p]));
+    let state = createAuction(createRng("clock-run"), pool, poolById, "4-3-3", 500, 0, 600_000);
+    let now = 0;
+    let lots = 0;
+    while (state.status === "bidding" && lots < 400 && now < 590_000) {
+      const a = passLot(state, poolById, "A", now);
+      if (!a.ok) throw new Error(a.error);
+      const b = passLot(a.state, poolById, "B", now + 1500);
+      if (!b.ok) throw new Error(b.error);
+      state = b.state;
+      now += 4000;
+      lots += 1;
+    }
+    // 40 players, 4 seconds each: the queue is gone after 160 s, yet the auction is still open at 590 s
+    expect(lots).toBeGreaterThan(100);
+    expect(state.status).toBe("bidding");
+    expect(state.currentLot).not.toBeNull();
+    const done = tick(state, poolById, 600_000);
+    expect(done.status).toBe("complete");
+  });
+
+  it("keeps the old behaviour without a clock: the auction ends when the queue runs out", () => {
+    let state = makeState({ lotQueue: ["st2"], currentLot: lot("st1", 20_000) });
+    state = bothPass(state, 1000);
+    state = bothPass(state, 5000);
+    expect(state.status).toBe("complete");
+    expect(state.unsold).toBeUndefined();
+  });
+});
