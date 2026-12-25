@@ -111,6 +111,7 @@
   "battle.revealMatch": "Simulate the match",
   "battle.hashMismatch": "Result mismatch between players — this match is void.",
   "battle.wonByForfeit": "Your opponent disconnected — you win by forfeit!",
+  "battle.opponentLeftNote": "Your opponent has left the room. Your result and its analysis stay here.",
   "battle.youForfeited": "You were disconnected too long — you lost by forfeit.",
   "battle.error.AUCTION_COMPLETE": "The auction is already over.",
   "battle.error.NO_ACTIVE_LOT": "There's no active lot right now.",

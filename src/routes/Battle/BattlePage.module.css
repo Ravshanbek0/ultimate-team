@@ -478,3 +478,15 @@
   color: var(--color-text-dim);
   font-weight: 600;
 }
+
+/* Shown above a finished result when the other player has left: the report and analysis below stay. */
+.leftNote {
+  margin: var(--space-2) var(--space-3) 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+}

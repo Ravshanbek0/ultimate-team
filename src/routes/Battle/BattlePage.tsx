@@ -42,6 +42,7 @@ export function BattlePage() {
   const checkForfeit = useBattleStore((s) => s.checkForfeit);
   const leaveRoom = useBattleStore((s) => s.leaveRoom);
   const matchPlaying = useBattleStore((s) => s.matchPlaying);
+  const myResult = useBattleStore((s) => s.myResult);
 
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
   const [squadOpen, setSquadOpen] = useState(false);
@@ -117,8 +118,10 @@ export function BattlePage() {
     navigate("/");
   };
 
-  if (room.status === "abandoned") {
-    const iForfeited = room.forfeitedBy === myUid;
+  const iForfeited = room.forfeitedBy === myUid;
+  // A room that was abandoned before I had any result has nothing left to show. If I already have my report, it stays
+  // on screen (with a note on top): the other player leaving must never wipe a finished match and its analysis.
+  if (room.status === "abandoned" && !myResult) {
     return (
       <main className={styles.battle}>
         <section className={styles.result}>
@@ -159,6 +162,12 @@ export function BattlePage() {
 
   return (
     <main className={styles.battle}>
+      {room.status === "abandoned" && myResult && !matchPlaying && (
+        <p role="status" className={styles.leftNote}>
+          {t(iForfeited ? "battle.youForfeited" : "battle.opponentLeftNote", { name: opponentName })}
+        </p>
+      )}
+
       {!matchPlaying && (
         <header className={styles.header}>
           <button type="button" className={styles.back} onClick={leaveToHome}>

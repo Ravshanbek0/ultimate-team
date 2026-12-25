@@ -443,6 +443,9 @@ export const useBattleStore = create<BattleState>((set, get) => ({
     const { room, uid, roomId } = get();
     if (!room || !uid || !roomId) return;
     if (room.status !== "building" && room.status !== "playing") return;
+    // Once the match can be finished without the opponent, their leaving must not end the room: the forfeit screen
+    // used to replace the finished report and its analysis 30 s after the other player closed the page.
+    if (!matchNeedsOpponent(room, uid, Boolean(get().myResult))) return;
 
     const opponentUid = Object.keys(room.players ?? {}).find((id) => id !== uid);
     if (!opponentUid) return;
@@ -584,6 +587,22 @@ export function playedVerdict(room: Room | null, uid: string | null): PlayVerdic
 /** Is the final match decided on the pitch by a person (against the computer or live against the other player)? */
 export const isHandPlayed = (room: Room | null | undefined): boolean => room?.matchMode === "play" || room?.matchMode === "live";
 export const isSimulated = (room: Room | null | undefined): boolean => !room?.matchMode || room.matchMode === "sim";
+
+/**
+ * Can this room still not be decided without the other player? Only then does the 30 s disconnect rule (section 6)
+ * apply. After the auction both squads are fixed, and everything the match needs is already in the room or can be
+ * computed here: a simulated match is deterministic from the seed and the two squads (a shootout settles unanswered
+ * kicks by time limit), a live match is over once the host's full record is in the room, and a hand-played one only
+ * waits for the opponent's own result. A player who has left after that point has nothing left to forfeit.
+ */
+export function matchNeedsOpponent(room: Room, uid: string, hasResult: boolean): boolean {
+  if (room.matchMode === "live") return !hasResult && !room.players?.[room.hostUid]?.playedFull;
+  if (room.matchMode === "play") {
+    const opponent = Object.entries(room.players ?? {}).find(([id]) => id !== uid)?.[1];
+    return !opponent?.played;
+  }
+  return !hasResult;
+}
 
 /**
  * Both players' results of a hand-played room, each from its own point of view (null until known). In a live room there

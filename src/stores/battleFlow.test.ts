@@ -152,7 +152,12 @@ async function makeClient(db: FakeDatabase, uid: string) {
         db.rooms.get(roomId)!.status = status;
         db.notifyRoom(roomId);
       },
-      forfeitRoom: async () => undefined,
+      forfeitRoom: async (roomId: string, forfeitedByUid: string) => {
+        const room = db.rooms.get(roomId)!;
+        room.status = "abandoned";
+        room.forfeitedBy = forfeitedByUid;
+        db.notifyRoom(roomId);
+      },
       writeResultHash: async (roomId: string, writerUid: string, hash: string) =>
         db.patchPlayer(roomId, writerUid, { resultHash: hash }),
     };
@@ -407,6 +412,51 @@ describe("1v1 flow with two clients", () => {
     expect(h.winner).not.toBeNull();
     expect(h.kicks.every((k) => !k.shotAuto && !k.diveAuto)).toBe(true);
     expect(h.score[h.winner!]).toBeGreaterThan(h.score[h.winner === "A" ? "B" : "A"]);
+  });
+
+  it("the other player closing the page after the match does not wipe the report: no forfeit, same result 2 minutes later", async () => {
+    const db = new FakeDatabase();
+    const { host, guest } = await startRoom(db);
+    await playWholeAuction(host, guest);
+    await flush();
+    host.useBattleStore.getState().requestReveal();
+    guest.useBattleStore.getState().requestReveal();
+    await flush();
+    const before = host.useBattleStore.getState().myResult!;
+    expect(before).not.toBeNull();
+
+    // the guest closes the page: the database marks them offline, and stays that way
+    const roomId = host.useBattleStore.getState().roomId!;
+    db.patchPlayer(roomId, "guest-uid", { online: false, offlineSince: Date.now() });
+    await flush();
+    for (let i = 0; i < 120; i++) {
+      await step(1000);
+      host.useBattleStore.getState().checkForfeit();
+    }
+    await flush();
+
+    const room = db.rooms.get(roomId)!;
+    expect(room.status).toBe("playing");
+    expect(room.forfeitedBy).toBeUndefined();
+    const after = host.useBattleStore.getState();
+    expect(after.room?.status).toBe("playing");
+    expect(after.myResult).toBe(before);
+    expect(after.finalState).not.toBeNull();
+  });
+
+  it("an opponent who left before the match could be played still forfeits after 30 s", async () => {
+    const db = new FakeDatabase();
+    const { host, guest } = await startRoom(db);
+    await playWholeAuction(host, guest);
+    await flush();
+    const roomId = host.useBattleStore.getState().roomId!;
+    db.patchPlayer(roomId, "guest-uid", { online: false, offlineSince: Date.now() });
+    await flush();
+    await step(31_000);
+    host.useBattleStore.getState().checkForfeit();
+    await flush();
+    expect(db.rooms.get(roomId)!.status).toBe("abandoned");
+    expect(db.rooms.get(roomId)!.forfeitedBy).toBe("guest-uid");
   });
 
   describe("a room where each player plays the final match by hand against the computer", () => {

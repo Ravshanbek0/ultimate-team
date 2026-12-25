@@ -11,7 +11,7 @@ vi.mock("../firebase/rooms", async (importOriginal) => {
   return { ...actual, forfeitRoom: (...args: unknown[]) => mockForfeitRoom(...args) };
 });
 
-const { deriveAuctionState, useBattleStore } = await import("./battleStore");
+const { deriveAuctionState, matchNeedsOpponent, useBattleStore } = await import("./battleStore");
 
 const PLAYERS_BY_ID = new Map((playersData as Player[]).map((p) => [p.id, p]));
 
@@ -85,8 +85,9 @@ describe("deriveAuctionState", () => {
 
 // Section 6: "If a player is offline > 30s during building/playing, the other player wins by forfeit."
 describe("checkForfeit", () => {
-  function primeStore(room: Room) {
-    useBattleStore.setState({ uid: "host-uid", roomId: "room-1", room: { id: "room-1", ...room } });
+  function primeStore(room: Room, myResult: unknown = null) {
+    mockForfeitRoom.mockClear();
+    useBattleStore.setState({ uid: "host-uid", roomId: "room-1", room: { id: "room-1", ...room }, myResult: myResult as never });
   }
 
   it("does nothing while the opponent is still online", () => {
@@ -136,6 +137,60 @@ describe("checkForfeit", () => {
     );
     useBattleStore.getState().checkForfeit();
     expect(mockForfeitRoom).not.toHaveBeenCalled();
+  });
+});
+
+describe("a player leaving after the match is decided does not end the room", () => {
+  const long = () => Date.now() - 120_000;
+  const result = { myGoals: 1, opponentGoals: 0 };
+
+  it("simulated room: nobody forfeits once I have my result (the report and its analysis stay)", () => {
+    expect(matchNeedsOpponent(makeRoom({ status: "playing" }), "host-uid", true)).toBe(false);
+    expect(matchNeedsOpponent(makeRoom({ status: "playing" }), "host-uid", false)).toBe(true);
+    mockForfeitRoom.mockClear();
+    useBattleStore.setState({ uid: "host-uid", roomId: "room-1", room: { id: "room-1", ...makeRoom({ status: "playing", players: { "host-uid": { name: "Host", formation: "4-3-3", team: {}, ready: true, online: true }, "guest-uid": { name: "Guest", formation: "4-3-3", team: {}, ready: true, online: false, offlineSince: long() } } }) }, myResult: result as never });
+    useBattleStore.getState().checkForfeit();
+    expect(mockForfeitRoom).not.toHaveBeenCalled();
+  });
+
+  it("simulated room: before I have a result, an opponent who left for over 30 s still forfeits", () => {
+    mockForfeitRoom.mockClear();
+    useBattleStore.setState({ uid: "host-uid", roomId: "room-1", room: { id: "room-1", ...makeRoom({ status: "playing", players: { "host-uid": { name: "Host", formation: "4-3-3", team: {}, ready: true, online: true }, "guest-uid": { name: "Guest", formation: "4-3-3", team: {}, ready: true, online: false, offlineSince: long() } } }) }, myResult: null });
+    useBattleStore.getState().checkForfeit();
+    expect(mockForfeitRoom).toHaveBeenCalledWith("room-1", "guest-uid");
+  });
+
+  it("hand-played room: the opponent's own result is already in the room, so leaving does not matter", () => {
+    const base = makeRoom({ status: "playing", matchMode: "play" });
+    expect(matchNeedsOpponent(base, "host-uid", true)).toBe(true); // they have not played yet: still waiting for them
+    const played = makeRoom({
+      status: "playing",
+      matchMode: "play",
+      players: {
+        "host-uid": { name: "Host", formation: "4-3-3", team: {}, ready: true, online: true },
+        "guest-uid": { name: "Guest", formation: "4-3-3", team: {}, ready: true, online: false, offlineSince: long(), played: { goalsFor: 2, goalsAgainst: 1 } },
+      },
+    });
+    expect(matchNeedsOpponent(played, "host-uid", false)).toBe(false);
+    mockForfeitRoom.mockClear();
+    useBattleStore.setState({ uid: "host-uid", roomId: "room-1", room: { id: "room-1", ...played }, myResult: null });
+    useBattleStore.getState().checkForfeit();
+    expect(mockForfeitRoom).not.toHaveBeenCalled();
+  });
+
+  it("live room: once the host's whole match is in the room, a guest who left changes nothing", () => {
+    const live = (full: boolean) =>
+      makeRoom({
+        status: "playing",
+        matchMode: "live",
+        players: {
+          "host-uid": { name: "Host", formation: "4-3-3", team: {}, ready: true, online: true, ...(full ? { playedFull: { goals: [] } as never } : {}) },
+          "guest-uid": { name: "Guest", formation: "4-3-3", team: {}, ready: true, online: false, offlineSince: long() },
+        },
+      });
+    expect(matchNeedsOpponent(live(false), "host-uid", false)).toBe(true); // mid-match: leaving still forfeits
+    expect(matchNeedsOpponent(live(true), "host-uid", false)).toBe(false);
+    expect(matchNeedsOpponent(live(true), "guest-uid", false)).toBe(false);
   });
 });
 
