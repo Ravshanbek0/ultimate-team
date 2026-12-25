@@ -46,7 +46,7 @@ export function DuelReportView({ report, mySide, myName, opponentName, getPlayer
       </div>
       {tab === "summary" && <SummaryTab report={report} names={names} getPlayer={getPlayer} shootout={shootout} />}
       {tab === "stats" && <StatsTab report={report} names={names} />}
-      {tab === "analysis" && <AnalysisTab report={report} names={names} />}
+      {tab === "analysis" && <AnalysisTab report={report} names={names} getPlayer={getPlayer} />}
       {tab === "ratings" && <RatingsTab report={report} names={names} getPlayer={getPlayer} />}
     </section>
   );

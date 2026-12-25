@@ -50,7 +50,7 @@ export function RatingsTab({ report, names, getPlayer }: Props) {
             <span className={styles.ratingName}>
               {getPlayer(row.playerId)?.name ?? row.playerId}
               {row.isMotm && <em className={styles.motmTag}>★ {t("battle.report.motm")}</em>}
-              {(row.goals > 0 || row.assists > 0 || row.shots > 0 || row.faced > 0 || row.sentOff) && (
+              {(row.goals > 0 || row.assists > 0 || row.shots > 0 || row.faced > 0 || row.sentOff || row.dribbles > 0 || row.tackles > 0) && (
                 <span className={styles.ratingBadges}>
                   {row.goals > 0 && <span>⚽ {t("battle.report.goalsShort", { n: row.goals })}</span>}
                   {row.assists > 0 && <span>🅰 {t("battle.report.assistsShort", { n: row.assists })}</span>}
@@ -61,6 +61,8 @@ export function RatingsTab({ report, names, getPlayer }: Props) {
                       🧤 {t("battle.report.savesShort", { saves: row.saves, faced: row.faced, pct: Math.round((100 * row.saves) / row.faced) })}
                     </span>
                   )}
+                  {row.dribbles > 0 && <span>{t("battle.report.dribblesShort", { won: row.dribblesWon, n: row.dribbles })}</span>}
+                  {row.tackles > 0 && <span>{t("battle.report.stopsShort", { n: row.tackles })}</span>}
                   {row.sentOff && <span>🟥 {t("battle.report.sentOffTag")}</span>}
                 </span>
               )}

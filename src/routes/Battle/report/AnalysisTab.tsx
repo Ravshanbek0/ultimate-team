@@ -2,15 +2,24 @@ import { useT } from "../../../i18n";
 import type { DuelReport } from "../../../engine/duel";
 import type { Side } from "../../../engine/match";
 import { findingText, sideName, type ReportNames } from "./reportText";
+import type { Player } from "../../../engine/types";
 import { ModelCards } from "./ModelCards";
+import { KeyDuels } from "./KeyDuels";
 import styles from "./DuelReport.module.css";
 
-export function AnalysisTab({ report, names }: { report: DuelReport; names: ReportNames }) {
+interface Props {
+  report: DuelReport;
+  names: ReportNames;
+  getPlayer: (id: string) => Player | undefined;
+}
+
+export function AnalysisTab({ report, names, getPlayer }: Props) {
   const t = useT();
   const other: Side = names.mySide === "A" ? "B" : "A";
   return (
     <div className={styles.stack}>
       <ModelCards report={report} names={names} />
+      <KeyDuels report={report} names={names} getPlayer={getPlayer} />
       {[names.mySide, other].map((side) => (
         <section key={side} className={styles.card}>
           <h3 className={styles.cardTitle}>{sideName(names, side)}</h3>

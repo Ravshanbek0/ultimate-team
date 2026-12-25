@@ -8,6 +8,10 @@ import { simulateMatch } from "./match";
 import { computeTeamStrength, type XIEntry } from "./strength";
 import { simulateDuel, type DuelMoment } from "./duel";
 import { applyChemistry, computeChemistry } from "./chemistry";
+import { computeLanes } from "./lanes";
+
+/** The same strengths with the individual-duel adjustment added to attack. */
+const withLanes = <T extends { attack: number }>(strength: T, adjustment: number): T => ({ ...strength, attack: strength.attack + adjustment });
 
 const PLAYERS = playersData as Player[];
 const BY_ID = new Map(PLAYERS.map((p) => [p.id, p]));
@@ -33,8 +37,8 @@ describe("simulateDuel", () => {
   it("draws the score from the chemistry-adjusted strengths with the plain match draw (rng seed + 1, A then B)", () => {
     for (let seed = 1; seed <= 25; seed++) {
       const { xiA, xiB } = teams(seed);
-      const adjA = applyChemistry(computeTeamStrength(xiA), computeChemistry(xiA));
-      const adjB = applyChemistry(computeTeamStrength(xiB), computeChemistry(xiB));
+      const adjA = withLanes(applyChemistry(computeTeamStrength(xiA), computeChemistry(xiA)), computeLanes(xiA, xiB).adjustment);
+      const adjB = withLanes(applyChemistry(computeTeamStrength(xiB), computeChemistry(xiB)), computeLanes(xiB, xiA).adjustment);
       const plain = simulateMatch(mulberry32(seed + 1), adjA, adjB, false, false);
       const report = simulateDuel(seed, xiA, xiB);
       // a red card changes the expected goals, so the plain draw only applies to matches without one
@@ -160,7 +164,7 @@ describe("simulateDuel", () => {
       expect(r.forecast.scoreProb).toBeLessThan(1);
       for (const side of ["A", "B"] as const) {
         const m = r.model[side];
-        expect(m.finalAttack).toBeCloseTo(m.attack + m.chemAttack, 0);
+        expect(m.finalAttack).toBeCloseTo(m.attack + m.chemAttack + m.laneAttack, 0);
         expect(m.finalDefense).toBeCloseTo(m.defense + m.chemDefense, 0);
         expect(m.xg).toBeGreaterThan(0);
       }
@@ -248,8 +252,8 @@ describe("simulateDuel home advantage", () => {
       expect(homeA.model.B.xg).toBeCloseTo(neutral.model.B.xg, 10);
       expect(homeB.model.B.xg).toBeGreaterThanOrEqual(neutral.model.B.xg);
       expect(homeB.model.A.xg).toBeCloseTo(neutral.model.A.xg, 10);
-      const adjA = applyChemistry(computeTeamStrength(xiA), computeChemistry(xiA));
-      const adjB = applyChemistry(computeTeamStrength(xiB), computeChemistry(xiB));
+      const adjA = withLanes(applyChemistry(computeTeamStrength(xiA), computeChemistry(xiA)), computeLanes(xiA, xiB).adjustment);
+      const adjB = withLanes(applyChemistry(computeTeamStrength(xiB), computeChemistry(xiB)), computeLanes(xiB, xiA).adjustment);
       const plain = simulateMatch(mulberry32(seed + 1), adjA, adjB, true, false);
       if (homeA.moments.some((m) => m.kind === "red")) continue;
       expect([homeA.goalsA, homeA.goalsB]).toEqual([plain.goalsA, plain.goalsB]);

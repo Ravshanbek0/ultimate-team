@@ -7,8 +7,9 @@ import { generateDiscipline, redCardFactor } from "./discipline";
 import { aerialAttack, aerialDefense, traitsOf } from "./traits";
 import { lineAverage } from "./report";
 import { applyChemistry, computeChemistry, type Chemistry } from "./chemistry";
+import { computeLanes } from "./lanes";
 import { outcomeProbabilities, poissonPmf, poissonRandom, type OutcomeProbabilities } from "./poisson";
-import { ATTACK_WEIGHTS, DEFENSE_WEIGHTS, DISCIPLINE_MODEL, DUEL_MODEL, LAMBDA_MAX, LAMBDA_MIN, PLAYER_RATING_MODEL, POSITION_LINES, TACTIC_MODEL, type Tactic } from "./config";
+import { ATTACK_WEIGHTS, DEFENSE_WEIGHTS, DISCIPLINE_MODEL, DUEL_MODEL, LANE_MODEL, LAMBDA_MAX, LAMBDA_MIN, PLAYER_RATING_MODEL, POSITION_LINES, TACTIC_MODEL, type Tactic } from "./config";
 
 /**
  * 1v1 duel match report. Pure and deterministic from the room seed and the two XIs, so both clients
@@ -77,6 +78,11 @@ export interface DuelPlayerRow {
   saves: number;
   /** The player was sent off. */
   sentOff: boolean;
+  /** Attackers: one-against-one duels with his markers and how many he won. */
+  dribbles: number;
+  dribblesWon: number;
+  /** Markers: duels against the attackers he was marking that he won (the attacker lost the ball or was stopped). */
+  tackles: number;
 }
 
 /** A finding about a team or a reason for the result: a code the UI turns into text, plus values. */
@@ -106,6 +112,8 @@ export interface DuelModelSide {
   defense: number;
   chemAttack: number;
   chemDefense: number;
+  /** What this team's individual duels (attackers against their markers) added to its attack. */
+  laneAttack: number;
   finalAttack: number;
   finalDefense: number;
   /** Shift from the pre-match tactic (0 when none was chosen). */
@@ -141,6 +149,20 @@ export interface DuelReport {
   forecast: OutcomeProbabilities & { scoreProb: number };
   chemistry: Record<Side, Chemistry>;
   areas: DuelArea[];
+  /** The individual duels of each team's attackers, with how many each won in this match. */
+  duels: Record<Side, DuelLane[]>;
+}
+
+/** One attacker against his markers: the odds the model used and the duels that were played in this match. */
+export interface DuelLane {
+  attackerId: string;
+  markerIds: string[];
+  slot: string;
+  /** Chance the attacker wins a duel. */
+  pWin: number;
+  /** Duels played in the match and how many the attacker won (descriptive: drawn after the score is decided). */
+  attempts: number;
+  won: number;
 }
 
 function goalkeeperOf(xi: XIEntry[]): Player | null {
@@ -383,9 +405,48 @@ interface ReasonContext {
   profiles: Record<Side, DuelSideProfile>;
   xi: Record<Side, XIEntry[]>;
   moments: DuelMoment[];
+  duels: Record<Side, DuelLane[]>;
   playerName: (id: string) => string;
   motmId: string | null;
   motmSide: Side | null;
+}
+
+/** "Nuno Mendes" or "Nuno Mendes & Hakimi": who marked an attacker. */
+function markerNames(ids: string[], name: (id: string) => string): string {
+  return ids.slice(0, 2).map(name).join(" & ");
+}
+
+/** Findings about individual duels, style fit and leadership, added to each team's strengths and weaknesses. */
+function addStyleFindings(
+  profiles: Record<Side, DuelSideProfile>,
+  chemistry: Record<Side, Chemistry>,
+  lanes: Record<Side, ReturnType<typeof computeLanes>>,
+  name: (id: string) => string,
+): void {
+  const m = DUEL_MODEL;
+  for (const side of SIDES) {
+    const mine = lanes[side].lanes;
+    const best = [...mine].sort((a, b) => b.pWin - a.pWin)[0];
+    if (best && best.pWin >= m.LANE_STRONG) {
+      profiles[side].strengths.push({ code: "lane_win", params: { name: name(best.attackerId), marker: markerNames(best.markerIds, name), pct: Math.round(best.pWin * 100) } });
+    }
+    // the opponent's attackers against this team's markers: where this team's defence is beaten most
+    const theirs = lanes[other(side)].lanes;
+    const worst = [...theirs].sort((a, b) => b.pWin - a.pWin)[0];
+    if (worst && worst.pWin >= m.LANE_STRONG) {
+      profiles[side].weaknesses.push({ code: "lane_beaten", params: { name: name(worst.attackerId), marker: markerNames(worst.markerIds, name), pct: Math.round(worst.pWin * 100) } });
+    }
+    const held = [...theirs].sort((a, b) => a.pWin - b.pWin)[0];
+    if (held && held.pWin <= m.LANE_HELD) {
+      profiles[side].strengths.push({ code: "lane_held", params: { name: name(held.attackerId), marker: markerNames(held.markerIds, name), pct: Math.round((1 - held.pWin) * 100) } });
+    }
+    for (const clash of chemistry[side].clashes.slice(0, 1)) {
+      profiles[side].weaknesses.push({ code: "style_clash", params: { a: clash.a, b: clash.b } });
+    }
+    if (chemistry[side].leaders.length > 0) profiles[side].strengths.push({ code: "leader", params: { name: chemistry[side].leaders[0] } });
+    const syn = chemistry[side].synergies[0];
+    if (syn) profiles[side].strengths.push({ code: "creator_feeds", params: { star: syn.star, creator: syn.creator } });
+  }
 }
 
 function buildReasons(ctx: ReasonContext): DuelReason[] {
@@ -444,6 +505,24 @@ function buildReasons(ctx: ReasonContext): DuelReason[] {
   if (chemTotal(winner) - chemTotal(loser) >= m.CHEMISTRY_EDGE_MIN) {
     add(winner, "chemistry_edge", { diff: round1(chemTotal(winner) - chemTotal(loser)) });
   }
+  // the duel that mattered most for the winner: his attacker who won the biggest share of his duels, or the clash that hurt the loser
+  const bestLane = ctx.duels[winner]
+    .filter((d) => d.attempts >= 3)
+    .map((d) => ({ d, share: d.won / d.attempts }))
+    .sort((a, b) => b.share * b.d.attempts - a.share * a.d.attempts)[0];
+  if (bestLane && bestLane.share >= m.LANE_REASON_MIN_SHARE) {
+    add(winner, "lane_edge", {
+      name: ctx.playerName(bestLane.d.attackerId),
+      marker: markerNames(bestLane.d.markerIds, ctx.playerName),
+      won: bestLane.d.won,
+      attempts: bestLane.d.attempts,
+    });
+  }
+  const clash = ctx.chemistry[loser].clashes[0];
+  if (clash && clash.penalty >= m.CLASH_REASON_MIN) add(loser, "style_clash", { a: clash.a, b: clash.b });
+  if (ctx.chemistry[winner].leaders.length > 0 && ctx.chemistry[loser].leaders.length === 0) {
+    add(winner, "leader_edge", { name: ctx.chemistry[winner].leaders[0] });
+  }
   const areaEdge = ctx.areas
     .filter((a) => a.attacker === winner)
     .map((a) => ({ area: a.area, edge: a.attack - a.defense }))
@@ -496,11 +575,12 @@ function duelSetup(xiA: XIEntry[], xiB: XIEntry[], options: DuelOptions) {
   const baseA = computeTeamStrength(xiA);
   const baseB = computeTeamStrength(xiB);
   const chemistry: Record<Side, Chemistry> = { A: computeChemistry(xiA), B: computeChemistry(xiB) };
+  const lanes = { A: computeLanes(xiA, xiB), B: computeLanes(xiB, xiA) };
   const shift = (side: Side) => TACTIC_MODEL[options.tactics?.[side] ?? "balanced"];
   const edge = (side: Side) => options.edge?.[side] ?? 0;
   const withTactic = (strength: ReturnType<typeof applyChemistry>, side: Side) => ({
     ...strength,
-    attack: strength.attack + shift(side).attack + edge(side),
+    attack: strength.attack + lanes[side].adjustment + shift(side).attack + edge(side),
     defense: strength.defense + shift(side).defense + edge(side),
   });
   const strengthA = withTactic(applyChemistry(baseA, chemistry.A), "A");
@@ -509,7 +589,7 @@ function duelSetup(xiA: XIEntry[], xiB: XIEntry[], options: DuelOptions) {
     A: computeLambda(strengthA.attack, strengthB.defense, options.home === "A"),
     B: computeLambda(strengthB.attack, strengthA.defense, options.home === "B"),
   };
-  return { baseA, baseB, chemistry, strengthA, strengthB, xg, shift, edge };
+  return { baseA, baseB, chemistry, lanes, strengthA, strengthB, xg, shift, edge };
 }
 
 /** Win/draw/loss odds and expected goals for a match-up, without playing it (for the pre-match screen). */
@@ -522,7 +602,7 @@ export function previewDuel(xiA: XIEntry[], xiB: XIEntry[], options: DuelOptions
 export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], options: DuelOptions = {}): DuelReport {
   const m = DUEL_MODEL;
   const rm = PLAYER_RATING_MODEL;
-  const { baseA, baseB, chemistry, strengthA, strengthB, shift, edge } = duelSetup(xiA, xiB, options);
+  const { baseA, baseB, chemistry, lanes, strengthA, strengthB, shift, edge } = duelSetup(xiA, xiB, options);
   const xi: Record<Side, XIEntry[]> = { A: xiA, B: xiB };
 
   // Cards come first because a red card changes the match: the team that is a man down from that minute loses part of its
@@ -644,6 +724,26 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
     moment.scoreB = runB;
   }
 
+  // The individual duels, played out from the odds the model used (descriptive: the score is already decided).
+  const laneRng = createRng(`${seed}#duel#lanes`);
+  const duels: Record<Side, DuelLane[]> = { A: [], B: [] };
+  const tackleBy = new Map<string, number>();
+  const duelBy = new Map<string, { attempts: number; won: number }>();
+  for (const side of SIDES) {
+    for (const lane of lanes[side].lanes) {
+      const attempts = LANE_MODEL.ATTEMPTS_BASE + poissonRandom(laneRng, lane.weight * LANE_MODEL.ATTEMPTS_PER_WEIGHT);
+      let won = 0;
+      for (let i = 0; i < attempts; i++) if (laneRng() < lane.pWin) won += 1;
+      duels[side].push({ attackerId: lane.attackerId, markerIds: lane.markerIds, slot: lane.attackerSlot, pWin: Math.round(lane.pWin * 100) / 100, attempts, won });
+      duelBy.set(lane.attackerId, { attempts, won });
+      const lost = attempts - won;
+      lane.markerIds.forEach((id, k) => {
+        const share = Math.floor(lost / lane.markerIds.length) + (k < lost % lane.markerIds.length ? 1 : 0);
+        tackleBy.set(id, (tackleBy.get(id) ?? 0) + share);
+      });
+    }
+  }
+
   // Match ratings (0-10), the same model the World Cup report uses.
   const players: DuelPlayerRow[] = [];
   const sentOff = new Set(discipline.cards.filter((c) => c.kind === "red").map((c) => c.playerId));
@@ -674,6 +774,10 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
         value += rm.CONCEDED_GK * Math.max(0, conceded - 1);
       }
       if (line === "GK") value += faced * m.GK_SAVE_BONUS;
+      const duel = duelBy.get(player.id);
+      if (duel) value += (duel.won - (duel.attempts - duel.won)) * m.DUEL_RATING_PER_NET_WIN;
+      const stops = tackleBy.get(player.id) ?? 0;
+      value += stops * m.DUEL_RATING_PER_STOP;
       value += (detail() - 0.5) * 2 * rm.NOISE;
       const off = sentOff.has(player.id);
       if (off) value -= DISCIPLINE_MODEL.RED_RATING_PENALTY;
@@ -694,6 +798,9 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
         faced: line === "GK" ? faceKeeper : 0,
         saves: line === "GK" ? Math.max(0, faceKeeper - conceded) : 0,
         sentOff: off,
+        dribbles: duel?.attempts ?? 0,
+        dribblesWon: duel?.won ?? 0,
+        tackles: stops,
       });
     }
   }
@@ -702,6 +809,7 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
 
   const profiles: Record<Side, DuelSideProfile> = { A: buildProfile(xiA, xiB), B: buildProfile(xiB, xiA) };
   const nameById = new Map<string, string>([...xiA, ...xiB].map(({ player }) => [player.id, player.name]));
+  addStyleFindings(profiles, chemistry, lanes, (id) => nameById.get(id) ?? id);
   const forecast = outcomeProbabilities(preXg.A, preXg.B);
   const areas = buildAreas(xi);
   const reasons = buildReasons({
@@ -715,6 +823,7 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
     profiles,
     xi,
     moments,
+    duels,
     playerName: (id) => nameById.get(id) ?? id,
     motmId: best?.playerId ?? null,
     motmSide: best?.side ?? null,
@@ -723,6 +832,7 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
   const modelSide = (base: typeof baseA, chem: Chemistry, final: typeof strengthA, side: Side): DuelModelSide => ({
     attack: round1(base.attack),
     defense: round1(base.defense),
+    laneAttack: Math.round(lanes[side].adjustment * 100) / 100,
     chemAttack: chem.attackBonus,
     chemDefense: chem.defenseBonus,
     finalAttack: round1(final.attack),
@@ -749,5 +859,6 @@ export function simulateDuel(seed: number, xiA: XIEntry[], xiB: XIEntry[], optio
     forecast: { ...forecast, scoreProb },
     chemistry,
     areas,
+    duels,
   };
 }

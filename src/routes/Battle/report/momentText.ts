@@ -34,7 +34,7 @@ export function momentLines(
         sub: m.penalty
           ? t("battle.report.penaltyGoal")
           : [
-              m.how === "corner" || m.how === "header" ? t(`battle.report.how.${m.how}`) : "",
+              m.how === "corner" || m.how === "header" || m.how === "solo" ? t(`battle.report.how.${m.how}`) : "",
               m.assistId ? t("battle.report.assist", { name: nameOf(m.assistId) }) : t("battle.report.noAssist"),
             ]
               .filter(Boolean)

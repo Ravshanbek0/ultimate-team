@@ -1,7 +1,8 @@
 import type { DuelMoment } from "./duel";
 import type { Side } from "./match";
 import type { MatchStats } from "./matchEvents";
-import { POSITION_LINES } from "./config";
+import { LANE_MODEL, POSITION_LINES } from "./config";
+import { traitsOf } from "./traits";
 import { hashSeed, mulberry32, shuffleInPlace, weightedPick, type RNG } from "./rng";
 import type { XIEntry } from "./strength";
 import { PITCH_H, PITCH_W, layoutMatch, mirror, type Pt } from "./pitchLayout";
@@ -112,6 +113,9 @@ const MAX_DRAWN_SHOTS = 5;
 type Line = "GK" | "DEF" | "MID" | "FWD";
 interface Skill {
   rate: number;
+  /** Extra skill in dribbling (a dribbler) and in tackling (a lockdown defender or ball winner). */
+  drb: number;
+  tkl: number;
   att: number;
   def: number;
   line: Line;
@@ -291,13 +295,15 @@ function openAction(s: Sim): void {
     MID: [0.72, 0.18, 0.1],
     FWD: [0.58, 0.34, 0.08],
   };
-  const kind = (["pass", "dribble", "long"] as const)[weightedPick(s.rng, weights[sk.line])];
+  // a dribbler takes his man on more often
+  const mix = sk.drb > 0 ? [weights[sk.line][0] * 0.7, weights[sk.line][1] * 2.2 + 0.04, weights[sk.line][2] * 0.7] : weights[sk.line];
+  const kind = (["pass", "dribble", "long"] as const)[weightedPick(s.rng, mix)];
   const foes = outfieldOf(s, other(side));
   const dt = 0.8 + s.rng() * 0.6;
 
   if (kind === "dribble") {
     const marker = nearestOf(s, foes, s.ball);
-    const fail = clamp(base * 1.3 * (1 + (s.skill[marker].rate - sk.rate) / 110), 0.04, 0.6);
+    const fail = clamp(base * 1.3 * (1 + (s.skill[marker].rate + s.skill[marker].tkl - sk.rate - sk.drb) / 110), 0.04, 0.6);
     if (s.rng() < fail) {
       turnover(s, marker, { x: s.ball.x + dir * 1.2, y: s.ball.y }, { code: "tackle", a: me, b: marker }, 440);
       s.t += dt - 0.35;
@@ -491,6 +497,7 @@ function playMoment(s: Sim, m: DuelMoment, index: number): void {
     case "goal":
       if (m.penalty) buildUp(s, m.side, m.scorerId);
       else if (m.how === "corner" && m.assistId) cornerBuildUp(s, m.side, m.assistId);
+      else if (m.how === "solo") buildUp(s, m.side, m.scorerId, { code: "solo", a: m.scorerId }, true);
       else buildUp(s, m.side, m.assistId ?? m.scorerId, m.assistId ? { code: m.how === "header" ? "cross" : "throughBall", a: m.assistId, b: m.scorerId } : null);
       break;
     case "save":
@@ -678,7 +685,15 @@ export function simulatePlay(input: PlayInput): PlayTimeline {
   const skill: Record<string, Skill> = {};
   for (const side of ["A", "B"] as Side[]) {
     for (const e of input.xi[side]) {
-      skill[e.player.id] = { rate: e.player.rating, att: e.player.attack, def: e.player.defense, line: lineOfPosition(e) };
+      const tr = traitsOf(e.player);
+      skill[e.player.id] = {
+        rate: e.player.rating,
+        att: e.player.attack,
+        def: e.player.defense,
+        line: lineOfPosition(e),
+        drb: tr.dribbler ? LANE_MODEL.DRIBBLER : 0,
+        tkl: tr.lockdown ? LANE_MODEL.LOCKDOWN : tr.ballwinner ? LANE_MODEL.BALLWINNER : 0,
+      };
     }
   }
   const total = input.stats.possessionA + input.stats.possessionB || 100;

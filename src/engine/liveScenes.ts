@@ -162,6 +162,7 @@ function penaltyScene(
 function goalScene(m: Extract<DuelMoment, { kind: "goal" }>, ctx: SceneContext): SceneStep[] {
   if (m.penalty) return penaltyScene(m.side, m.scorerId, "goal", m.minute, ctx);
   if (m.how === "corner" && m.assistId) return cornerGoalScene(m, m.assistId, ctx);
+  if (m.how === "solo") return soloGoalScene(m, ctx);
   const dir = dirOf(m.side, ctx);
   const gx = attackGoalX(m.side, ctx.mySide);
   const keeperId = ctx.keeperOf[other(m.side)];
@@ -176,6 +177,57 @@ function goalScene(m: Extract<DuelMoment, { kind: "goal" }>, ctx: SceneContext):
   const s = stepper();
   s.add(450, start, { focus: m.assistId ? [m.assistId] : [] });
   s.add(600, shotSpot, { move: { [m.scorerId]: shotSpot }, focus: [m.scorerId] });
+  s.add(450, target, {
+    move: keeperId ? { [keeperId]: { x: gx - dir * 1.5, y: CENTER_Y - vs * 3.4 } } : {},
+    focus: [m.scorerId],
+  });
+  s.add(1300, target, { label: "goal", focus: [m.scorerId], reveal: true });
+  return s.steps;
+}
+
+/** A dribbler beats the markers one after another on his own and finishes: three defenders are left behind. */
+function soloGoalScene(m: Extract<DuelMoment, { kind: "goal" }>, ctx: SceneContext): SceneStep[] {
+  const dir = dirOf(m.side, ctx);
+  const gx = attackGoalX(m.side, ctx.mySide);
+  const keeperId = ctx.keeperOf[other(m.side)];
+  const scorerHome = ctx.home[m.scorerId] ?? { x: gx - dir * 34, y: CENTER_Y };
+  const vs = m.minute % 2 === 0 ? 1 : -1;
+  const target: Pt = { x: gx, y: CENTER_Y + vs * 3.4 };
+  const foes = outfield(other(m.side), ctx);
+  const start: Pt = { x: gx - dir * 38, y: clamp(scorerHome.y, 14, 50) };
+  const shotSpot: Pt = { x: gx - dir * 13, y: clamp(scorerHome.y + (CENTER_Y - scorerHome.y) * 0.5, 22, 42) };
+  // the three markers nearest to the run: each steps up, is beaten, and is left behind on the other side
+  const route: Pt[] = [0.34, 0.62, 0.86].map((f, i) => ({
+    x: start.x + (shotSpot.x - start.x) * f,
+    y: start.y + (shotSpot.y - start.y) * f + (i % 2 === 0 ? 2.4 : -2.4),
+  }));
+  const taken = new Set<string>();
+  const marker = (at: Pt): string | null => {
+    let best: string | null = null;
+    let bestD = Infinity;
+    for (const id of foes) {
+      if (taken.has(id)) continue;
+      const p = ctx.home[id];
+      const d = (p.x - at.x) ** 2 + (p.y - at.y) ** 2;
+      if (d < bestD) {
+        best = id;
+        bestD = d;
+      }
+    }
+    if (best) taken.add(best);
+    return best;
+  };
+
+  const s = stepper();
+  s.add(450, start, { move: { [m.scorerId]: start }, focus: [m.scorerId] });
+  route.forEach((spot, i) => {
+    const foe = marker(spot);
+    // the marker closes in, then the dribbler goes past and the marker ends up behind him
+    if (foe) s.add(380, spot, { move: { [m.scorerId]: spot, [foe]: { x: spot.x + dir * 1.4, y: spot.y + (i % 2 === 0 ? -1 : 1) } }, focus: [m.scorerId, foe] });
+    else s.add(380, spot, { move: { [m.scorerId]: spot }, focus: [m.scorerId] });
+    if (foe) s.add(320, { x: spot.x + dir * 3, y: spot.y }, { move: { [m.scorerId]: { x: spot.x + dir * 3, y: spot.y }, [foe]: { x: spot.x - dir * 1.5, y: spot.y + (i % 2 === 0 ? 3 : -3) } }, focus: [m.scorerId] });
+  });
+  s.add(400, shotSpot, { move: { [m.scorerId]: shotSpot }, focus: [m.scorerId] });
   s.add(450, target, {
     move: keeperId ? { [keeperId]: { x: gx - dir * 1.5, y: CENTER_Y - vs * 3.4 } } : {},
     focus: [m.scorerId],

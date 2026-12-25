@@ -220,6 +220,14 @@ export const DUEL_MODEL = {
   PENALTY_SAVED_SHARE: 0.6,
   /** Saved shots shown on the timeline per team (the stats table still counts all of them). */
   MAX_SAVE_MOMENTS: 3,
+  /** Findings/reasons about individual duels: a lane is a strength above this win chance, a held star below LANE_HELD. */
+  LANE_STRONG: 0.68,
+  LANE_HELD: 0.38,
+  LANE_REASON_MIN_SHARE: 0.6,
+  CLASH_REASON_MIN: 0.3,
+  /** Match-rating points per net duel won by an attacker, and per attacker stopped by a marker (descriptive). */
+  DUEL_RATING_PER_NET_WIN: 0.06,
+  DUEL_RATING_PER_STOP: 0.05,
   /** Rating bonus for a goalkeeper per shot on target saved (capped at 5 saves). */
   GK_SAVE_BONUS: 0.08,
   /** A position line must differ by this many rating points to count as a strength or weakness. */
@@ -281,7 +289,7 @@ export const CHEMISTRY_MODEL = {
   UNEVEN_MIN_SPREAD: 9,
   UNEVEN_PENALTY: -0.5,
   /** Bounds on the total chemistry change to attack or to defense. */
-  TOTAL_CAP: 2,
+  TOTAL_CAP: 2.5,
 } as const;
 
 /** How long the live match broadcast spends on one match minute (90 minutes then take about 18 seconds). */
@@ -492,3 +500,60 @@ export const DISCIPLINE_MODEL = {
   /** Match rating points a sent-off player loses. */
   RED_RATING_PENALTY: 1.2,
 } as const;
+
+/**
+ * Individual duels (engine/lanes.ts). Each attacker is matched against the defenders who mark him (a winger against the
+ * opposite full-back, a striker against the centre-backs, an attacking midfielder against the holding midfielders). A
+ * duel is won with probability `1 / (1 + exp(-(attacker skill - marker skill) / SCALE))`. Skills are the player's attack
+ * or defence rating plus the bonuses below for his tags. A lane only counts for how far it is from what the team-level
+ * ratings alone would predict (the team model already prices average quality), so this layer redistributes strength
+ * between lanes (a star against a weak full-back) and adds what tags bring (a dribbler against a marker who cannot
+ * stay with him), instead of counting quality twice.
+ */
+export const LANE_MODEL = {
+  SCALE: 14,
+  /** Rating points added to the team's attack when one lane is won outright instead of being a coin flip, per unit of lane weight. */
+  K: 7,
+  /** Bounds on the whole lane adjustment of one team (rating points). */
+  CAP: 3.5,
+  /** Attacker bonuses (skill points). */
+  DRIBBLER: 9,
+  PACE_ATT: 4,
+  FINISHER_ST: 3,
+  CREATOR_MID: 6,
+  /** Marker bonuses. */
+  LOCKDOWN: 9,
+  PACE_DEF: 3,
+  BALLWINNER: 8,
+  /** How much each attacking position counts, and which lane it plays in. */
+  WEIGHT: { ST: 1, RW: 0.9, LW: 0.9, CAM: 0.8, CM: 0.5 },
+  /** Duels attempted per lane in a match (descriptive stats): attempts ~ base + weight * perWeight. */
+  ATTEMPTS_BASE: 2,
+  ATTEMPTS_PER_WEIGHT: 4,
+} as const;
+
+/**
+ * Style fit and character (engine/chemistry.ts). "Alpha" players (Yamal, Mbappé, Vinícius ...) want the ball to feet and
+ * the same space: two of them in neighbouring attacking slots get in each other's way, which costs the team attack and
+ * is worse for both of them. This is a style overlap, not a statement about any two people. A player tagged `leader`
+ * (captain-type: organises and calms the team) halves the clash and adds a little to attack and defence; a creator next
+ * to an alpha feeds him and lifts the pair a little.
+ */
+export const STYLE_MODEL = {
+  /** Attack points lost per clashing pair of alphas in neighbouring slots (opposite wings count half). */
+  CLASH_PENALTY: 0.6,
+  CLASH_OPPOSITE_WING: 0.5,
+  CLASH_LEADER_RELIEF: 0.5,
+  /** Attack points gained per alpha with a creator beside him (a creator in CM/CAM/ST/wing). */
+  CREATOR_SYNERGY: 0.3,
+  /** Leaders: first one, then each further one (attack and defence each). */
+  LEADER_FIRST: 0.4,
+  LEADER_NEXT: 0.15,
+  LEADER_CAP: 0.7,
+} as const;
+
+/** A dribbler who finishes an open-play goal on his own: the chance that such a goal is a solo run. */
+export const SOLO_GOAL_CHANCE = 0.3;
+
+/** How much likelier a `hothead` is to be booked than a normal player in his position. */
+export const HOTHEAD_CARD_FACTOR = 2.2;

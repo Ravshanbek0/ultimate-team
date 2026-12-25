@@ -51,7 +51,7 @@ describe("computeChemistry", () => {
   });
 
   it("applyChemistry adds the bonuses and leaves the keeper rating alone", () => {
-    const chem = { attackBonus: 1, defenseBonus: -0.5, nationLinks: [], cohesion: [] };
+    const chem = { attackBonus: 1, defenseBonus: -0.5, nationLinks: [], cohesion: [], clashes: [], synergies: [], leaders: [], leaderBonus: 0 };
     expect(applyChemistry({ attack: 70, defense: 72, gk: 80 }, chem)).toEqual({ attack: 71, defense: 71.5, gk: 80 });
   });
 });

@@ -2,7 +2,8 @@ import type { RNG } from "./rng";
 import { weightedPick } from "./rng";
 import type { Side } from "./match";
 import type { XIEntry } from "./strength";
-import { DEFENSE_WEIGHTS, DISCIPLINE_MODEL } from "./config";
+import { DEFENSE_WEIGHTS, DISCIPLINE_MODEL, HOTHEAD_CARD_FACTOR } from "./config";
+import { traitsOf } from "./traits";
 
 /**
  * Yellow and red cards of one match. Pure and deterministic from the supplied rng.
@@ -30,7 +31,7 @@ export interface Discipline {
 const SIDES: Side[] = ["A", "B"];
 
 function foulProneness(entry: XIEntry): number {
-  return DEFENSE_WEIGHTS[entry.slot.position] + 0.5;
+  return (DEFENSE_WEIGHTS[entry.slot.position] + 0.5) * (traitsOf(entry.player).hothead ? HOTHEAD_CARD_FACTOR : 1);
 }
 
 /**

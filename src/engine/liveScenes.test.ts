@@ -303,3 +303,25 @@ describe("open play", () => {
     expect(kinds.size).toBeGreaterThan(1);
   });
 });
+
+describe("solo goal scene", () => {
+  it("runs the scorer through the defence in several steps, ends on the goal, and reveals once", () => {
+    const a = xiOf(0);
+    const b = xiOf(1);
+    const ctx = context("A", a, b);
+    const scorer = a.find((e) => e.slot.position === "RW")!.player.id;
+    const moment: Extract<DuelMoment, { kind: "goal" }> = { kind: "goal", minute: 33, side: "A", scorerId: scorer, assistId: null, scoreA: 1, scoreB: 0, how: "solo" };
+    const steps = buildScene(moment, ctx);
+    expect(steps.length).toBeGreaterThan(6);
+    expect(steps.filter((s) => s.reveal).length).toBe(1);
+    expect(steps[steps.length - 1].label).toBe("goal");
+    expect(steps[steps.length - 1].reveal).toBe(true);
+    // the scorer moves forward across the run
+    const xs = steps.map((s) => s.moves[scorer]?.x).filter((x): x is number => x !== undefined);
+    expect(xs[xs.length - 1]).toBeGreaterThan(xs[0]);
+    for (const s of steps) {
+      expect(s.ball.x).toBeGreaterThanOrEqual(0);
+      expect(s.ball.x).toBeLessThanOrEqual(PITCH_W);
+    }
+  });
+});

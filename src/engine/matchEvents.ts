@@ -1,12 +1,13 @@
 import type { RNG } from "./rng";
 import { weightedPick } from "./rng";
 import type { XIEntry } from "./strength";
-import { ATTACK_WEIGHTS, MATCH_STATS_MODEL, SET_PIECE_MODEL } from "./config";
+import { ATTACK_WEIGHTS, MATCH_STATS_MODEL, SET_PIECE_MODEL, SOLO_GOAL_CHANCE } from "./config";
 import { pickScorer } from "./strength";
 import { aerialAttack, aerialDefense, finisherWeight, headerWeight, traitsOf } from "./traits";
 
 /** How a goal was scored: from a corner (a header), a cross (a header), a penalty, or any other open-play finish. */
-export type GoalHow = "open" | "header" | "corner" | "penalty";
+/** open = open play, solo = a dribbler goes past the defenders himself, header = from a cross, corner = header from a corner. */
+export type GoalHow = "open" | "solo" | "header" | "corner" | "penalty";
 
 export interface GoalEvent {
   /** Match minute, 1-90 regular, 91-120 extra time. */
@@ -109,7 +110,13 @@ export function generateGoalEvents(
       events.push({ minute, teamId, scorerId, assistId: pickCrosser(rng, xi, scorerId), period, how: "header" });
     } else {
       const scorerId = pickScorer(rng, xi);
-      events.push({ minute, teamId, scorerId, assistId: pickAssister(rng, xi, scorerId), period, how: "open" });
+      const scorer = xi.find((e) => e.player.id === scorerId);
+      // a dribbler who finishes a chance often does it on his own: past the markers and shoot, no assist
+      if (scorer && traitsOf(scorer.player).dribbler && scorer.slot.position !== "GK" && rng() < SOLO_GOAL_CHANCE) {
+        events.push({ minute, teamId, scorerId, assistId: null, period, how: "solo" });
+      } else {
+        events.push({ minute, teamId, scorerId, assistId: pickAssister(rng, xi, scorerId), period, how: "open" });
+      }
     }
   };
   for (let i = 0; i < regulationGoals; i++) add("regular", 1 + Math.floor(rng() * 90));

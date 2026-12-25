@@ -23,6 +23,7 @@ export function ModelCards({ report, names }: { report: DuelReport; names: Repor
           const m = report.model[side];
           const opp = report.model[side === "A" ? "B" : "A"];
           const extras = [
+            m.laneAttack !== 0 ? t("battle.report.method.lane", { v: signed(m.laneAttack) }) : "",
             m.chemAttack !== 0 ? t("battle.report.method.chem", { v: signed(m.chemAttack) }) : "",
             m.tacticAttack !== 0 ? t("battle.report.method.tactic", { v: signed(m.tacticAttack) }) : "",
             m.edge !== 0 ? t("battle.report.method.edge", { v: signed(m.edge) }) : "",
@@ -54,6 +55,11 @@ export function ModelCards({ report, names }: { report: DuelReport; names: Repor
             ...c.cohesion.map((x) =>
               t(`battle.report.chem.${x.kind}`, { lineName: t(`battle.report.line.${x.line}`), spread: x.spread.toFixed(1) }),
             ),
+            ...c.clashes.map((x) =>
+              t("battle.report.chem.clash", { a: x.a, b: x.b, penalty: x.penalty.toFixed(1), relieved: x.relieved ? t("battle.report.chem.clashRelief") : "" }),
+            ),
+            ...c.synergies.map((x) => t("battle.report.chem.synergy", { star: x.star, creator: x.creator, bonus: x.bonus.toFixed(1) })),
+            ...(c.leaders.length > 0 ? [t("battle.report.chem.leaders", { names: c.leaders.join(", "), bonus: c.leaderBonus.toFixed(1) })] : []),
           ];
           return (
             <div key={side}>

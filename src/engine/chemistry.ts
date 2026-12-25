@@ -1,6 +1,7 @@
 import type { Position, PositionLine } from "./types";
 import { effectiveRating, type TeamStrength, type XIEntry } from "./strength";
-import { CHEMISTRY_MODEL, POSITION_LINES } from "./config";
+import { CHEMISTRY_MODEL, POSITION_LINES, STYLE_MODEL } from "./config";
+import { traitsOf } from "./traits";
 
 /**
  * Team chemistry for the 1v1 duel: a small, capped adjustment to a team's attack and defense for how
@@ -28,15 +29,71 @@ export interface CohesionNote {
   kind: "cohesive" | "uneven";
 }
 
+/** Two ball-dominant stars in neighbouring attacking slots who get in each other's way. */
+export interface StyleClash {
+  a: string;
+  b: string;
+  /** Attack points lost (positive number). */
+  penalty: number;
+  /** A leader in the team halved it. */
+  relieved: boolean;
+}
+
+/** A creator playing next to a ball-dominant star and feeding him. */
+export interface StyleSynergy {
+  star: string;
+  creator: string;
+  bonus: number;
+}
+
 export interface Chemistry {
   attackBonus: number;
   defenseBonus: number;
   nationLinks: NationLink[];
   cohesion: CohesionNote[];
+  clashes: StyleClash[];
+  synergies: StyleSynergy[];
+  /** Captain-type players in the XI (names), and what they add to attack and to defence. */
+  leaders: string[];
+  leaderBonus: number;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const cap = (n: number) => Math.max(-CHEMISTRY_MODEL.TOTAL_CAP, Math.min(CHEMISTRY_MODEL.TOTAL_CAP, n));
+
+const FRONT: Position[] = ["RW", "LW", "ST", "CAM"];
+
+/** How much two attacking slots overlap: neighbours fully, the two wings half, two strikers fully. */
+function overlap(a: Position, b: Position): number {
+  if ((a === "RW" && b === "LW") || (a === "LW" && b === "RW")) return STYLE_MODEL.CLASH_OPPOSITE_WING;
+  return 1;
+}
+
+/** Style fit and character: alpha clashes, creators who feed them, and leaders. */
+function styleTerms(xi: XIEntry[]) {
+  const m = STYLE_MODEL;
+  const traits = new Map(xi.map((e) => [e.player.id, traitsOf(e.player)]));
+  const leaders = xi.filter((e) => traits.get(e.player.id)!.leader);
+  const outfieldLeader = leaders.some((e) => e.slot.position !== "GK");
+  const alphas = xi.filter((e) => FRONT.includes(e.slot.position) && traits.get(e.player.id)!.alpha);
+  const clashes: StyleClash[] = [];
+  for (let i = 0; i < alphas.length; i++) {
+    for (let j = i + 1; j < alphas.length; j++) {
+      const relieved = outfieldLeader;
+      const penalty = round2(m.CLASH_PENALTY * overlap(alphas[i].slot.position, alphas[j].slot.position) * (relieved ? 1 - m.CLASH_LEADER_RELIEF : 1));
+      clashes.push({ a: alphas[i].player.name, b: alphas[j].player.name, penalty, relieved });
+    }
+  }
+  const creators = xi.filter((e) => ["CM", "CAM", "ST", "RW", "LW"].includes(e.slot.position) && traits.get(e.player.id)!.creator);
+  const synergies: StyleSynergy[] = [];
+  for (const star of alphas) {
+    const mate = creators.find((c) => c.player.id !== star.player.id);
+    if (mate) synergies.push({ star: star.player.name, creator: mate.player.name, bonus: m.CREATOR_SYNERGY });
+  }
+  const leaderBonus = round2(Math.min(m.LEADER_CAP, leaders.length === 0 ? 0 : m.LEADER_FIRST + (leaders.length - 1) * m.LEADER_NEXT));
+  const attack = synergies.reduce((s, x) => s + x.bonus, 0) - clashes.reduce((s, x) => s + x.penalty, 0);
+  return { clashes, synergies, leaders: leaders.map((e) => e.player.name), leaderBonus, attack };
+}
 
 export function computeChemistry(xi: XIEntry[]): Chemistry {
   const m = CHEMISTRY_MODEL;
@@ -83,7 +140,20 @@ export function computeChemistry(xi: XIEntry[]): Chemistry {
     }
   }
 
-  return { attackBonus: round2(cap(attackBonus)), defenseBonus: round2(cap(defenseBonus)), nationLinks, cohesion };
+  const style = styleTerms(xi);
+  attackBonus += style.attack + style.leaderBonus;
+  defenseBonus += style.leaderBonus;
+
+  return {
+    attackBonus: round2(cap(attackBonus)),
+    defenseBonus: round2(cap(defenseBonus)),
+    nationLinks,
+    cohesion,
+    clashes: style.clashes,
+    synergies: style.synergies,
+    leaders: style.leaders,
+    leaderBonus: style.leaderBonus,
+  };
 }
 
 export function applyChemistry(strength: TeamStrength, chemistry: Chemistry): TeamStrength {

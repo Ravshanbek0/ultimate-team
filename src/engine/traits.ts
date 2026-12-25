@@ -12,7 +12,19 @@ import { SET_PIECE_MODEL, TRAIT_MODEL } from "./config";
  * deviation from that position norm: a team of unlisted players gets exactly zero adjustment (see `traitAdjustment`).
  */
 
-export type TraitTag = "pace" | "finisher" | "aerial" | "stopper" | "setpiece";
+export type TraitTag =
+  | "pace"
+  | "finisher"
+  | "aerial"
+  | "stopper"
+  | "setpiece"
+  | "dribbler"
+  | "lockdown"
+  | "ballwinner"
+  | "creator"
+  | "leader"
+  | "alpha"
+  | "hothead";
 
 interface TraitEntry {
   h?: number;
@@ -32,6 +44,20 @@ export interface PlayerTraits {
   stopper: number;
   /** Only meaningful for a goalkeeper: the share of shots on target he saves. */
   saveRate: number;
+  /** Beats his marker one against one. */
+  dribbler: boolean;
+  /** A strong one-against-one defender (full-backs and centre-backs who stay with the winger or striker). */
+  lockdown: boolean;
+  /** Wins the ball in midfield. */
+  ballwinner: boolean;
+  /** Plays the passes that make chances. */
+  creator: boolean;
+  /** Captain-type: organises and calms the team. */
+  leader: boolean;
+  /** Wants the ball to feet and the same space as other stars. */
+  alpha: boolean;
+  /** Card-prone. */
+  hothead: boolean;
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -53,6 +79,13 @@ export function traitsOf(player: Player): PlayerTraits {
     setPiece: tags.includes("setpiece"),
     stopper: tags.includes("stopper") ? m.STOPPER_TAG : 0,
     saveRate,
+    dribbler: tags.includes("dribbler"),
+    lockdown: tags.includes("lockdown"),
+    ballwinner: tags.includes("ballwinner"),
+    creator: tags.includes("creator"),
+    leader: tags.includes("leader"),
+    alpha: tags.includes("alpha"),
+    hothead: tags.includes("hothead"),
   };
 }
 
@@ -104,7 +137,13 @@ export function traitAdjustment(xi: XIEntry[]): { attack: number; defense: numbe
 /** Relative weight of a player as the finisher of an open-play chance (position x attack, boosted by finishing and pace). */
 export function finisherWeight(entry: XIEntry, positionWeight: number): number {
   const t = traitsOf(entry.player);
-  return entry.player.attack * positionWeight * Math.exp(t.finishing / SET_PIECE_MODEL.FINISH_SCALE) * (1 + t.pace / SET_PIECE_MODEL.PACE_SCALE);
+  return (
+    entry.player.attack *
+    positionWeight *
+    Math.exp(t.finishing / SET_PIECE_MODEL.FINISH_SCALE) *
+    (1 + t.pace / SET_PIECE_MODEL.PACE_SCALE) *
+    (t.dribbler ? 1.15 : 1)
+  );
 }
 
 /** Relative weight of a player as the header scorer of a corner or cross: position x exp(aerial). */
