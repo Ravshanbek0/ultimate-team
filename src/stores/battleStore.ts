@@ -17,7 +17,7 @@ import {
 } from "../engine/auction";
 import type { XIEntry } from "../engine/strength";
 import { simulateDuel, type DuelReport, type PlayedMatch } from "../engine/duel";
-import { playVerdict, type PlayVerdict } from "../engine/duelVerdict";
+import { flipPlayed, playVerdict, type PlayVerdict } from "../engine/duelVerdict";
 import {
   penaltyCommit,
   replayShootout,
@@ -261,8 +261,12 @@ interface BattleState {
   revealMatch: () => void;
   /** Simulated rooms: I pressed "Simulate"; the match starts for both once both players have. */
   requestReveal: () => void;
+  /** Leaving a live match: the room is abandoned and the opponent wins by forfeit. */
+  forfeitMatch: () => void;
   /** Hand-played rooms: my own match against the computer-controlled opponent XI is over. */
-  submitPlayed: (played: PlayedMatch) => void;
+  submitPlayed: (played: PlayedMatch, canonical?: PlayedMatch) => void;
+  /** Live rooms: the finished match as the host saw it; each player builds their own report from it. */
+  submitLive: (canonical: PlayedMatch) => void;
   setMatchPlaying: (playing: boolean) => void;
   markPenaltyReady: () => void;
   pickPenalty: (dir: PenaltyDir) => void;
@@ -484,6 +488,11 @@ export const useBattleStore = create<BattleState>((set, get) => ({
     });
   },
 
+  forfeitMatch: () => {
+    const { roomId, uid } = get();
+    if (roomId && uid) void forfeitRoom(roomId, uid);
+  },
+
   setLiveDone: () => {
     const { roomId } = get();
     set({ liveDone: true });
@@ -492,15 +501,23 @@ export const useBattleStore = create<BattleState>((set, get) => ({
 
   setMatchPlaying: (playing) => set({ matchPlaying: playing }),
 
-  submitPlayed: (played) => {
+  submitPlayed: (played, canonical) => {
     const { roomId, uid } = get();
     if (!roomId || !uid || get().myResult) return;
     const result = applyPlayed(played, get, set);
     if (!result) return;
     saveProgress(roomId, { played });
-    writePlayedResult(roomId, uid, { goalsFor: result.myGoals, goalsAgainst: result.opponentGoals }).catch((err: unknown) => {
+    // live room, host: the whole match goes to the room too, so the guest can build the same report even if the direct link broke
+    writePlayedResult(roomId, uid, { goalsFor: result.myGoals, goalsAgainst: result.opponentGoals }, canonical).catch((err: unknown) => {
       set({ penaltyError: errorKind(err) });
     });
+  },
+  submitLive: (canonical) => {
+    // `canonical` is the match as the host saw it (host = side A of it); the guest reads it turned around
+    const { room, uid } = get();
+    if (!room || !uid || get().myResult) return;
+    const host = uid === room.hostUid;
+    get().submitPlayed(host ? canonical : flipPlayed(canonical), host ? canonical : undefined);
   },
 
   markPenaltyReady: () => {
@@ -559,18 +576,41 @@ function randomSalt(): string {
 
 /** The verdict of a hand-played room, or null until both players' own matches are over. */
 export function playedVerdict(room: Room | null, uid: string | null): PlayVerdict | null {
-  if (!room || !uid || room.matchMode !== "play") return null;
+  const pair = playedPair(room, uid);
+  return pair ? playVerdict(pair.mine, pair.opponent) : null;
+}
+
+/** Is the final match decided on the pitch by a person (against the computer or live against the other player)? */
+export const isHandPlayed = (room: Room | null | undefined): boolean => room?.matchMode === "play" || room?.matchMode === "live";
+export const isSimulated = (room: Room | null | undefined): boolean => !room?.matchMode || room.matchMode === "sim";
+
+/**
+ * Both players' results of a hand-played room, each from its own point of view (null until known). In a live room there
+ * is one match: the host's record is the truth and the guest's is its mirror image; in a "play" room each player's
+ * own match against the computer counts.
+ */
+export function playedPair(
+  room: Room | null,
+  uid: string | null,
+): { mine: { goalsFor: number; goalsAgainst: number }; opponent: { goalsFor: number; goalsAgainst: number } } | null {
+  if (!room || !uid || !isHandPlayed(room)) return null;
+  if (room.matchMode === "live") {
+    const host = room.players?.[room.hostUid]?.played;
+    if (!host) return null;
+    const mine = uid === room.hostUid ? host : { goalsFor: host.goalsAgainst, goalsAgainst: host.goalsFor };
+    return { mine, opponent: { goalsFor: mine.goalsAgainst, goalsAgainst: mine.goalsFor } };
+  }
   const mine = room.players?.[uid]?.played;
   const opponent = Object.entries(room.players ?? {}).find(([id]) => id !== uid)?.[1]?.played;
   if (!mine || !opponent) return null;
-  return playVerdict(mine, opponent);
+  return { mine, opponent };
 }
 
 /** Is the match level, so that a penalty shootout decides it? (A simulated match: equal goals. A hand-played one: equal verdict.) */
 function isTie(state: BattleState): boolean {
   const { room, myResult, uid } = state;
   if (!room || !myResult) return false;
-  if (room.matchMode === "play") return playedVerdict(room, uid)?.winner === "tie";
+  if (isHandPlayed(room)) return playedVerdict(room, uid)?.winner === "tie";
   return myResult.report.goalsA === myResult.report.goalsB;
 }
 
@@ -703,11 +743,16 @@ function recomputeAndApply(
       get().revealMatch();
     }
     // The simulated match starts for both at once: only when both players have pressed "Simulate".
-    if (!get().myResult && room.matchMode !== "play") {
+    if (!get().myResult && isSimulated(room)) {
       const players = Object.values(room.players ?? {});
       if (players.length === 2 && players.every((p) => p.simReady)) get().revealMatch();
     }
-    if (room.matchMode === "play" && savedPlayed && !get().myResult) {
+    if (room.matchMode === "live" && !get().myResult) {
+      // the host's finished match is in the room: build my report from it (also covers a broken direct link and a reload)
+      const full = room.players?.[room.hostUid]?.playedFull;
+      if (full && typeof full === "object") get().submitLive({ ...full, goals: full.goals ?? [] });
+    }
+    if (isHandPlayed(room) && savedPlayed && !get().myResult) {
       const played = savedPlayed;
       savedPlayed = null;
       applyPlayed(played, get, set);

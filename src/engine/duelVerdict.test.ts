@@ -24,3 +24,20 @@ describe("playVerdict", () => {
     expect(playVerdict({ goalsFor: 0, goalsAgainst: 0 }, { goalsFor: 1, goalsAgainst: 1 }).winner).not.toBe("tie");
   });
 });
+
+describe("flipPlayed", () => {
+  it("shows the same match from the other side and flipping twice gives it back", async () => {
+    const { flipPlayed } = await import("./duelVerdict");
+    const m = {
+      goals: [
+        { side: "A" as const, minute: 10, scorerId: "x", assistId: null },
+        { side: "B" as const, minute: 50, scorerId: "y", assistId: "z" },
+      ],
+      stats: { possessionA: 60, shotsA: 9, shotsB: 3, onTargetA: 5, onTargetB: 1 },
+    };
+    const f = flipPlayed(m);
+    expect(f.goals.map((g) => g.side)).toEqual(["B", "A"]);
+    expect(f.stats).toEqual({ possessionA: 40, shotsA: 3, shotsB: 9, onTargetA: 1, onTargetB: 5 });
+    expect(flipPlayed(f)).toEqual(m);
+  });
+});

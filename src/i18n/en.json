@@ -609,5 +609,20 @@
   "battle.live.c.duelLost": "{b} stops {a} in the duel",
   "battle.revealWaiting": "Waiting for the opponent...",
   "battle.revealOpponentReady": "Your opponent is ready: press to start.",
-  "battle.revealNote": "The match starts when both players have pressed the button."
+  "battle.revealNote": "The match starts when both players have pressed the button.",
+  "arcade.rotate": "Rotate your phone to landscape",
+  "arcade.noWebgl": "3D is not supported on this device.",
+  "live.title": "Live match",
+  "live.intro": "You and {name} play each other live: your phones connect directly. Press ready; the match starts when both of you have.",
+  "live.ready": "Ready",
+  "live.waiting": "Waiting for the opponent...",
+  "live.opponentReady": "Your opponent is ready: press ready to start.",
+  "live.connecting": "Connecting the two phones...",
+  "live.failed": "Could not connect the two phones directly (a strict network or firewall can block it). Try again, or ask your opponent to switch networks.",
+  "live.retry": "Try again",
+  "live.lost": "Connection lost: the match goes on at the host, the result will arrive",
+  "live.waitingResult": "Waiting for the result...",
+  "lobby.matchMode.live": "Live vs player",
+  "lobby.matchMode.liveHint": "You play each other live on a 3D pitch, phone to phone. Best with a good connection; the host's phone runs the match.",
+  "live.leaveAsk": "Leave this live match? You lose it by forfeit."
 }

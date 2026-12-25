@@ -333,7 +333,7 @@ export function BattlePage() {
         />
       )}
 
-      {finalState && room.matchMode === "play" && (
+      {finalState && (room.matchMode === "play" || room.matchMode === "live") && (
         <PlayedResult
           finalState={finalState}
           mySide={mySide}
@@ -342,7 +342,7 @@ export function BattlePage() {
           getPlayer={getPlayer}
         />
       )}
-      {finalState && room.matchMode !== "play" && (
+      {finalState && room.matchMode !== "play" && room.matchMode !== "live" && (
         <ResultSection
           finalState={finalState}
           mySide={mySide}

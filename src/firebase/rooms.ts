@@ -17,6 +17,7 @@ import type { RNG } from "../engine/rng";
 import type { FormationName } from "../engine/formations";
 import type { AuctionSide } from "../engine/auction";
 import type { PenaltyDir } from "../engine/penalty";
+import type { PlayedMatch } from "../engine/duel";
 
 /**
  * Realtime Database battle-room logic (section 6), for the budget-duel/Auction 1v1 mode only --
@@ -43,6 +44,8 @@ export interface RoomPlayer {
   simReady?: boolean;
   /** "Play it by hand" rooms: how this player's own match against the opponent's XI ended (written once, when it is over). */
   played?: { goalsFor: number; goalsAgainst: number };
+  /** Live rooms, host only: the whole finished match (goals with scorers, shot counts), so the guest can build the same report. */
+  playedFull?: PlayedMatch;
   /**
    * The guest only: when they joined, i.e. when the auction started (a number once the server resolves
    * it). Kept on the player's own node because the database rules let a player write only there.
@@ -52,7 +55,7 @@ export interface RoomPlayer {
 }
 
 /** How the final match is decided: simulated for both (default), or each player plays it by hand against the computer. */
-export type MatchMode = "sim" | "play";
+export type MatchMode = "sim" | "play" | "live";
 
 export interface Room {
   code: string;
@@ -275,9 +278,15 @@ export async function submitPenaltyEvent(roomId: string, event: Omit<RoomPenalty
 }
 
 /** Records how this player's own hand-played match ended, so both clients can compare the two results. */
-export async function writePlayedResult(roomId: string, uid: string, played: { goalsFor: number; goalsAgainst: number }): Promise<void> {
+export async function writePlayedResult(
+  roomId: string,
+  uid: string,
+  played: { goalsFor: number; goalsAgainst: number },
+  full?: PlayedMatch,
+): Promise<void> {
   const db = getFirebaseDb();
-  await update(ref(db, `rooms/${roomId}/players/${uid}`), { played });
+  // Realtime Database rejects `undefined`: the match is round-tripped through JSON to drop any
+  await update(ref(db, `rooms/${roomId}/players/${uid}`), full ? { played, playedFull: JSON.parse(JSON.stringify(full)) } : { played });
 }
 
 /** Marks this player as ready to start the simulated final match. */

@@ -1,23 +1,44 @@
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  width: 100%;
-  min-height: calc(100dvh - 120px - var(--safe-top) - var(--safe-bottom));
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #05080f;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: manipulation;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .board {
+  position: absolute;
+  top: calc(6px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
+  width: min(460px, calc(100% - 150px));
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(9, 14, 24, 0.72);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  pointer-events: none;
 }
 
 .team {
@@ -26,7 +47,7 @@
   gap: 6px;
   min-width: 0;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -39,15 +60,15 @@
 
 .dot {
   flex: none;
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   border: 2px solid #fff;
 }
 
 .score {
   font-family: var(--font-heading);
-  font-size: 2rem;
+  font-size: 1.5rem;
   line-height: 1;
   color: var(--color-gold-strong);
   text-align: center;
@@ -56,28 +77,31 @@
 .score small {
   display: block;
   font-family: var(--font-body);
-  font-size: 0.7rem;
+  font-size: 0.64rem;
   color: var(--color-text-dim);
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .toolbar {
+  position: absolute;
+  top: calc(6px + var(--safe-top));
+  right: calc(8px + var(--safe-right, 0px));
   display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .tool {
-  flex: 1 1 auto;
+  min-width: 40px;
   min-height: 40px;
   padding: 0 var(--space-3);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(9, 14, 24, 0.72);
   color: var(--color-text);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
+  backdrop-filter: blur(6px);
 }
 
 .tool[aria-pressed="true"] {
@@ -95,33 +119,15 @@
   color: #fff;
 }
 
-.stage {
-  position: relative;
-  flex: 1;
-  min-height: 260px;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  background: #07230f;
-}
-
-.canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
 .caption {
   position: absolute;
-  top: 14%;
+  top: 22%;
   left: 50%;
   transform: translateX(-50%);
-  padding: 6px 18px;
+  padding: 6px 20px;
   border-radius: 999px;
   font-family: var(--font-heading);
-  font-size: 1.5rem;
+  font-size: 1.7rem;
   letter-spacing: 0.04em;
   pointer-events: none;
   animation: captionPop 1.5s ease-out forwards;
@@ -129,12 +135,12 @@
 }
 
 .captionGood {
-  background: rgba(29, 185, 84, 0.92);
+  background: rgba(29, 185, 84, 0.94);
   color: #04210e;
 }
 
 .captionBad {
-  background: rgba(226, 86, 79, 0.92);
+  background: rgba(226, 86, 79, 0.94);
   color: #fff;
 }
 
@@ -160,7 +166,7 @@
 
 .banner {
   position: absolute;
-  top: 50%;
+  top: 42%;
   left: 50%;
   transform: translate(-50%, -50%);
   padding: 8px 22px;
@@ -171,10 +177,23 @@
   pointer-events: none;
 }
 
+.status {
+  position: absolute;
+  top: calc(52px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(226, 86, 79, 0.9);
+  font-size: 0.74rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
 .ballTag {
   position: absolute;
-  bottom: 8px;
-  left: 8px;
+  top: calc(52px + var(--safe-top));
+  left: calc(10px + var(--safe-left, 0px));
   padding: 3px 10px;
   border-radius: 999px;
   background: rgba(255, 224, 102, 0.92);
@@ -184,16 +203,30 @@
   pointer-events: none;
 }
 
+.rotate {
+  position: absolute;
+  bottom: 40%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(9, 14, 24, 0.85);
+  font-size: 0.8rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
 .modal {
   position: absolute;
   inset: 0;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
   padding: var(--space-4);
-  background: rgba(9, 14, 24, 0.86);
+  background: rgba(9, 14, 24, 0.88);
   text-align: center;
 }
 
@@ -229,22 +262,28 @@
   cursor: pointer;
 }
 
-.dock {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-1) calc(var(--space-2) + var(--safe-bottom));
+.dockLeft {
+  position: absolute;
+  left: calc(22px + var(--safe-left, 0px));
+  bottom: calc(18px + var(--safe-bottom));
+}
+
+.dockRight {
+  position: absolute;
+  right: calc(22px + var(--safe-right, 0px));
+  bottom: calc(14px + var(--safe-bottom));
+  width: 230px;
+  height: 190px;
 }
 
 .stick {
   position: relative;
   flex: none;
-  width: 132px;
-  height: 132px;
+  width: 150px;
+  height: 150px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
-  border: 2px solid var(--color-border);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+  border: 2px solid rgba(255, 255, 255, 0.28);
   touch-action: none;
 }
 
@@ -252,64 +291,68 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 58px;
-  height: 58px;
-  margin: -29px 0 0 -29px;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
   border-radius: 50%;
-  background: var(--color-surface-hover);
+  background: rgba(255, 255, 255, 0.28);
   border: 2px solid var(--color-accent);
   box-shadow: var(--shadow-card);
   pointer-events: none;
 }
 
-.buttons {
-  flex: 1;
-  max-width: 220px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto auto;
-  gap: var(--space-2);
-  align-items: end;
-}
-
 .action {
+  position: absolute;
   border-radius: 50%;
   border: 3px solid rgba(255, 255, 255, 0.85);
   color: #fff;
   font-weight: 800;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   text-transform: uppercase;
   cursor: pointer;
   touch-action: none;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
 
 .shoot {
-  width: 84px;
-  height: 84px;
+  right: 0;
+  bottom: 6px;
+  width: 92px;
+  height: 92px;
   background: var(--color-danger);
 }
 
 .pass {
-  width: 72px;
-  height: 72px;
+  right: 102px;
+  bottom: 0;
+  width: 78px;
+  height: 78px;
   background: var(--color-accent);
   color: #04210e;
 }
 
-.wide {
-  border-radius: var(--radius-md);
-  width: 100%;
-  min-width: 0;
-  height: 44px;
-  padding: 0 4px;
-  font-size: 0.66rem;
-  background: var(--color-surface);
+.small {
+  width: 62px;
+  height: 62px;
+  font-size: 0.6rem;
+  line-height: 1.1;
+  padding: 2px;
+  background: rgba(40, 50, 72, 0.9);
   border-width: 2px;
 }
 
 .contestBtn {
+  right: 8px;
+  bottom: 108px;
   background: #b9561b;
   border-color: #ffb27a;
+}
+
+.switchBtn {
+  right: 92px;
+  bottom: 96px;
 }
 
 /* the button is recharging: still pressable (it just does nothing), but clearly dimmed */
@@ -317,17 +360,34 @@
   opacity: 0.45;
 }
 
-.hint {
-  display: none;
-  margin: 0;
-  font-size: 0.75rem;
-  color: var(--color-text-dim);
-  text-align: center;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hint {
-    display: block;
+@media (max-height: 460px) {
+  .stick {
+    width: 124px;
+    height: 124px;
+  }
+  .dockRight {
+    width: 210px;
+    height: 160px;
+  }
+  .shoot {
+    width: 80px;
+    height: 80px;
+  }
+  .pass {
+    right: 90px;
+    width: 68px;
+    height: 68px;
+  }
+  .small {
+    width: 54px;
+    height: 54px;
+  }
+  .contestBtn {
+    bottom: 92px;
+  }
+  .switchBtn {
+    right: 80px;
+    bottom: 82px;
   }
 }
 

@@ -145,8 +145,8 @@ async function makeClient(db: FakeDatabase, uid: string) {
         db.patchPlayer(roomId, writerUid, { penaltyReady: true }),
       markSimReady: async (roomId: string, writerUid: string) =>
         db.patchPlayer(roomId, writerUid, { simReady: true }),
-      writePlayedResult: async (roomId: string, writerUid: string, played: { goalsFor: number; goalsAgainst: number }) =>
-        db.patchPlayer(roomId, writerUid, { played }),
+      writePlayedResult: async (roomId: string, writerUid: string, played: { goalsFor: number; goalsAgainst: number }, full?: PlayedMatch) =>
+        db.patchPlayer(roomId, writerUid, full ? { played, playedFull: full } : { played }),
       writeFinalTeam: async (roomId: string, writerUid: string, team: Record<string, string | null>) =>
         db.patchPlayer(roomId, writerUid, { team, ready: true }),
       setRoomStatus: async (roomId: string, status: Room["status"]) => {

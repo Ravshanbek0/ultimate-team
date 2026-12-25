@@ -1,62 +1,24 @@
 .wrap {
   position: relative;
   width: 100%;
+  aspect-ratio: 4 / 3;
   border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--color-border);
   background: #0b4a2a;
 }
 
-.pitch {
+.canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 104 / 68;
+  height: 100%;
 }
 
-.grass {
-  fill: #0f5c34;
-}
-
-.stripe {
-  fill: rgba(255, 255, 255, 0.045);
-}
-
-.line {
-  stroke: rgba(255, 255, 255, 0.6);
-  stroke-width: 0.35;
-}
-
-.spot {
-  fill: rgba(255, 255, 255, 0.7);
-}
-
-.goal {
-  fill: rgba(255, 255, 255, 0.16);
-  stroke: rgba(255, 255, 255, 0.7);
-  stroke-width: 0.3;
-}
-
-/* the camera: the whole scene is zoomed and shifted to follow the ball */
-.camera {
-  transform-origin: 0 0;
-  transition: transform 750ms ease-in-out;
-  will-change: transform;
-}
-
-.celebrateRing {
-  fill: rgba(255, 214, 10, 0.12);
-  stroke: #ffd60a;
-  stroke-width: 0.5;
-  animation: celebrate 0.7s ease-in-out infinite alternate;
-}
-
-@keyframes celebrate {
-  from {
-    transform: scale(0.85);
-  }
-  to {
-    transform: scale(1.12);
+@media (min-width: 640px) {
+  .wrap {
+    aspect-ratio: 16 / 9;
   }
 }
 
@@ -93,87 +55,6 @@
 @keyframes blink {
   to {
     visibility: hidden;
-  }
-}
-
-/* pieces glide between places; the duration is set per step from the scene */
-.piece {
-  transition: transform var(--move-ms, 500ms) ease-in-out;
-  will-change: transform;
-}
-
-.ball {
-  transition-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
-}
-
-.player {
-  stroke: #fff;
-  stroke-width: 0.45;
-}
-
-/* shirt number inside the circle */
-.number {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 3px;
-  text-anchor: middle;
-  dominant-baseline: central;
-  fill: #fff;
-  paint-order: stroke;
-  stroke: rgba(7, 14, 26, 0.55);
-  stroke-width: 0.45px;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-
-.numberDark {
-  fill: #0b1220;
-  stroke: none;
-}
-
-/* surname above the player on the ball or in the action */
-.tag {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 2.5px;
-  fill: #fff;
-  paint-order: stroke;
-  stroke: rgba(7, 14, 26, 0.9);
-  stroke-width: 0.7px;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-
-/* solid ring: this player has the ball */
-.ballRing {
-  fill: none;
-  stroke: #ffd60a;
-  stroke-width: 0.5;
-}
-
-.ballDot {
-  fill: #fff;
-  stroke: #1b2a41;
-  stroke-width: 0.3;
-}
-
-.focusRing {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 0.35;
-  stroke-dasharray: 1.2 0.8;
-  animation: ring 1.2s linear infinite;
-}
-
-.card {
-  fill: #ffd60a;
-  stroke: #1b2a41;
-  stroke-width: 0.15;
-}
-
-@keyframes ring {
-  to {
-    stroke-dashoffset: -4;
   }
 }
 
@@ -247,26 +128,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .piece {
-    transition-duration: 1ms;
-  }
-
-  .focusRing,
   .caption,
-  .celebrateRing,
   .replayBadge i {
     animation: none;
   }
-
-  .camera {
-    transition-duration: 1ms;
-  }
-}
-
-.cardRed {
-  fill: #e5383b;
-}
-
-.sentOff {
-  opacity: 0.4;
 }

@@ -6,7 +6,8 @@ import { Pitch } from "../../components/Pitch/Pitch";
 import { formationOf, slotsOf, type AuctionSide, type AuctionState } from "../../engine/auction";
 import type { XIEntry } from "../../engine/strength";
 import type { Player } from "../../engine/types";
-import { playedVerdict, useBattleStore } from "../../stores/battleStore";
+import { playedPair, playedVerdict, useBattleStore } from "../../stores/battleStore";
+import { LiveBattle } from "./LiveBattle";
 import { ArcadeMatch } from "../Arcade/ArcadeMatch";
 import { DuelReportView } from "./report/DuelReport";
 import { PenaltyShootout } from "./report/PenaltyShootout";
@@ -60,8 +61,9 @@ export function PlayedResult({ finalState, mySide, myName, opponentName, getPlay
   const names: ReportNames = useMemo(() => ({ mine: myName, opponent: opponentName, mySide }), [myName, opponentName, mySide]);
 
   const verdict = playedVerdict(room, uid);
-  const mine = uid ? room?.players?.[uid]?.played : undefined;
-  const theirs = Object.entries(room?.players ?? {}).find(([id]) => id !== uid)?.[1]?.played;
+  const pair = playedPair(room, uid);
+  const mine = pair?.mine;
+  const theirs = pair?.opponent;
   const tie = verdict?.winner === "tie";
   const shootoutDone = shootout?.status === "finished" && shootout.winner;
 
@@ -73,6 +75,20 @@ export function PlayedResult({ finalState, mySide, myName, opponentName, getPlay
       markPenaltyReady();
     }
   }, [tie, markPenaltyReady]);
+
+  if (!myResult && room?.matchMode === "live") {
+    return (
+      <LiveBattle
+        finalState={finalState}
+        mySide={mySide}
+        myName={myName}
+        opponentName={opponentName}
+        getPlayer={getPlayer}
+        xiMine={xiMine}
+        xiTheirs={xiTheirs}
+      />
+    );
+  }
 
   if (!myResult && matchPlaying && room) {
     return (

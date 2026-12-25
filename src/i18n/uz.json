@@ -609,5 +609,20 @@
   "battle.live.c.duelLost": "{b} duelda {a} ni to'xtatadi",
   "battle.revealWaiting": "Raqib kutilmoqda...",
   "battle.revealOpponentReady": "Raqib tayyor: boshlash uchun bosing.",
-  "battle.revealNote": "O'yin ikkala o'yinchi ham tugmani bosganda boshlanadi."
+  "battle.revealNote": "O'yin ikkala o'yinchi ham tugmani bosganda boshlanadi.",
+  "arcade.rotate": "Telefonni gorizontal holatga buring",
+  "arcade.noWebgl": "Bu qurilmada 3D qo'llab-quvvatlanmaydi.",
+  "live.title": "Jonli o'yin",
+  "live.intro": "Siz va {name} bir-biringizga qarshi jonli o'ynaysiz: telefonlar to'g'ridan-to'g'ri ulanadi. Tayyorman tugmasini bosing; o'yin ikkalangiz bosganingizda boshlanadi.",
+  "live.ready": "Tayyorman",
+  "live.waiting": "Raqib kutilmoqda...",
+  "live.opponentReady": "Raqib tayyor: boshlash uchun \"Tayyorman\" ni bosing.",
+  "live.connecting": "Ikkala telefon ulanmoqda...",
+  "live.failed": "Telefonlarni to'g'ridan-to'g'ri ulab bo'lmadi (qattiq tarmoq yoki firewall to'sishi mumkin). Qayta urinib ko'ring yoki raqibdan tarmoqni almashtirishni so'rang.",
+  "live.retry": "Qayta urinish",
+  "live.lost": "Aloqa uzildi: o'yin xostda davom etadi, natija keladi",
+  "live.waitingResult": "Natija kutilmoqda...",
+  "lobby.matchMode.live": "Jonli, odamga qarshi",
+  "lobby.matchMode.liveHint": "Siz va raqib 3D maydonda jonli o'ynaysiz, telefon telefonga. Yaxshi internet kerak; o'yinni xostning telefoni yuritadi.",
+  "live.leaveAsk": "Jonli o'yinni tark etasizmi? Texnik mag'lubiyat hisoblanadi."
 }

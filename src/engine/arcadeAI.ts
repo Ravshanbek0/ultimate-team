@@ -6,6 +6,7 @@ import {
   dist,
   goalXOf,
   kickPass,
+  isDriven,
   kickShot,
   laneBlockers,
   type ArcadeGame,
@@ -82,7 +83,7 @@ function laneCutters(g: ArcadeGame): number[] {
   const speed = Math.hypot(g.ball.vx, g.ball.vy);
   const found: { index: number; off: number }[] = [];
   for (const b of g.bodies) {
-    if (b.side === flight.side || b.pos === "GK" || b.index === g.controlled) continue;
+    if (b.side === flight.side || b.pos === "GK" || (b.index === g.ctl[b.side].controlled && g.ctl[b.side].human)) continue;
     const p = lanePoint(g, b);
     if (!p || p.ahead < 3 || p.off > 14) continue;
     if (p.off / b.speed <= p.ahead / Math.max(speed * 0.8, 10) + 0.35) found.push({ index: b.index, off: p.off });
@@ -224,7 +225,7 @@ export function aiThink(g: ArcadeGame, dt: number): void {
   const chasers = chasersOf(g);
   const cutters = laneCutters(g);
   for (const b of g.bodies) {
-    if (b.index === g.controlled && !g.assisted) continue;
+    if (isDriven(g, b)) continue;
     b.think -= dt;
     if (b.pos === "GK" && g.ball.owner !== b.index) goalkeeper(g, b);
     else if (g.ball.owner === b.index) carrier(g, b, dt);

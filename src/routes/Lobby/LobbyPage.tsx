@@ -56,7 +56,7 @@ export function LobbyPage() {
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [hostError, setHostError] = useState(false);
-  const [matchMode, setMatchMode] = useState<"sim" | "play">("sim");
+  const [matchMode, setMatchMode] = useState<"sim" | "play" | "live">("live");
   // Each player picks their own formation (host when creating, guest when joining), starting from the home screen's.
   const [formation, setFormation] = useState<FormationName>(storedFormation);
 
@@ -217,7 +217,7 @@ export function LobbyPage() {
           <div className={styles.modeBox} role="group" aria-label={t("lobby.matchMode.title")}>
             <span className={styles.modeTitle}>{t("lobby.matchMode.title")}</span>
             <div className={styles.modeRow}>
-              {(["sim", "play"] as const).map((m) => (
+              {(["live", "sim", "play"] as const).map((m) => (
                 <button
                   key={m}
                   type="button"

@@ -138,3 +138,36 @@ describe("checkForfeit", () => {
     expect(mockForfeitRoom).not.toHaveBeenCalled();
   });
 });
+
+describe("playedPair in a live room", () => {
+  it("reads one match from both sides: the host's record is the truth and the guest sees its mirror image", async () => {
+    const { playedPair, playedVerdict } = await import("./battleStore");
+    const room = makeRoom({
+      matchMode: "live",
+      players: {
+        "host-uid": { name: "Host", formation: "4-3-3", team: {}, ready: false, online: true, played: { goalsFor: 3, goalsAgainst: 1 } },
+        "guest-uid": { name: "Guest", formation: "4-3-3", team: {}, ready: false, online: true },
+      },
+    });
+    expect(playedPair(room, "host-uid")).toEqual({ mine: { goalsFor: 3, goalsAgainst: 1 }, opponent: { goalsFor: 1, goalsAgainst: 3 } });
+    expect(playedPair(room, "guest-uid")).toEqual({ mine: { goalsFor: 1, goalsAgainst: 3 }, opponent: { goalsFor: 3, goalsAgainst: 1 } });
+    expect(playedVerdict(room, "host-uid")?.winner).toBe("me");
+    expect(playedVerdict(room, "guest-uid")?.winner).toBe("opponent");
+    // nothing yet while the host has not finished
+    const early = makeRoom({ matchMode: "live" });
+    expect(playedPair(early, "guest-uid")).toBeNull();
+  });
+
+  it("a live match that ended level is a tie for both, so both go to the shootout", async () => {
+    const { playedVerdict } = await import("./battleStore");
+    const room = makeRoom({
+      matchMode: "live",
+      players: {
+        "host-uid": { name: "Host", formation: "4-3-3", team: {}, ready: false, online: true, played: { goalsFor: 2, goalsAgainst: 2 } },
+        "guest-uid": { name: "Guest", formation: "4-3-3", team: {}, ready: false, online: true },
+      },
+    });
+    expect(playedVerdict(room, "host-uid")?.winner).toBe("tie");
+    expect(playedVerdict(room, "guest-uid")?.winner).toBe("tie");
+  });
+});

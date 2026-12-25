@@ -291,3 +291,35 @@ describe("rooms/{roomId}/penaltyEvents/{eventId}", () => {
     );
   });
 });
+
+describe("rooms/{roomId}/rtc and a live match's results", () => {
+  beforeEach(() =>
+    seedRoom("room-1", baseRoom({ players: { [HOST_UID]: player("Host"), [GUEST_UID]: player("Guest") } })),
+  );
+
+  it("lets both participants write signalling (offer, answer, ICE) and clear it", async () => {
+    const host = testEnv.authenticatedContext(HOST_UID);
+    const guest = testEnv.authenticatedContext(GUEST_UID);
+    await assertSucceeds(set(ref(host.database(), "rooms/room-1/rtc/offer"), { attempt: "a", sdp: "x", type: "offer" }));
+    await assertSucceeds(set(ref(guest.database(), "rooms/room-1/rtc/answer"), { attempt: "a", sdp: "y", type: "answer" }));
+    await assertSucceeds(set(ref(guest.database(), "rooms/room-1/rtc/ice/guest/k1"), { attempt: "a", candidate: "c" }));
+    await assertSucceeds(set(ref(host.database(), "rooms/room-1/rtc"), null));
+  });
+
+  it("rejects a stranger and an unauthenticated client writing signalling", async () => {
+    const stranger = testEnv.authenticatedContext(STRANGER_UID);
+    const anon = testEnv.unauthenticatedContext();
+    await assertFails(set(ref(stranger.database(), "rooms/room-1/rtc/offer"), { attempt: "a", sdp: "x", type: "offer" }));
+    await assertFails(set(ref(anon.database(), "rooms/room-1/rtc/offer"), { attempt: "a", sdp: "x", type: "offer" }));
+  });
+
+  it("lets the host write the whole played match next to its score, but not the guest's node", async () => {
+    const host = testEnv.authenticatedContext(HOST_UID);
+    const full = { goals: [{ side: "A", minute: 12, scorerId: "p1", assistId: null }], stats: { possessionA: 55, shotsA: 8, shotsB: 4, onTargetA: 4, onTargetB: 2 } };
+    await assertSucceeds(
+      set(ref(host.database(), `rooms/room-1/players/${HOST_UID}/played`), { goalsFor: 1, goalsAgainst: 0 }),
+    );
+    await assertSucceeds(set(ref(host.database(), `rooms/room-1/players/${HOST_UID}/playedFull`), full));
+    await assertFails(set(ref(host.database(), `rooms/room-1/players/${GUEST_UID}/playedFull`), full));
+  });
+});

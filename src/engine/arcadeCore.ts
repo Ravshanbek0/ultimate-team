@@ -107,6 +107,25 @@ export interface Contest {
   foeId: number;
 }
 
+/** One side's human control: the player he moves, and the idle-assist state. */
+export interface Control {
+  /** A person plays this side. */
+  human: boolean;
+  /** The player the person moves right now (-1 when nobody does). */
+  controlled: number;
+  lockT: number;
+  /** Seconds the person has given no input (stick neutral, no button). */
+  idleT: number;
+  /** The person is idle long enough that the computer plays his player for now. */
+  assisted: boolean;
+}
+
+/** Is this body being steered by a person right now (not idle, not computer-played)? */
+export function isDriven(g: { ctl: Record<Side, Control> }, b: { side: Side; index: number }): boolean {
+  const c = g.ctl[b.side];
+  return c.human && c.controlled === b.index && !c.assisted;
+}
+
 export interface ArcadeGame {
   rng: RNG;
   bodies: Body[];
@@ -118,9 +137,8 @@ export interface ArcadeGame {
   half: 1 | 2;
   kickingSide: Side;
   score: Record<Side, number>;
-  /** The player the user moves right now. */
-  controlled: number;
-  lockT: number;
+  /** Per side: who is steering which player (a person, or nobody when the computer plays the side). */
+  ctl: Record<Side, Control>;
   goals: ArcadeGoal[];
   shots: Record<Side, number>;
   onTarget: Record<Side, number>;
@@ -130,11 +148,7 @@ export interface ArcadeGame {
   event: ArcadeEvent | null;
   /** Seconds before the computer lets the carrier act after a restart. */
   restartHold: number;
-  /** Seconds the user has given no input (stick neutral, no button). */
-  idleT: number;
-  /** The user is idle long enough that the computer plays his player for now. */
-  assisted: boolean;
-  /** Nobody is controlled by a person: both teams are played by the computer (tests, balance checks). */
+  /** Nobody is controlled by a person: both teams are played by the computer (tests, balance checks, a side with no human). */
   autopilot: boolean;
   /** The running contest, if any, and the seconds until the button works again. */
   contest: Contest | null;

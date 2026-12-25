@@ -13,6 +13,7 @@ import {
   other,
   type ArcadeGame,
   type ArcadeGoal,
+  isDriven,
   type ArcadeInput,
   type Body,
 } from "./arcadeCore";
@@ -41,6 +42,8 @@ export interface ArcadeSetup {
   tacticA?: Tactic;
   /** Both teams played by the computer. */
   autopilot?: boolean;
+  /** A second person plays side B (online 1v1); otherwise only side A has a person (unless `autopilot`). */
+  humanB?: boolean;
 }
 
 function makeBody(entry: XIEntry, side: Side, home: { x: number; y: number }, index: number): Body {
@@ -91,22 +94,23 @@ export function createArcade(setup: ArcadeSetup): ArcadeGame {
     half: 1,
     kickingSide: "A",
     score: { A: 0, B: 0 },
-    controlled: 0,
-    lockT: 0,
     goals: [],
     shots: { A: 0, B: 0 },
     onTarget: { A: 0, B: 0 },
     possession: { A: 0, B: 0 },
+    ctl: {
+      A: { human: !setup.autopilot, controlled: -1, lockT: 0, idleT: 0, assisted: false },
+      B: { human: Boolean(setup.humanB) && !setup.autopilot, controlled: -1, lockT: 0, idleT: 0, assisted: false },
+    },
     lineShiftA: ARCADE.TACTIC_LINE[setup.tacticA ?? "balanced"],
     event: null,
     restartHold: 0,
     autopilot: setup.autopilot ?? false,
-    idleT: 0,
-    assisted: false,
     contest: null,
     contestCd: 0,
   };
-  g.controlled = nearestOutfield(g, "A", PITCH_W / 2, PITCH_H / 2);
+  g.ctl.A.controlled = nearestOutfield(g, "A", PITCH_W / 2, PITCH_H / 2);
+  g.ctl.B.controlled = g.ctl.B.human ? nearestOutfield(g, "B", PITCH_W / 2, PITCH_H / 2) : -1;
   setKickoff(g);
   return g;
 }
@@ -154,40 +158,41 @@ function setKickoff(g: ArcadeGame): void {
   g.ball.y = PITCH_H / 2;
   giveBall(g, front.index);
   g.restartHold = 0.5;
-  if (side === "A") g.controlled = front.index;
+  if (g.ctl[side].human) g.ctl[side].controlled = front.index;
 }
 
-function hasBallA(g: ArcadeGame): boolean {
-  return g.ball.owner !== null && g.bodies[g.ball.owner].side === "A" && g.bodies[g.ball.owner].pos !== "GK";
+function hasBall(g: ArcadeGame, side: Side): boolean {
+  return g.ball.owner !== null && g.bodies[g.ball.owner].side === side && g.bodies[g.ball.owner].pos !== "GK";
 }
 
-function selectControlled(g: ArcadeGame, input: ArcadeInput, dt: number): void {
+function selectControlled(g: ArcadeGame, side: Side, input: ArcadeInput, dt: number): void {
   const { ball } = g;
-  if (g.autopilot) {
-    g.controlled = -1;
+  const c = g.ctl[side];
+  if (!c.human) {
+    c.controlled = -1;
     return;
   }
-  if (hasBallA(g)) {
-    g.controlled = ball.owner as number;
-    g.lockT = 0;
+  if (hasBall(g, side)) {
+    c.controlled = ball.owner as number;
+    c.lockT = 0;
     return;
   }
-  if (ball.flight && ball.flight.kind === "pass" && ball.flight.side === "A" && ball.flight.target >= 0 && g.bodies[ball.flight.target].pos !== "GK") {
-    g.controlled = ball.flight.target;
+  if (ball.flight && ball.flight.kind === "pass" && ball.flight.side === side && ball.flight.target >= 0 && g.bodies[ball.flight.target].pos !== "GK") {
+    c.controlled = ball.flight.target;
     return;
   }
   const rank = g.bodies
-    .filter((b) => b.side === "A" && b.pos !== "GK")
+    .filter((b) => b.side === side && b.pos !== "GK")
     .sort((p, q) => dist(p.x, p.y, ball.x, ball.y) - dist(q.x, q.y, ball.x, ball.y));
-  g.lockT -= dt;
+  c.lockT -= dt;
   const switchWanted = input.switchPlayer || input.pass || input.shoot;
   if (switchWanted) {
-    g.controlled = rank[0].index === g.controlled ? rank[1].index : rank[0].index;
-    g.lockT = 1.2;
-  } else if (g.lockT <= 0) {
-    const cur = g.bodies[g.controlled];
-    if (rank[0].index !== g.controlled && dist(rank[0].x, rank[0].y, ball.x, ball.y) + 2.5 < dist(cur.x, cur.y, ball.x, ball.y)) {
-      g.controlled = rank[0].index;
+    c.controlled = rank[0].index === c.controlled ? rank[1].index : rank[0].index;
+    c.lockT = 1.2;
+  } else if (c.lockT <= 0) {
+    const cur = g.bodies[c.controlled];
+    if (rank[0].index !== c.controlled && dist(rank[0].x, rank[0].y, ball.x, ball.y) + 2.5 < dist(cur.x, cur.y, ball.x, ball.y)) {
+      c.controlled = rank[0].index;
     }
   }
 }
@@ -206,7 +211,8 @@ export function startContest(g: ArcadeGame, side: Side): boolean {
       .filter((b) => b.side === s && b.pos !== "GK")
       .sort((p, q) => dist(p.x, p.y, g.ball.x, g.ball.y) - dist(q.x, q.y, g.ball.x, g.ball.y));
   const mine = byBall(side).slice(0, ARCADE.CONTEST_PLAYERS);
-  if (side === "A" && !g.autopilot && !mine.some((b) => b.index === g.controlled)) mine[mine.length - 1] = g.bodies[g.controlled];
+  const mover = g.ctl[side];
+  if (mover.human && mover.controlled >= 0 && !mine.some((b) => b.index === mover.controlled)) mine[mine.length - 1] = g.bodies[mover.controlled];
   const foe = byBall(other(side))[0];
   g.contest = { side, until: g.t + ARCADE.CONTEST_S, ids: mine.map((b) => b.index), foeId: foe ? foe.index : -1 };
   g.contestCd = ARCADE.CONTEST_COOLDOWN_S;
@@ -223,14 +229,16 @@ function updateContest(g: ArcadeGame, dt: number): void {
   if (g.t >= c.until || (owner && owner.side === c.side)) g.contest = null;
 }
 
-function humanActions(g: ArcadeGame, input: ArcadeInput): void {
-  if (!g.autopilot && input.contest) startContest(g, "A");
-  if (g.autopilot || !hasBallA(g) || g.ball.owner !== g.controlled) return;
-  if (input.shoot) kickShot(g, g.controlled, input.dy);
-  else if (input.pass) kickPass(g, g.controlled, input.dx, input.dy);
+function humanActions(g: ArcadeGame, side: Side, input: ArcadeInput): void {
+  const c = g.ctl[side];
+  if (!c.human) return;
+  if (input.contest) startContest(g, side);
+  if (!hasBall(g, side) || g.ball.owner !== c.controlled) return;
+  if (input.shoot) kickShot(g, c.controlled, input.dy);
+  else if (input.pass) kickPass(g, c.controlled, input.dx, input.dy);
 }
 
-function moveBodies(g: ArcadeGame, input: ArcadeInput, dt: number): void {
+function moveBodies(g: ArcadeGame, inputs: Record<Side, ArcadeInput>, dt: number): void {
   for (const b of g.bodies) {
     b.tackleCd = Math.max(0, b.tackleCd - dt);
     b.stun = Math.max(0, b.stun - dt);
@@ -238,7 +246,8 @@ function moveBodies(g: ArcadeGame, input: ArcadeInput, dt: number): void {
     let dvy = 0;
     const carrying = g.ball.owner === b.index;
     const topSpeed = b.speed * (carrying ? ARCADE.CARRY_FACTOR : 1) * (b.stun > 0 ? 0.5 : 1);
-    if (b.index === g.controlled && !g.assisted) {
+    if (isDriven(g, b)) {
+      const input = inputs[b.side];
       const mag = Math.hypot(input.dx, input.dy);
       if (mag > 0.12) {
         const k = Math.min(1, mag);
@@ -522,8 +531,11 @@ function stepBreak(g: ArcadeGame, dt: number): void {
   }
 }
 
-/** Advances the match by one fixed step. */
-export function stepArcade(g: ArcadeGame, input: ArcadeInput = NO_INPUT): void {
+/**
+ * Advances the match by one fixed step. `input` is side A's person, `inputB` side B's (only used when a
+ * second person plays it; both are in the pitch's own coordinates, x towards side B's goal for A).
+ */
+export function stepArcade(g: ArcadeGame, input: ArcadeInput = NO_INPUT, inputB: ArcadeInput = NO_INPUT): void {
   if (g.phase === "ended") return;
   const dt = ARCADE.STEP;
   if (g.phase !== "play") {
@@ -547,15 +559,20 @@ export function stepArcade(g: ArcadeGame, input: ArcadeInput = NO_INPUT): void {
     return;
   }
 
-  selectControlled(g, input, dt);
-  // no input for a moment: the computer plays his player so an idle or hesitating user is not left a man down
-  const active = Math.hypot(input.dx, input.dy) > 0.12 || input.pass || input.shoot || input.switchPlayer || Boolean(input.contest);
-  g.idleT = active ? 0 : g.idleT + dt;
-  g.assisted = !g.autopilot && g.idleT > (hasBallA(g) && g.ball.owner === g.controlled ? ARCADE.ASSIST_IDLE_BALL_S : ARCADE.ASSIST_IDLE_S);
+  const inputs: Record<Side, ArcadeInput> = { A: input, B: inputB };
+  for (const side of ["A", "B"] as Side[]) {
+    const c = g.ctl[side];
+    const inp = inputs[side];
+    selectControlled(g, side, inp, dt);
+    // no input for a moment: the computer plays his player so an idle or hesitating user is not left a man down
+    const active = Math.hypot(inp.dx, inp.dy) > 0.12 || inp.pass || inp.shoot || inp.switchPlayer || Boolean(inp.contest);
+    c.idleT = active ? 0 : c.idleT + dt;
+    c.assisted = c.human && c.idleT > (hasBall(g, side) && g.ball.owner === c.controlled ? ARCADE.ASSIST_IDLE_BALL_S : ARCADE.ASSIST_IDLE_S);
+  }
   updateContest(g, dt);
   aiThink(g, dt);
-  if (g.restartHold <= 0) humanActions(g, input);
-  moveBodies(g, input, dt);
+  if (g.restartHold <= 0) for (const side of ["A", "B"] as Side[]) humanActions(g, side, inputs[side]);
+  moveBodies(g, inputs, dt);
   moveBall(g, dt);
   if (g.phase === "play") contacts(g);
 
@@ -594,9 +611,9 @@ export function playedMatch(g: ArcadeGame): PlayedMatch {
 
 /** A simple stand-in for the user (used by the tests and the simulations): runs at the ball, then at goal, passes under pressure, shoots from range. */
 export function botInput(g: ArcadeGame): ArcadeInput {
-  const me = g.bodies[g.controlled];
+  const me = g.bodies[g.ctl.A.controlled];
   const ball = g.ball;
-  if (g.ball.owner === g.controlled) {
+  if (g.ball.owner === g.ctl.A.controlled) {
     const dGoal = dist(me.x, me.y, PITCH_W, GOAL_MID);
     if (dGoal < 24) return { dx: 1, dy: 0, pass: false, shoot: true, switchPlayer: false };
     const pressed = g.bodies.some((o) => o.side === "B" && dist(o.x, o.y, me.x, me.y) < 4);

@@ -66,18 +66,18 @@ describe("arcade match", () => {
   it("moves the controlled player with the joystick and nobody else is held back", () => {
     const g = createArcade({ seed: "move", xiA: xiOf(0), xiB: xiOf(1) });
     while (g.phase !== "play") stepArcade(g);
-    const me = g.bodies[g.controlled];
+    const me = g.bodies[g.ctl.A.controlled];
     const x0 = me.x;
     for (let i = 0; i < 20; i++) stepArcade(g, { ...NO_INPUT, dx: 1, dy: 0 });
-    expect(g.bodies[g.controlled].index).toBe(me.index);
-    expect(g.bodies[g.controlled].x).toBeGreaterThan(x0 + 3);
+    expect(g.bodies[g.ctl.A.controlled].index).toBe(me.index);
+    expect(g.bodies[g.ctl.A.controlled].x).toBeGreaterThan(x0 + 3);
   });
 
   it("a shot from close range is a shot on the right goal; a pass goes to a team-mate", () => {
     const g = createArcade({ seed: "shoot", xiA: xiOf(0), xiB: xiOf(1) });
     while (g.phase !== "play") stepArcade(g);
     g.restartHold = 0;
-    const me = g.bodies[g.controlled];
+    const me = g.bodies[g.ctl.A.controlled];
     // put the controlled player with the ball in front of the opponent's goal
     me.x = 84;
     me.y = 32;
@@ -90,7 +90,7 @@ describe("arcade match", () => {
     const h = createArcade({ seed: "pass", xiA: xiOf(0), xiB: xiOf(1) });
     while (h.phase !== "play") stepArcade(h);
     h.restartHold = 0;
-    const holder = h.bodies[h.controlled];
+    const holder = h.bodies[h.ctl.A.controlled];
     h.ball.owner = holder.index;
     stepArcade(h, { ...NO_INPUT, pass: true, dx: 1 });
     expect(h.ball.owner).toBeNull();
@@ -197,9 +197,9 @@ describe("assist for an idle user", () => {
     const g = createArcade({ seed: "handback", xiA: xiOf(0), xiB: xiOf(1) });
     while (g.phase !== "play") stepArcade(g);
     for (let i = 0; i < 60; i++) stepArcade(g, NO_INPUT);
-    expect(g.assisted).toBe(true);
+    expect(g.ctl.A.assisted).toBe(true);
     stepArcade(g, { ...NO_INPUT, dx: 1 });
-    expect(g.assisted).toBe(false);
+    expect(g.ctl.A.assisted).toBe(false);
   });
 });
 
@@ -351,17 +351,17 @@ describe("receiving passes, blocked lanes and the contest button", () => {
     carrier.x = 33;
     carrier.y = 32;
     giveBall(g, carrier.index);
-    g.autopilot = false;
-    g.controlled = g.bodies.filter((b) => b.side === "A" && b.pos !== "GK")[0].index;
+    g.ctl.A.human = true;
+    g.ctl.A.controlled = g.bodies.filter((b) => b.side === "A" && b.pos !== "GK")[0].index;
     expect(startContest(g, "A")).toBe(true);
     expect(g.contest!.ids).toHaveLength(ARCADE.CONTEST_PLAYERS);
-    expect(g.contest!.ids).toContain(g.controlled);
+    expect(g.contest!.ids).toContain(g.ctl.A.controlled);
     expect(g.contest!.foeId).toBe(carrier.index);
     expect(startContest(g, "A")).toBe(false); // still running / recharging
     g.contest = null;
     expect(startContest(g, "A")).toBe(false); // recharging
     g.contestCd = 0;
-    giveBall(g, g.controlled); // my own team has the ball: nothing to contest
+    giveBall(g, g.ctl.A.controlled); // my own team has the ball: nothing to contest
     expect(startContest(g, "A")).toBe(false);
   });
 
@@ -376,13 +376,13 @@ describe("receiving passes, blocked lanes and the contest button", () => {
         carrier.x = 40;
         carrier.y = 32;
         giveBall(g, carrier.index);
-        g.autopilot = false;
+        g.ctl.A.human = true;
         const mates = g.bodies.filter((b) => b.side === "A" && b.pos !== "GK");
         mates.slice(0, 4).forEach((m, k) => {
           m.x = 28 + k * 2;
           m.y = 26 + k * 4;
         });
-        g.controlled = mates[0].index;
+        g.ctl.A.controlled = mates[0].index;
         let won = false;
         for (let s = 0; s < 90 && !won; s++) {
           stepArcade(g, { ...NO_INPUT, contest: press && s === 0 });
@@ -393,5 +393,76 @@ describe("receiving passes, blocked lanes and the contest button", () => {
       }
     }
     expect(withContest).toBeGreaterThan(without + N * 0.1);
+  });
+});
+
+describe("two people on one match (online 1v1)", () => {
+  const startPlay = (seed: string) => {
+    const g = createArcade({ seed, xiA: xiOf(0), xiB: xiOf(1), humanB: true });
+    while (g.phase !== "play") stepArcade(g);
+    g.restartHold = 0;
+    return g;
+  };
+
+  it("each person moves only his own team's player, and the computer plays the rest", () => {
+    const g = startPlay("two");
+    expect(g.ctl.A.human).toBe(true);
+    expect(g.ctl.B.human).toBe(true);
+    const a = g.bodies[g.ctl.A.controlled];
+    const b = g.bodies[g.ctl.B.controlled];
+    expect(a.side).toBe("A");
+    expect(b.side).toBe("B");
+    const ax = a.x;
+    const bx = b.x;
+    for (let i = 0; i < 20; i++) stepArcade(g, { ...NO_INPUT, dx: 1 }, { ...NO_INPUT, dx: 1 });
+    // both are steering to the right of the pitch: the controlled players are not computer-played now
+    expect(g.bodies[g.ctl.A.controlled].side).toBe("A");
+    expect(g.bodies[g.ctl.B.controlled].side).toBe("B");
+    const a2 = g.bodies[a.index];
+    const b2 = g.bodies[b.index];
+    if (g.ctl.A.controlled === a.index) expect(a2.x).toBeGreaterThan(ax);
+    if (g.ctl.B.controlled === b.index) expect(b2.x).toBeGreaterThan(bx);
+  });
+
+  it("side B's person can pass and shoot at the goal on the left", () => {
+    const g = startPlay("shoot-b");
+    const carrier = g.bodies.find((x) => x.side === "B" && x.pos !== "GK")!;
+    carrier.x = 30;
+    carrier.y = 32;
+    giveBall(g, carrier.index);
+    g.ctl.B.controlled = carrier.index;
+    const before = g.shots.B;
+    stepArcade(g, NO_INPUT, { ...NO_INPUT, dx: -1, shoot: true });
+    expect(g.shots.B).toBe(before + 1);
+    expect(g.ball.vx).toBeLessThan(0); // towards x = 0
+  });
+
+  it("an idle second person is played by the computer after a moment, like the first", () => {
+    const g = startPlay("idle-b");
+    for (let i = 0; i < 80; i++) stepArcade(g, NO_INPUT, NO_INPUT);
+    expect(g.ctl.B.assisted).toBe(true);
+    stepArcade(g, NO_INPUT, { ...NO_INPUT, dy: 1 });
+    expect(g.ctl.B.assisted).toBe(false);
+  });
+
+  it("a snapshot carries what the guest needs to draw the match", async () => {
+    const { snapshotOf, frameFromGame, frameFromSnapshot, lerpFrames, toPitchInput } = await import("./arcadeSnapshot");
+    const g = startPlay("snap");
+    for (let i = 0; i < 40; i++) stepArcade(g, { ...NO_INPUT, dx: 1 }, { ...NO_INPUT, dx: -1 });
+    const s = snapshotOf(g, 40);
+    const wire = JSON.parse(JSON.stringify(s));
+    const f = frameFromSnapshot(wire);
+    const direct = frameFromGame(g);
+    expect(f.bodies).toHaveLength(22);
+    f.bodies.forEach((b, i) => {
+      expect(b.x).toBeCloseTo(direct.bodies[i].x, 1);
+      expect(b.y).toBeCloseTo(direct.bodies[i].y, 1);
+    });
+    expect(f.controlled).toEqual([g.ctl.A.controlled, g.ctl.B.controlled]);
+    expect(JSON.stringify(s).length).toBeLessThan(1500); // small enough to send 30 times a second
+    const mid = lerpFrames(f, { ...f, bodies: f.bodies.map((b) => ({ ...b, x: b.x + 10 })) }, 0.5);
+    expect(mid.bodies[0].x).toBeCloseTo(f.bodies[0].x + 5, 5);
+    expect(toPitchInput({ dx: 1, dy: -0.5 }, true)).toEqual({ dx: -1, dy: 0.5 });
+    expect(toPitchInput({ dx: 1, dy: -0.5 }, false)).toEqual({ dx: 1, dy: -0.5 });
   });
 });

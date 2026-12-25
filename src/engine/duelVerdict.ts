@@ -1,7 +1,27 @@
+import type { PlayedMatch } from "./duel";
 /**
  * 1v1 "play it by hand" mode: each player plays their own XI against the opponent's XI (played by the
  * computer), and the two results are compared. Pure, no React or Firebase.
  */
+
+/** The same finished match seen from the other side: sides swapped, so goals and stats read from the opponent's point of view. */
+export function flipPlayed(p: PlayedMatch): PlayedMatch {
+  const flip = (s: "A" | "B"): "A" | "B" => (s === "A" ? "B" : "A");
+  return {
+    goals: p.goals.map((g) => ({ ...g, side: flip(g.side) })),
+    ...(p.stats
+      ? {
+          stats: {
+            possessionA: 100 - p.stats.possessionA,
+            shotsA: p.stats.shotsB,
+            shotsB: p.stats.shotsA,
+            onTargetA: p.stats.onTargetB,
+            onTargetB: p.stats.onTargetA,
+          },
+        }
+      : {}),
+  };
+}
 
 /** What one player's hand-played match came to. */
 export interface PlayedSummary {

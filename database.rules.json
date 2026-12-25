@@ -2,7 +2,9 @@
   "rules": {
     "rooms": {
       ".read": "auth != null",
-      ".indexOn": ["code"],
+      ".indexOn": [
+        "code"
+      ],
       "$roomId": {
         ".write": "auth != null && !data.exists() && newData.child('hostUid').val() === auth.uid",
         "status": {
@@ -25,6 +27,9 @@
           "$eventId": {
             ".write": "auth != null && !data.exists() && newData.parent().parent().child('players').child(auth.uid).exists() && (newData.child('type').val() === 'tick' ? true : (newData.child('uid').val() === auth.uid && newData.child('side').val() === (newData.parent().parent().child('hostUid').val() === auth.uid ? 'A' : 'B')))"
           }
+        },
+        "rtc": {
+          ".write": "auth != null && root.child('rooms').child($roomId).child('players').child(auth.uid).exists()"
         }
       }
     }
